@@ -1,7 +1,7 @@
 # 05 – Roadmap und v1-Scope
 
 Status: laufend gepflegt
-Letzte Änderung: 2026-11-12
+Letzte Änderung: 2026-11-29
 
 ---
 
@@ -80,6 +80,7 @@ Datum zu warten. Die nächste Fassung wird dann schon angefangen.
 | **1.9** | mit 1.8, sobald 1.7 im Laden ist | **Heizungswechsel:** „Heizung gewechselt am …“ verbindet alten und neuen Zähler, Vorher-Nachher-Karte in kWh und Euro, als Bild teilbar. Wärmepumpenzähler rechnet mit dem Heizprofil (kostenlos). Neuer Kauf „Wärmepumpe“ für 4,99 €, Bündel ab dann 7,99 € | am 11. November vom Gründer entschieden, am 12. November vorgezogen („wenn wir schneller sind, … können schon alles angehen“). **Gebaut in 0.160.0 bis 0.163.0** (PR #24, Konzept `docs/konzepte/1.9-heizungswechsel.md`). **1.8 und 1.9 fahren seit 12. November in einem Bau und einer Fassung:** PR #24 enthielt #21, beides liegt in `main`. Welche Nummer die Fassung trägt, steht in der Zeile zum Einreichen |
 | **1.8 + Export** | mit 1.8, sobald 1.7 durch ist | **Aus einer Rezension im Laden:** „Alle Zähler als Tabelle“ im Tab „Zähler“, eine CSV-Datei mit allen Ablesungen · die Tabelle kommt als Datei an, nicht mehr im Text der Mail, und der Knopf heißt „Tabelle sichern oder teilen“ statt einen Download zu versprechen (auch der Export je Zähler). Frei, Produktprinzip 5 | vom Gründer am 12. November vorgezogen („ok mach das und schiebe es vor“, auch die Korrektur Datei statt Mail). **Gebaut in 0.173.0**, Konzept `docs/konzepte/export-alle-zaehler.md`. Fährt im nächsten Bau mit 1.8 und 1.9 |
 | **Kamera, Stufe 2** | nach 1.9 | **Kamera, Stufe 2:** zwei Zählwerke auf einem Bild (Tag/Nacht, Bezug/Einspeisung), Kennzahl `1.8.0` zuordnen | groß. Der Sucher mit Rahmen ist seit 0.138.0 schon da; am 11. November hinter 1.9 geschoben. Erster Schritt (0.144.0: keine Zahl, die auch zum anderen Zählwerk passt) ist mit PR #14 in `main`, Konzept `docs/kamera/stufe-2.md`. Offen: Kennzahl lesen, vorher messen |
+| **1.10 Heizung im Blick** | Januar 2027 | **Wetter zu den Heizmonaten:** Gradtagzahlen des Deutschen Wetterdienstes für den Ort des Hauses (Postleitzahl, bleibt auf dem Gerät), gespeichert in der App. Je Monat „x % kälter als im Vorjahr“, Verbrauch mit dem Wetter herausgerechnet (gekennzeichnet), Vorher-Nachher aus 1.9 auch bei gleichem Wetter. Grundlage für die Heizlast im Wechsel-Paket | vom Gründer am 29. November als nächstes Feature gesetzt. Konzept `docs/konzepte/1.10-wetter-heizmonate.md` (Geschäft und Technik), Lesefassung https://claude.ai/artifact/WxNxsjnaA8Eped8ozDGPFN. Offen beim Gründer: Preis (Empfehlung: Wetterzeile frei, Rest als Kauf 1,99 € im Bündel) und ob die App die Tabelle von zaehlora.de laden darf |
 | **Wechsel-Paket** | Feb. bis Apr. 2027 | **Für alle vor dem Wechsel:** Heizlast aus dem Verbrauch, Gegenprobe für Angebote, Mappe für den Fachbetrieb. Eigener Kauf 14,99 € | am 11. November vom Gründer entschieden |
 | **2.0** | Sommer 2027 | **Läuft sie gut?** Jahresarbeitszahl aus eigenen Zählern, Heizstab-Hinweis, Jahresbericht | am 11. November in den Sommer verschoben |
 
@@ -226,7 +227,7 @@ und „Geparkt" wartet genau darauf. Zu ändern in App Store Connect unter
 | Was | Warum nicht jetzt |
 |---|---|
 | Jahresabrechnung prüfen: die Abrechnung eintragen, eigene Zahlen daneben | stark zur Abrechnungszeit (Januar bis März); Kandidat für 2.0 |
-| Heizperiode im Blick: dieser Winter gegen den letzten | Kandidat für 2.0, zusammen mit der Abrechnung |
+| ~~Heizperiode im Blick: dieser Winter gegen den letzten~~ | **vorgezogen am 29. November** als 1.10 „Heizung im Blick“, mit Wetterdaten (siehe „Der Plan“) |
 | Gemeinsamer Haushalt über iCloud-Freigabe | eigener Aufwand beim Abgleich; erst, wenn jemand danach fragt |
 | Mehrere Wohnungen getrennt halten | wird zusammen mit „Vermieter" entschieden, sobald Zahlen da sind |
 
