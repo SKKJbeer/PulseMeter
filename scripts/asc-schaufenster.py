@@ -26,6 +26,7 @@ im Laden“. Dort prüft `check-store-texte.py` sie wie jeden anderen Store-Text
 Hier stehen nur Werte, die keine Prosa sind: Zeitraum, Länder, Kennzeichnung.
 """
 
+import json
 import importlib.util
 import os
 import pathlib
@@ -389,11 +390,25 @@ def einreichen(apple: Apple) -> int:
             "type": "reviewSubmissionItems", "relationships": {
                 "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": einreichung_["id"]}},
                 beziehung: {"data": {"type": art, "id": kennung}}}}})
-        # 409 heißt hier meist: liegt schon in dieser Einreichung.
-        if stand_ not in (200, 201, 409):
-            print(f"::error::{beziehung} beifügen: {stand_} — {kurz(antwort)}")
-            return 1
-        print(f"  ✓ {beziehung} beigefügt" if stand_ != 409 else f"  · {beziehung}: {kurz(antwort)}")
+        # 409 heißt zweierlei: Es liegt schon in dieser Einreichung, oder Apple
+        # nimmt es so nicht an („not in valid state“). Am 29. November rutschte
+        # das zweite als Hinweis durch, und die Produktseite ging allein zur
+        # Prüfung. Deshalb nur „schon drin“ durchlassen und sonst Apples
+        # Begründung vollständig zeigen: Sie steht in `associatedErrors`.
+        if stand_ in (200, 201):
+            print(f"  ✓ {beziehung} beigefügt")
+            continue
+        text = antwort.text
+        if stand_ == 409 and "already" in text.lower():
+            print(f"  · {beziehung} liegt schon in der Einreichung")
+            continue
+        print(f"::error::{beziehung} beifügen: {stand_} — {kurz(antwort)}")
+        try:
+            for f in antwort.json().get("errors", []):
+                print(json.dumps(f.get("meta", {}), ensure_ascii=False, indent=1)[:4000])
+        except ValueError:
+            print(text[:4000])
+        return 1
     pflicht(*apple.aendern(f"v1/reviewSubmissions/{einreichung_['id']}", {"data": {
         "type": "reviewSubmissions", "id": einreichung_["id"], "attributes": {"submitted": True}}}),
         "Einreichen")
