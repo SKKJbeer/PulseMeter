@@ -22,7 +22,9 @@ sich nicht.
 Beim Einreichen nahm Apple das Ereignis nicht an („not in valid state“), und
 das Skript hielt die Antwort 409 für „liegt schon drin“: Die Produktseite ging
 allein zur Prüfung. Jetzt gilt nur „schon drin“ als erledigt, sonst bricht
-`einreichen` ab und zeigt Apples Begründung vollständig.
+`einreichen` ab und zeigt Apples Begründung vollständig. Sie lautete: Ein
+Ereignis braucht einen Link in die App. Es bekommt `zaehlora://heizungsvergleich`;
+die heutige App öffnet damit die Übersicht.
 
 ### Prüfungen
 - `python3 scripts/asc-schaufenster.py --pruefen` und `scripts/pruefen.sh schnell` unter Linux.

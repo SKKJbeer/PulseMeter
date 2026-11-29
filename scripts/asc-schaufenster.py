@@ -77,6 +77,13 @@ EREIGNIS = {
     "primaryLocale": SPRACHE,
     "priority": "NORMAL",
     "purpose": "ATTRACT_NEW_USERS",
+    # **Apple verlangt einen Link in die App**, sonst nimmt die Prüfung das
+    # Ereignis nicht an (409, am 29. November). Die App kennt bisher nur
+    # `zaehlora://erfassen`; eine Adresse, die sie nicht kennt, öffnet sie ohne
+    # Sprung auf der Übersicht (`AppAddress`). Für den Winter-Check reicht das,
+    # dort steht der Zähler der Wärmepumpe. Ein eigener Sprung in den Vergleich
+    # käme mit der nächsten Fassung, dann zeigt diese Adresse dorthin.
+    "deepLink": "zaehlora://heizungsvergleich",
     "territorySchedules": [ZEITPLAN],
 }
 
