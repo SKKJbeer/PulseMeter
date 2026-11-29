@@ -171,6 +171,9 @@ if [ "$SCOPE" != "bilder" ]; then
   # (`website-fassung.yml`); weicht das Markup vorher still ab, sieht er anders
   # aus als alle davor. Offline, ohne den Laden zu fragen.
   run "Fassungen auf der Website" python3 scripts/website-fassung.py --selbsttest || true
+  # Gradtage des DWD (1.10): Einlesen und Plausibilität an einem Ausschnitt,
+  # offline. Der echte Abruf läuft monatlich in `wetter.yml`.
+  run "Gradtage, Selbsttest" python3 scripts/wetter-holen.py --selbsttest || true
   # Reines Parsen, ohne SDK und ohne Typprüfung — und deshalb auch unter Linux.
   #
   # Es findet nicht alles, aber eine ganze Fehlerklasse: einen Block, der in der
