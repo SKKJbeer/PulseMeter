@@ -26,11 +26,13 @@ im Laden“. Dort prüft `check-store-texte.py` sie wie jeden anderen Store-Text
 Hier stehen nur Werte, die keine Prosa sind: Zeitraum, Länder, Kennzeichnung.
 """
 
+import json
 import importlib.util
 import os
 import pathlib
 import re
 import sys
+import time
 
 import requests
 
@@ -54,11 +56,13 @@ BUNDLE = einreichung.BUNDLE
 REFERENZ = "Winter-Check Heizung Dezember 2026"
 
 # **Höchstens 31 Tage** lässt Apple ein Ereignis laufen. Vom 1. bis 31. Dezember,
-# deutsche Zeit, also in UTC eine Stunde früher. Angekündigt wird es drei Tage
-# vorher („Bald verfügbar“); kommt die Freigabe später, erscheint es mit ihr.
+# deutsche Zeit, also in UTC eine Stunde früher. Angekündigt („Bald verfügbar“)
+# ab 30. November mittags: Eingereicht wurde erst am 29. November, und ein
+# Ankündigungstag in der Vergangenheit ist für Apple kein gültiger Zeitplan.
+# Kommt die Freigabe später, erscheint es mit ihr.
 ZEITPLAN = {
     "territories": ["DEU", "AUT", "CHE"],
-    "publishStart": "2026-11-27T23:00:00Z",
+    "publishStart": "2026-11-30T11:00:00Z",
     "eventStart": "2026-11-30T23:00:00Z",
     "eventEnd": "2026-12-31T22:59:00Z",
 }
@@ -74,6 +78,13 @@ EREIGNIS = {
     "primaryLocale": SPRACHE,
     "priority": "NORMAL",
     "purpose": "ATTRACT_NEW_USERS",
+    # **Apple verlangt einen Link in die App**, sonst nimmt die Prüfung das
+    # Ereignis nicht an (409, am 29. November). Die App kennt bisher nur
+    # `zaehlora://erfassen`; eine Adresse, die sie nicht kennt, öffnet sie ohne
+    # Sprung auf der Übersicht (`AppAddress`). Für den Winter-Check reicht das,
+    # dort steht der Zähler der Wärmepumpe. Ein eigener Sprung in den Vergleich
+    # käme mit der nächsten Fassung, dann zeigt diese Adresse dorthin.
+    "deepLink": "zaehlora://heizungsvergleich",
     "territorySchedules": [ZEITPLAN],
 }
 
@@ -236,6 +247,19 @@ def stand(apple: Apple) -> int:
               f"{'sichtbar' if s['attributes'].get('visible') else 'nicht sichtbar'}")
     else:
         print(f"Produktseite „{SEITENNAME}“: noch nicht angelegt")
+    # Apple lässt je Plattform nur zwei Einreichungen gleichzeitig in Prüfung
+    # (MAX_IN_REVIEW_SUBMISSIONS_PER_PLATFORM_LIMIT_REACHED, 29. November).
+    # Was gerade unterwegs ist, steht deshalb hier mit.
+    for r in alle(apple, "v1/reviewSubmissions", **{
+            "filter[app]": app_id, "filter[platform]": "IOS", "limit": 20}):
+        zustand = r["attributes"].get("state")
+        if zustand in ("COMPLETE", "CANCELING"):
+            continue
+        teile = alle(apple, f"v1/reviewSubmissions/{r['id']}/items", limit=20)
+        arten = ", ".join(sorted({k for t in teile
+                                  for k, v in (t.get("relationships") or {}).items()
+                                  if (v.get("data") if isinstance(v, dict) else None)})) or "leer"
+        print(f"Einreichung {r['id']}: {zustand}, {r['attributes'].get('submittedDate') or 'nicht abgeschickt'}, {arten}")
     return 0
 
 
@@ -366,7 +390,22 @@ def seite_anlegen(apple: Apple, app_id: str, t: dict, ordner: pathlib.Path) -> N
         print(f"  ✓ {kennung}: {len(seitenbilder(ordner, praefix))} Bilder")
 
 
-def einreichen(apple: Apple) -> int:
+def nur_unsere(apple: Apple, einreichung_id: str, unsere: set[str]) -> bool:
+    """Ob eine Einreichung nur Ereignis und Produktseite von hier enthält."""
+    stand_, antwort = apple.holen(f"v1/reviewSubmissions/{einreichung_id}/items",
+                                  limit=20, include="appEvent,appCustomProductPageVersion")
+    if stand_ != 200:
+        return False
+    kennungen = set()
+    for t in antwort.json().get("data", []):
+        for v in (t.get("relationships") or {}).values():
+            d = v.get("data") if isinstance(v, dict) else None
+            if isinstance(d, dict):
+                kennungen.add(d["id"])
+    return bool(kennungen) and kennungen <= unsere
+
+
+def einreichen(apple: Apple, erneut: bool = False) -> int:
     app_id = app_kennung(apple)
     e = unser_ereignis(apple, app_id)
     s = unsere_seite(apple, app_id)
@@ -377,24 +416,83 @@ def einreichen(apple: Apple) -> int:
     offen = [r for r in alle(apple, "v1/reviewSubmissions", **{
         "filter[app]": app_id, "filter[platform]": "IOS", "limit": 20})
         if r["attributes"].get("state") == "READY_FOR_REVIEW"]
+    # Was schon bei Apple in Prüfung liegt, kommt nicht noch einmal mit: Apple
+    # weist es ab („Can only submit versions in a draft or rejected state“), und
+    # dann bliebe auch das andere liegen. So am 29. November, als die
+    # Produktseite schon in Prüfung war und das Ereignis nachkam.
+    teile = []
+    if e["attributes"].get("eventState") in ("DRAFT", "REJECTED"):
+        teile.append(("appEvent", "appEvents", e["id"]))
+    else:
+        print(f"  · Ereignis steht auf {e['attributes'].get('eventState')}")
+    if fassung["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED", None):
+        teile.append(("appCustomProductPageVersion", "appCustomProductPageVersions", fassung["id"]))
+    else:
+        print(f"  · Produktseite steht auf {fassung['attributes'].get('state')}")
+    # READY_FOR_REVIEW heißt: liegt in einer Einreichung, die noch nicht
+    # abgeschickt ist (ein früherer Lauf brach dazwischen ab). Die wird unten
+    # abgeschickt.
+    if not teile and not offen:
+        print("::notice::Nichts mehr einzureichen.")
+        return 0
     einreichung_ = offen[0] if offen else pflicht(*apple.anlegen("v1/reviewSubmissions", {"data": {
         "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
         "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}}), "Einreichung anlegen")
-    for beziehung, art, kennung in (("appEvent", "appEvents", e["id"]),
-                                    ("appCustomProductPageVersion", "appCustomProductPageVersions",
-                                     fassung["id"])):
+    for beziehung, art, kennung in teile:
         stand_, antwort = apple.anlegen("v1/reviewSubmissionItems", {"data": {
             "type": "reviewSubmissionItems", "relationships": {
                 "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": einreichung_["id"]}},
                 beziehung: {"data": {"type": art, "id": kennung}}}}})
-        # 409 heißt hier meist: liegt schon in dieser Einreichung.
-        if stand_ not in (200, 201, 409):
-            print(f"::error::{beziehung} beifügen: {stand_} — {kurz(antwort)}")
-            return 1
-        print(f"  ✓ {beziehung} beigefügt" if stand_ != 409 else f"  · {beziehung}: {kurz(antwort)}")
-    pflicht(*apple.aendern(f"v1/reviewSubmissions/{einreichung_['id']}", {"data": {
-        "type": "reviewSubmissions", "id": einreichung_["id"], "attributes": {"submitted": True}}}),
-        "Einreichen")
+        # 409 heißt zweierlei: Es liegt schon in dieser Einreichung, oder Apple
+        # nimmt es so nicht an („not in valid state“). Am 29. November rutschte
+        # das zweite als Hinweis durch, und die Produktseite ging allein zur
+        # Prüfung. Deshalb nur „schon drin“ durchlassen und sonst Apples
+        # Begründung vollständig zeigen: Sie steht in `associatedErrors`.
+        if stand_ in (200, 201):
+            print(f"  ✓ {beziehung} beigefügt")
+            continue
+        text = antwort.text
+        if stand_ == 409 and "already" in text.lower():
+            print(f"  · {beziehung} liegt schon in der Einreichung")
+            continue
+        print(f"::error::{beziehung} beifügen: {stand_} — {kurz(antwort)}")
+        try:
+            for f in antwort.json().get("errors", []):
+                print(json.dumps(f.get("meta", {}), ensure_ascii=False, indent=1)[:4000])
+        except ValueError:
+            print(text[:4000])
+        return 1
+    stand_, antwort = apple.aendern(f"v1/reviewSubmissions/{einreichung_['id']}", {"data": {
+        "type": "reviewSubmissions", "id": einreichung_["id"], "attributes": {"submitted": True}}})
+    if stand_ == 409 and "MAX_IN_REVIEW_SUBMISSIONS" in antwort.text and not erneut:
+        # Apple lässt je Plattform nur zwei Einreichungen gleichzeitig zu. Liegt
+        # die Produktseite schon allein in einer, wird die zurückgezogen und
+        # mit dem Ereignis zusammen neu eingereicht: Freigegeben ist beides,
+        # und eine fremde Einreichung (eine App-Fassung) bleibt unberührt.
+        unsere = {e["id"], fassung["id"]}
+        for r in alle(apple, "v1/reviewSubmissions", **{
+                "filter[app]": app_id, "filter[platform]": "IOS", "limit": 20}):
+            if (r["attributes"].get("state") == "WAITING_FOR_REVIEW"
+                    and nur_unsere(apple, r["id"], unsere)):
+                pflicht(*apple.aendern(f"v1/reviewSubmissions/{r['id']}", {"data": {
+                    "type": "reviewSubmissions", "id": r["id"],
+                    "attributes": {"canceled": True}}}), "Zurückziehen")
+                print(f"  ✓ eigene Einreichung {r['id']} zurückgezogen, wird zusammengelegt")
+                for _ in range(24):
+                    time.sleep(10)
+                    neu_ = seiten_fassung(apple, unsere_seite(apple, app_id)["id"])
+                    if neu_ and neu_["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED"):
+                        break
+                return einreichen(apple, erneut=True)
+        print("  · keine eigene Einreichung zum Zusammenlegen gefunden")
+    if stand_ not in (200, 201):
+        print(f"::error::Einreichen: {stand_} — {kurz(antwort)}")
+        try:
+            for f in antwort.json().get("errors", []):
+                print(json.dumps(f.get("meta", {}), ensure_ascii=False, indent=1)[:4000])
+        except ValueError:
+            print(antwort.text[:4000])
+        return 1
     print("::notice::Ereignis und Produktseite sind bei Apple zur Prüfung.")
     return 0
 

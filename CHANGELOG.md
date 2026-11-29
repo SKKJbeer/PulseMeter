@@ -9,6 +9,32 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.180.2 — 2026-11-29
+
+**Winter-Check: Ankündigung ab 30. November**
+
+Steffen hat am 29. November das Einreichen von Ereignis und Produktseite
+freigegeben. Der geplante Ankündigungstag (28. November) war da schon vorbei.
+`asc-schaufenster.py` kündigt das Ereignis deshalb ab 30. November, 12 Uhr
+deutscher Zeit, an. Die Laufzeit bleibt 1. bis 31. Dezember. Die App ändert
+sich nicht.
+
+Beim Einreichen nahm Apple das Ereignis nicht an („not in valid state“), und
+das Skript hielt die Antwort 409 für „liegt schon drin“: Die Produktseite ging
+allein zur Prüfung. Jetzt gilt nur „schon drin“ als erledigt, sonst bricht
+`einreichen` ab und zeigt Apples Begründung vollständig. Sie lautete: Ein
+Ereignis braucht einen Link in die App. Es bekommt `zaehlora://heizungsvergleich`;
+die heutige App öffnet damit die Übersicht. Was schon in Prüfung liegt, reicht
+`einreichen` nicht noch einmal ein. Apple lässt je Plattform nur zwei
+Einreichungen gleichzeitig in Prüfung; liegt die Produktseite schon allein in
+einer, zieht `einreichen` sie zurück und reicht sie mit dem Ereignis zusammen
+neu ein. `stand` zeigt, welche Einreichungen unterwegs sind.
+
+### Prüfungen
+- `python3 scripts/asc-schaufenster.py --pruefen` und `scripts/pruefen.sh schnell` unter Linux.
+
+---
+
 ## 0.180.1 — 2026-11-24
 
 **CI antwortet in einer statt drei Stunden, grüne PRs gehen von selbst rein, keine Fehler-Mails ohne Fehler**
