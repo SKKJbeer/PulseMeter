@@ -758,6 +758,12 @@ final class LaunchTests: XCTestCase {
         let gas = app.buttons["Gas"]
         XCTAssertTrue(gas.waitForExistence(timeout: 15), "Der Zählerwähler im Verlauf kennt Gas nicht")
         gas.tap()
+        // Die Vergleichskarte gibt es erst mit einem angetippten Balken.
+        // Februar: abgeschlossen, mit Vorjahr, und Gas ist erst seit drei
+        // Monaten nicht abgelesen.
+        let februar = app.descendants(matching: .any).matching(identifier: "periodbar-2").firstMatch
+        XCTAssertTrue(februar.waitForExistence(timeout: erscheint), "Der Balken für Februar fehlt")
+        februar.tap()
         let ort = app.buttons["wetter-ort"]
         XCTAssertTrue(scroll(to: ort, in: app), "„Wetter dazunehmen“ fehlt unter dem Monatsvergleich")
         ort.tap()
