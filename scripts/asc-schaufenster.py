@@ -32,6 +32,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 
 import requests
 
@@ -389,7 +390,22 @@ def seite_anlegen(apple: Apple, app_id: str, t: dict, ordner: pathlib.Path) -> N
         print(f"  ✓ {kennung}: {len(seitenbilder(ordner, praefix))} Bilder")
 
 
-def einreichen(apple: Apple) -> int:
+def nur_unsere(apple: Apple, einreichung_id: str, unsere: set[str]) -> bool:
+    """Ob eine Einreichung nur Ereignis und Produktseite von hier enthält."""
+    stand_, antwort = apple.holen(f"v1/reviewSubmissions/{einreichung_id}/items",
+                                  limit=20, include="appEvent,appCustomProductPageVersion")
+    if stand_ != 200:
+        return False
+    kennungen = set()
+    for t in antwort.json().get("data", []):
+        for v in (t.get("relationships") or {}).values():
+            d = v.get("data") if isinstance(v, dict) else None
+            if isinstance(d, dict):
+                kennungen.add(d["id"])
+    return bool(kennungen) and kennungen <= unsere
+
+
+def einreichen(apple: Apple, erneut: bool = False) -> int:
     app_id = app_kennung(apple)
     e = unser_ereignis(apple, app_id)
     s = unsere_seite(apple, app_id)
@@ -448,6 +464,27 @@ def einreichen(apple: Apple) -> int:
         return 1
     stand_, antwort = apple.aendern(f"v1/reviewSubmissions/{einreichung_['id']}", {"data": {
         "type": "reviewSubmissions", "id": einreichung_["id"], "attributes": {"submitted": True}}})
+    if stand_ == 409 and "MAX_IN_REVIEW_SUBMISSIONS" in antwort.text and not erneut:
+        # Apple lässt je Plattform nur zwei Einreichungen gleichzeitig zu. Liegt
+        # die Produktseite schon allein in einer, wird die zurückgezogen und
+        # mit dem Ereignis zusammen neu eingereicht: Freigegeben ist beides,
+        # und eine fremde Einreichung (eine App-Fassung) bleibt unberührt.
+        unsere = {e["id"], fassung["id"]}
+        for r in alle(apple, "v1/reviewSubmissions", **{
+                "filter[app]": app_id, "filter[platform]": "IOS", "limit": 20}):
+            if (r["attributes"].get("state") == "WAITING_FOR_REVIEW"
+                    and nur_unsere(apple, r["id"], unsere)):
+                pflicht(*apple.aendern(f"v1/reviewSubmissions/{r['id']}", {"data": {
+                    "type": "reviewSubmissions", "id": r["id"],
+                    "attributes": {"canceled": True}}}), "Zurückziehen")
+                print(f"  ✓ eigene Einreichung {r['id']} zurückgezogen, wird zusammengelegt")
+                for _ in range(24):
+                    time.sleep(10)
+                    neu_ = seiten_fassung(apple, unsere_seite(apple, app_id)["id"])
+                    if neu_ and neu_["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED"):
+                        break
+                return einreichen(apple, erneut=True)
+        print("  · keine eigene Einreichung zum Zusammenlegen gefunden")
     if stand_ not in (200, 201):
         print(f"::error::Einreichen: {stand_} — {kurz(antwort)}")
         try:

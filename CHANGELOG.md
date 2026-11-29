@@ -25,7 +25,10 @@ allein zur Prüfung. Jetzt gilt nur „schon drin“ als erledigt, sonst bricht
 `einreichen` ab und zeigt Apples Begründung vollständig. Sie lautete: Ein
 Ereignis braucht einen Link in die App. Es bekommt `zaehlora://heizungsvergleich`;
 die heutige App öffnet damit die Übersicht. Was schon in Prüfung liegt, reicht
-`einreichen` nicht noch einmal ein.
+`einreichen` nicht noch einmal ein. Apple lässt je Plattform nur zwei
+Einreichungen gleichzeitig in Prüfung; liegt die Produktseite schon allein in
+einer, zieht `einreichen` sie zurück und reicht sie mit dem Ereignis zusammen
+neu ein. `stand` zeigt, welche Einreichungen unterwegs sind.
 
 ### Prüfungen
 - `python3 scripts/asc-schaufenster.py --pruefen` und `scripts/pruefen.sh schnell` unter Linux.
