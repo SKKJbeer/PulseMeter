@@ -9,6 +9,21 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.180.2 — 2026-11-29
+
+**Winter-Check: Ankündigung ab 30. November**
+
+Steffen hat am 29. November das Einreichen von Ereignis und Produktseite
+freigegeben. Der geplante Ankündigungstag (28. November) war da schon vorbei.
+`asc-schaufenster.py` kündigt das Ereignis deshalb ab 30. November, 12 Uhr
+deutscher Zeit, an. Die Laufzeit bleibt 1. bis 31. Dezember. Die App ändert
+sich nicht.
+
+### Prüfungen
+- `python3 scripts/asc-schaufenster.py --pruefen` und `scripts/pruefen.sh schnell` unter Linux.
+
+---
+
 ## 0.180.1 — 2026-11-24
 
 **CI antwortet in einer statt drei Stunden, grüne PRs gehen von selbst rein, keine Fehler-Mails ohne Fehler**

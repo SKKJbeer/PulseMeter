@@ -54,11 +54,13 @@ BUNDLE = einreichung.BUNDLE
 REFERENZ = "Winter-Check Heizung Dezember 2026"
 
 # **Höchstens 31 Tage** lässt Apple ein Ereignis laufen. Vom 1. bis 31. Dezember,
-# deutsche Zeit, also in UTC eine Stunde früher. Angekündigt wird es drei Tage
-# vorher („Bald verfügbar“); kommt die Freigabe später, erscheint es mit ihr.
+# deutsche Zeit, also in UTC eine Stunde früher. Angekündigt („Bald verfügbar“)
+# ab 30. November mittags: Eingereicht wurde erst am 29. November, und ein
+# Ankündigungstag in der Vergangenheit ist für Apple kein gültiger Zeitplan.
+# Kommt die Freigabe später, erscheint es mit ihr.
 ZEITPLAN = {
     "territories": ["DEU", "AUT", "CHE"],
-    "publishStart": "2026-11-27T23:00:00Z",
+    "publishStart": "2026-11-30T11:00:00Z",
     "eventStart": "2026-11-30T23:00:00Z",
     "eventEnd": "2026-12-31T22:59:00Z",
 }
