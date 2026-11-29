@@ -511,6 +511,25 @@ Ablauf die Veröffentlichung ausdrücklich an — und dafür fehlte
 eigene Seite sagte „Bald im App Store". Behoben in 0.106.6, samt einer Prüfung
 am Ende des Ablaufs, die die **Seite abruft** statt den Push zu zählen.
 
+### Die dreizehnte, 1.9 — eingereicht am 29. November
+
+Kamera mit zwei Zählwerken und „Neu in Zählora“ nach einem Update. Vom
+Gründer freigegeben („Jetzt einreichen“). Bau 55, VALID seit 24. November.
+`einreichung.yml` mit `fassung=1.9` und `fuellen` legte die Fassung an
+(20 von 21 stehen, offen nur die Zeile „Sechs Käufe bereit“, die mit 8 von 8
+`APPROVED` erfüllt ist). Danach `einreichen.yml` mit `min_bau=55`
+(Lauf 46266981328):
+
+    ✓ Bau 55 an die Fassung gehängt
+    ✓ Einreichung angelegt (cc12ee9f)
+    ✓ Fassung 1.9 der Einreichung hinzugefügt
+    Eingereicht. Zustand: WAITING_FOR_REVIEW
+
+**Weiter offen:** Der Beschreibungstext von „Alles freischalten“ sagt bei
+Apple noch „sechs“. `berechtigungen.yml` (Lauf 46266829161) bekam wieder
+`409 Cannot edit InAppPurchaseLocalization when it is in ACTIVE state`. Über
+die Schnittstelle geht es nicht, nur von Hand in App Store Connect.
+
 ### Die zwölfte, 1.8 — mit Heizungswechsel und Export, im Laden seit 17. November
 
 **„Einfacher“, Heizungswechsel (früher als 1.9 geplant) und „Alle Zähler als
