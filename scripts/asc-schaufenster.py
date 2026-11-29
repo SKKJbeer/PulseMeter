@@ -246,6 +246,19 @@ def stand(apple: Apple) -> int:
               f"{'sichtbar' if s['attributes'].get('visible') else 'nicht sichtbar'}")
     else:
         print(f"Produktseite „{SEITENNAME}“: noch nicht angelegt")
+    # Apple lässt je Plattform nur zwei Einreichungen gleichzeitig in Prüfung
+    # (MAX_IN_REVIEW_SUBMISSIONS_PER_PLATFORM_LIMIT_REACHED, 29. November).
+    # Was gerade unterwegs ist, steht deshalb hier mit.
+    for r in alle(apple, "v1/reviewSubmissions", **{
+            "filter[app]": app_id, "filter[platform]": "IOS", "limit": 20}):
+        zustand = r["attributes"].get("state")
+        if zustand in ("COMPLETE", "CANCELING"):
+            continue
+        teile = alle(apple, f"v1/reviewSubmissions/{r['id']}/items", limit=20)
+        arten = ", ".join(sorted({k for t in teile
+                                  for k, v in (t.get("relationships") or {}).items()
+                                  if (v.get("data") if isinstance(v, dict) else None)})) or "leer"
+        print(f"Einreichung {r['id']}: {zustand}, {r['attributes'].get('submittedDate') or 'nicht abgeschickt'}, {arten}")
     return 0
 
 
