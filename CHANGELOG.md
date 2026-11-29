@@ -24,7 +24,8 @@ das Skript hielt die Antwort 409 für „liegt schon drin“: Die Produktseite g
 allein zur Prüfung. Jetzt gilt nur „schon drin“ als erledigt, sonst bricht
 `einreichen` ab und zeigt Apples Begründung vollständig. Sie lautete: Ein
 Ereignis braucht einen Link in die App. Es bekommt `zaehlora://heizungsvergleich`;
-die heutige App öffnet damit die Übersicht.
+die heutige App öffnet damit die Übersicht. Was schon in Prüfung liegt, reicht
+`einreichen` nicht noch einmal ein.
 
 ### Prüfungen
 - `python3 scripts/asc-schaufenster.py --pruefen` und `scripts/pruefen.sh schnell` unter Linux.

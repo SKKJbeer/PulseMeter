@@ -390,9 +390,23 @@ def einreichen(apple: Apple) -> int:
     einreichung_ = offen[0] if offen else pflicht(*apple.anlegen("v1/reviewSubmissions", {"data": {
         "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
         "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}}), "Einreichung anlegen")
-    for beziehung, art, kennung in (("appEvent", "appEvents", e["id"]),
-                                    ("appCustomProductPageVersion", "appCustomProductPageVersions",
-                                     fassung["id"])):
+    # Was schon bei Apple in Prüfung liegt, kommt nicht noch einmal mit: Apple
+    # weist es ab („Can only submit versions in a draft or rejected state“), und
+    # dann bliebe auch das andere liegen. So am 29. November, als die
+    # Produktseite schon in Prüfung war und das Ereignis nachkam.
+    teile = []
+    if e["attributes"].get("eventState") in ("DRAFT", "REJECTED"):
+        teile.append(("appEvent", "appEvents", e["id"]))
+    else:
+        print(f"  · Ereignis steht auf {e['attributes'].get('eventState')}")
+    if fassung["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED", None):
+        teile.append(("appCustomProductPageVersion", "appCustomProductPageVersions", fassung["id"]))
+    else:
+        print(f"  · Produktseite steht auf {fassung['attributes'].get('state')}")
+    if not teile:
+        print("::notice::Nichts mehr einzureichen.")
+        return 0
+    for beziehung, art, kennung in teile:
         stand_, antwort = apple.anlegen("v1/reviewSubmissionItems", {"data": {
             "type": "reviewSubmissionItems", "relationships": {
                 "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": einreichung_["id"]}},
