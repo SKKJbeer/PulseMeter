@@ -387,9 +387,6 @@ def einreichen(apple: Apple) -> int:
     offen = [r for r in alle(apple, "v1/reviewSubmissions", **{
         "filter[app]": app_id, "filter[platform]": "IOS", "limit": 20})
         if r["attributes"].get("state") == "READY_FOR_REVIEW"]
-    einreichung_ = offen[0] if offen else pflicht(*apple.anlegen("v1/reviewSubmissions", {"data": {
-        "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
-        "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}}), "Einreichung anlegen")
     # Was schon bei Apple in Prüfung liegt, kommt nicht noch einmal mit: Apple
     # weist es ab („Can only submit versions in a draft or rejected state“), und
     # dann bliebe auch das andere liegen. So am 29. November, als die
@@ -403,9 +400,15 @@ def einreichen(apple: Apple) -> int:
         teile.append(("appCustomProductPageVersion", "appCustomProductPageVersions", fassung["id"]))
     else:
         print(f"  · Produktseite steht auf {fassung['attributes'].get('state')}")
-    if not teile:
+    # READY_FOR_REVIEW heißt: liegt in einer Einreichung, die noch nicht
+    # abgeschickt ist (ein früherer Lauf brach dazwischen ab). Die wird unten
+    # abgeschickt.
+    if not teile and not offen:
         print("::notice::Nichts mehr einzureichen.")
         return 0
+    einreichung_ = offen[0] if offen else pflicht(*apple.anlegen("v1/reviewSubmissions", {"data": {
+        "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+        "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}}), "Einreichung anlegen")
     for beziehung, art, kennung in teile:
         stand_, antwort = apple.anlegen("v1/reviewSubmissionItems", {"data": {
             "type": "reviewSubmissionItems", "relationships": {
