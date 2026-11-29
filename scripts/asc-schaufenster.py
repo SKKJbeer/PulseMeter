@@ -433,9 +433,16 @@ def einreichen(apple: Apple) -> int:
         except ValueError:
             print(text[:4000])
         return 1
-    pflicht(*apple.aendern(f"v1/reviewSubmissions/{einreichung_['id']}", {"data": {
-        "type": "reviewSubmissions", "id": einreichung_["id"], "attributes": {"submitted": True}}}),
-        "Einreichen")
+    stand_, antwort = apple.aendern(f"v1/reviewSubmissions/{einreichung_['id']}", {"data": {
+        "type": "reviewSubmissions", "id": einreichung_["id"], "attributes": {"submitted": True}}})
+    if stand_ not in (200, 201):
+        print(f"::error::Einreichen: {stand_} — {kurz(antwort)}")
+        try:
+            for f in antwort.json().get("errors", []):
+                print(json.dumps(f.get("meta", {}), ensure_ascii=False, indent=1)[:4000])
+        except ValueError:
+            print(antwort.text[:4000])
+        return 1
     print("::notice::Ereignis und Produktseite sind bei Apple zur Prüfung.")
     return 0
 
