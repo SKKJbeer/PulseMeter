@@ -26,6 +26,7 @@ struct HistoryView: View {
     @Environment(\.modelContext) private var context
     @Environment(Purchase.self) private var purchase
     @Environment(Datenstand.self) private var datenstand
+    @Environment(Wetter.self) private var wetter
 
     /// Die zwölf Monate des gezeigten Jahres.
     struct Jahresmonate {
@@ -52,6 +53,11 @@ struct HistoryView: View {
     /// Prototyp hat es die ganze Zeit so gemacht — dort steht das Produkt am
     /// Knopf (`data-unlock`), nicht in einer Merkstelle daneben.
     @State private var paywallProdukt: ProductID?
+    /// 1.10: Das Haus des gewählten Zählers, wegen seiner Postleitzahl.
+    @State private var haus: Property?
+    /// 1.10: Ganze Sommermonate, für den Verbrauch ohne Heizen.
+    @State private var sommerMonate: [(range: DayRange, amount: Decimal)] = []
+    @State private var ortBlatt = false
     @State private var selectedMeterID: MeteringPoint.ID?
     @State private var granularity: PeriodEngine.Granularity = .month
     @State private var buckets: [PeriodEngine.Bucket] = []
@@ -212,6 +218,11 @@ struct HistoryView: View {
                 }
                 .sheet(item: $paywallProdukt) { produkt in
                     UnlockSheet(product: produkt)
+                }
+                .sheet(isPresented: $ortBlatt) {
+                    if let haus {
+                        WetterOrtBlatt(property: haus, onSaved: { datenstand.geaendert() })
+                    }
                 }
             }
         }
@@ -1048,6 +1059,14 @@ struct HistoryView: View {
                         .font(PulseText.caption)
                         .foregroundStyle(PulseColor.inkTertiary)
                 }
+                if let meter, granularity == .month {
+                    WetterZeilen(meter: meter, comparison: comparison,
+                                 postleitzahl: haus?.postalCode,
+                                 sommer: sommerMonate,
+                                 darfBereinigen: purchase.policy.canSeeWeatherAdjusted,
+                                 ortAngeben: { ortBlatt = true },
+                                 kaufen: { paywallProdukt = .heatingInsight })
+                }
             }
             .padding(15)
         }
@@ -1140,6 +1159,24 @@ struct HistoryView: View {
             .max { links, rechts in links.1 < rechts.1 }?.0
     }
 
+    /// 1.10: Haus und Sommermonate für die Zeilen zum Wetter, und ein Blick,
+    /// ob eine neuere Tabelle fällig ist. Geladen wird nur mit Postleitzahl
+    /// (`Wetter.aktualisieren` prüft das selbst noch einmal).
+    private func recomputeWetter(meter: MeteringPoint, repository: PulseRepository) {
+        haus = (try? repository.properties())?.first { $0.id == meter.propertyID }
+        guard WeatherAdjustment.applies(to: meter.kind, heatPump: meter.measuresHeatPump) else {
+            sommerMonate = []
+            return
+        }
+        sommerMonate = [today.year - 2, today.year - 1, today.year].flatMap { jahr in
+            PeriodEngine.buckets(meteringPoint: meter, readings: readings, year: jahr, granularity: .month)
+                .filter { (6...8).contains($0.slot) && $0.isComplete && $0.result.restsOnOwnReadings }
+                .map { (range: $0.range, amount: $0.value) }
+        }
+        let plz = haus?.postalCode
+        Task { await wetter.aktualisieren(postleitzahl: plz) }
+    }
+
     private func recompute() {
         guard let meter, register != nil else {
             buckets = []; previousYear = []; readings = []; comparison = nil
@@ -1173,6 +1210,7 @@ struct HistoryView: View {
                 previousYear = PeriodEngine.buckets(meteringPoint: meter, readings: readings,
                                                     year: today.year - 1, granularity: granularity)
             }
+            recomputeWetter(meter: meter, repository: repository)
             recomputeCosts(meter: meter)
             recomputeComparison()
             recomputeJahresmonate()

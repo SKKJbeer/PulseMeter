@@ -75,6 +75,14 @@ targets:
       - path: docs/fassungen
         type: folder
         buildPhase: resources
+      # Gradtage des DWD und Postleitzahl → Station (1.10), als Ordner
+      # `wetter`. Dieselben Dateien, die `wetter.yml` für die Website baut:
+      # Der Stand vom Bau ist der Rückfall ohne Netz, und die Zuordnung der
+      # Postleitzahlen kommt nur von hier, damit keine Postleitzahl das Gerät
+      # verlässt.
+      - path: docs/website/wetter
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: PulseCore
       - package: PulseData
@@ -84,7 +92,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.karjoth.pulsemeter
         PRODUCT_NAME: PulseMeter
-        MARKETING_VERSION: "0.181.0"
+        MARKETING_VERSION: "0.182.0"
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # **iPhone und iPad**, seit 0.112.0.
@@ -140,7 +148,7 @@ targets:
         # Geräte trägt als die App, lehnt Apple beim Hochladen ab — und die
         # Meldung nennt das Widget nicht.
         TARGETED_DEVICE_FAMILY: "1,2"
-        MARKETING_VERSION: "0.181.0"
+        MARKETING_VERSION: "0.182.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Widget/Info.plist

@@ -1417,6 +1417,7 @@ struct OverviewView: View {
         .modelContainer(try! PulseStore.container(inMemory: true, cloudKit: false))
         .environment(Purchase())
         .environment(Datenstand())
+        .environment(Wetter())
         .environment(Wegweiser())
 }
 

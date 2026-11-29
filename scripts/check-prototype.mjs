@@ -673,10 +673,12 @@ for (const scheme of ["light", "dark"]) {
     note(!kaufblatt.sucher, "Ohne Kauf öffnet sich kein Sucher");
     // Seit 1.8 ohne „Alle sechs zusammen“ im Satz darunter: Die sechs stehen
     // als Liste im Knopf, ein zweites Mal gezählt sagte es nichts Neues.
-    // Seit 1.9 sieben Teile (mit „Wärmepumpe“) und 7,99 €.
-    note(kaufblatt.teile.length === 7 && kaufblatt.teile.includes("Mit Kamera ablesen")
-         && kaufblatt.teile.includes("Wärmepumpe") && /7,99/.test(kaufblatt.buendel),
-         `Das Kaufblatt nennt das Bündel mit Kamera und Wärmepumpe, sieben Teile (${kaufblatt.teile.length})`);
+    // Seit 1.9 sieben Teile (mit „Wärmepumpe“) und 7,99 €; seit 1.10 acht
+    // (mit „Heizung im Blick“), der Preis des Bündels bleibt.
+    note(kaufblatt.teile.length === 8 && kaufblatt.teile.includes("Mit Kamera ablesen")
+         && kaufblatt.teile.includes("Wärmepumpe") && kaufblatt.teile.includes("Heizung im Blick")
+         && /7,99/.test(kaufblatt.buendel),
+         `Das Kaufblatt nennt das Bündel mit Kamera, Wärmepumpe und Heizung im Blick, acht Teile (${kaufblatt.teile.length})`);
     // „Fertig" führt zurück in den Ziffernblock, die eingetippte Ziffer steht noch da.
     await page.locator("#sheet-pro [data-close]").first().click();
     await page.waitForTimeout(200);
@@ -997,6 +999,75 @@ for (const scheme of ["light", "dark"]) {
   await page.locator('[data-scale="month"]').first().click();
   await page.waitForTimeout(250);
 
+  // --- 1.10 „Heizung im Blick“: Wetter zu den Heizmonaten
+  //
+  // Konzept docs/konzepte/1.10-wetter-heizmonate.md. Die Zahlen sind echte
+  // DWD-Werte: Berlin-Tempelhof Januar 2026 671,6 Gradtage, Januar 2025 524,7.
+  {
+    const rechnung = await page.evaluate(() => {
+      const jan26 = [{ y: 2026, m: 1, d: 1 }, { y: 2026, m: 2, d: 1 }];
+      const jan25 = [{ y: 2025, m: 1, d: 1 }, { y: 2025, m: 2, d: 1 }];
+      return {
+        jan: gradtage("00433", ...jan26),
+        teil: gradtage("00433", { y: 2026, m: 1, d: 16 }, { y: 2026, m: 2, d: 16 }),
+        feb: wetterMonat("00433", 2026, 2),
+        fehlt: gradtage("00433", { y: 2026, m: 7, d: 15 }, { y: 2026, m: 8, d: 15 }),
+        kaelter: wetterKaelter("00433", ...jan26, ...jan25),
+        // Das Beispiel aus dem Konzept: 2.550 kWh mit 300 kWh Sockel → 2.058.
+        konzept: wetterBereinigt(2550, ...jan26, ...jan25, { jeTag: 300 / 31, annahme: false }, "00433"),
+        sommer: wetterBereinigt(200, { y: 2025, m: 6, d: 1 }, { y: 2025, m: 7, d: 1 },
+                                { y: 2025, m: 7, d: 1 }, { y: 2025, m: 8, d: 1 }, { jeTag: 5, annahme: false }, "00433").zustand,
+        wasser: wetterZaehler(METERS.find(x => x.id === "wasser")),
+        strom: wetterZaehler(METERS.find(x => x.id === "strom")),
+        gas: wetterZaehler(METERS.find(x => x.id === "gas")),
+      };
+    });
+    note(Math.abs(rechnung.jan - 671.6) < 1e-9, `Ein ganzer Monat, halboffen, ist der Monatswert (${rechnung.jan})`);
+    note(Math.abs(rechnung.teil - (671.6 * 16 / 31 + rechnung.feb * 15 / 28)) < 1e-9,
+         "Über eine Monatsgrenze wird nach Tagen geteilt, wie in `DegreeDayTable.sum`");
+    note(rechnung.fehlt === null, "Ein fehlender Monat gibt keine Zahl, nicht null Gradtage");
+    note(Math.round(rechnung.kaelter * 100) === 28, `Januar 2026 war 28 % kälter als 2025 (${Math.round(rechnung.kaelter * 100)})`);
+    note(rechnung.konzept.zustand === "ok" && Math.round(rechnung.konzept.wert) === 2058,
+         `Das Beispiel aus dem Konzept ergibt 2.058 kWh, wie der Test in PulseCore (${Math.round(rechnung.konzept.wert)})`);
+    note(rechnung.sommer === "warm", "Juni gegen Juli wird nicht bereinigt");
+    note(!rechnung.wasser && !rechnung.strom && rechnung.gas, "Nur Heizungszähler bekommen Wetter");
+
+    await page.locator('[data-pick="gas"]').first().click();
+    await page.locator('[data-scale="month"]').first().click();
+    await page.locator('[data-month="0"]').first().click();
+    await page.waitForTimeout(300);
+    note(await page.locator("#compare [data-wetter-ort]").count() === 1,
+         "Ohne Ort steht im Monatsvergleich „Wetter dazunehmen“");
+    await page.locator("#compare [data-wetter-ort]").click();
+    await page.waitForTimeout(300);
+    await page.fill("#wetter-plz", "10115");
+    await page.waitForTimeout(150);
+    const wahl = await page.evaluate(() => [...document.querySelectorAll('input[name="wetter-st"]')].map(i => i.value));
+    note(wahl.length === 3 && wahl[0] === "00433", `Drei Stationen, die nächste vorgewählt (${wahl.join(", ")})`);
+    await page.click("#wetter-save");
+    await page.waitForTimeout(400);
+    const mitOrt = await page.evaluate(() => ({
+      zeile: (document.querySelector("#compare [data-wetter-zeile]") || {}).textContent || "",
+      bereinigt: (document.querySelector("#compare [data-wetter-bereinigt]") || {}).textContent || "",
+    }));
+    note(/28 % kälter als 2025/.test(mitOrt.zeile), `Die Zeile sagt, wie kalt es war („${mitOrt.zeile}“)`);
+    note(/^Bei gleichem Wetter: \d+ % (weniger|mehr)/.test(mitOrt.bereinigt),
+         `Mit dem Kauf die Zahl bei gleichem Wetter, immer so beschriftet („${mitOrt.bereinigt}“)`);
+    const ohneKauf = await page.evaluate(() => {
+      const vorher = OWNED; OWNED = new Set(); renderAll();
+      const r = {
+        zeile: (document.querySelector("#compare [data-wetter-zeile]") || {}).textContent || "",
+        bereinigt: !!document.querySelector("#compare [data-wetter-bereinigt]"),
+        kauf: (document.querySelector('#compare [data-unlock="heatingInsight"]') || {}).textContent || "",
+      };
+      OWNED = vorher; renderAll();
+      return r;
+    });
+    note(/kälter/.test(ohneKauf.zeile) && !ohneKauf.bereinigt && /1,99/.test(ohneKauf.kauf),
+         "Ohne Kauf bleibt die Zeile frei, die bereinigte Zahl führt aufs Kaufblatt");
+    await page.evaluate(() => { WETTER_ORT = null; renderAll(); });
+  }
+
   // --- Datum und Uhrzeit: zwei Ablesungen an einem Tag, rückwirkend eintragen
   //
   // Der Wunsch dahinter: morgens und abends ablesen und beides behalten. Geprüft
@@ -1278,9 +1349,9 @@ for (const scheme of ["light", "dark"]) {
        `Alle ${laden.erwartet} Einzelkäufe stehen darin: ${laden.karten.join(", ")}`);
   note(/Alles freischalten/.test(laden.text) && /7,99/.test(laden.text),
        "Das Bündel steht oben, mit Preis");
-  // 0,99 + 5 × 1,99 + 4,99 = 15,93 € einzeln, 7,99 € zusammen (seit 1.9).
-  note(/Alle sieben zusammen — 7,94/.test(laden.text) && /Wärmepumpe/.test(laden.text),
-       "Die Übersicht nennt die Wärmepumpe und rechnet: alle sieben zusammen, 7,94 € günstiger");
+  // 0,99 + 6 × 1,99 + 4,99 = 17,92 € einzeln, 7,99 € zusammen (seit 1.10).
+  note(/Alle acht zusammen — 9,93/.test(laden.text) && /Wärmepumpe/.test(laden.text) && /Heizung im Blick/.test(laden.text),
+       "Die Übersicht nennt die Wärmepumpe und rechnet: alle acht zusammen, 9,93 € günstiger (seit 1.10 mit „Heizung im Blick“)");
   note(laden.punkte >= 14,
        `Stichpunkte statt Absätze: ${laden.punkte} Zeilen`);
   // Vom Gründer verlangt: „nicht so viel Fließtext". Eine Zeile über 120

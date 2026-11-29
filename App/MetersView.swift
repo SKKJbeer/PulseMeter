@@ -15,6 +15,7 @@ struct MetersView: View {
     @Environment(\.modelContext) private var context
     @Environment(Purchase.self) private var purchase
     @Environment(Datenstand.self) private var datenstand
+    @Environment(Wetter.self) private var wetter
     /// Optional, damit Vorschauen und Prüfungen ohne Abgleich auskommen.
     @Environment(ICloudAbgleich.self) private var abgleich: ICloudAbgleich?
 
@@ -240,6 +241,9 @@ struct MetersView: View {
     @ViewBuilder
     private var leiste: some View {
         if !meters.isEmpty { reminderSection }
+        if meters.contains(where: { WeatherAdjustment.applies(to: $0.kind, heatPump: $0.measuresHeatPump) }) {
+            wetterSection
+        }
         if !archived.isEmpty { archivedSection }
         freischaltenSection
         if let abgleich { icloudZeile(abgleich.zustand) }
@@ -477,6 +481,45 @@ struct MetersView: View {
                 reminderCard
             }
         }
+    }
+
+    /// 1.10: Der Schalter für die einzige eigene Netzverbindung der App.
+    ///
+    /// Er steht hier und nicht in den Systemeinstellungen, weil er etwas tut,
+    /// das man sehen soll: Aus heißt null Anfragen, und das Wetter reicht dann
+    /// bis zum Stand des letzten Updates. Nur, wenn es Heizungszähler gibt;
+    /// sonst lädt ohnehin nichts.
+    private var wetterSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Wetter")
+                .font(PulseText.sectionLabel)
+                .textCase(.uppercase)
+                .foregroundStyle(PulseColor.inkTertiary)
+                .padding(.top, 6)
+            PulseCard {
+                Toggle(isOn: Binding(get: { wetter.ladenErlaubt }, set: { wetter.erlaubeLaden($0) })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Wetter vom Deutschen Wetterdienst laden")
+                            .font(.system(.body, weight: .medium))
+                            .foregroundStyle(PulseColor.ink)
+                        Text(wetterStandText)
+                            .font(PulseText.caption)
+                            .foregroundStyle(PulseColor.inkTertiary)
+                    }
+                }
+                .tint(PulseColor.tint)
+                .padding(.horizontal, 15)
+                .padding(.vertical, 12)
+                .accessibilityIdentifier("wetter-laden")
+            }
+        }
+    }
+
+    private var wetterStandText: String {
+        let monate = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+                      "August", "September", "Oktober", "November", "Dezember"]
+        guard let stand = wetter.tabelle?.lastMonth else { return "Nur mit eingetragener Postleitzahl" }
+        return "Einmal im Monat, nur mit Postleitzahl. Wetter bis \(monate[stand.month - 1]) \(String(stand.year))"
     }
 
     private var reminderCard: some View {
