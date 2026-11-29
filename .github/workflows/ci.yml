@@ -121,6 +121,10 @@ jobs:
       - name: Neuigkeiten in App, Laden und Website
         run: python3 scripts/check-neuigkeiten.py && python3 scripts/website-fassung.py --selbsttest
 
+      # Gradtage des DWD (1.10): Einlesen und Plausibilität, offline.
+      - name: Gradtage, Selbsttest
+        run: python3 scripts/wetter-holen.py --selbsttest
+
       # Bedienbarkeit und Geschwindigkeit: Trefferflächen, Kontrast, Namen für
       # die Vorlesefunktion, gemessene Zeiten — und die Produktprinzipien 2 bis
       # 4, gezählt statt behauptet. Braucht dasselbe Chromium wie der Entwurf.

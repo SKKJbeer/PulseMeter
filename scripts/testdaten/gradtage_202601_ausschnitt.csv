@@ -1,0 +1,9 @@
+#Monatsgradtage VDI 3807; erstellt: DWD, 20260203
+#Messnetz_id 4; mittlere Raumtemperatur (Grad Celsius): 20
+#Auswertezeitraum 01-JAN-2026 bis 31-JAN-2026
+#ID; geogr. Breite; geogr. Laenge;Station; Monat; Anzahl Tage; Monatsgradtage; Anzahl Heiztage; Mittelwert 2016-2025
+00044;52.93; 8.24;            GROSSENKNETEN;202601;31;610.3;31;525.6
+00096;52.94;12.85;     NEURUPPIN-ALT RUPPIN;202601;31;689.7;31;-999.9
+00433;52.47;13.40;         BERLIN-TEMPELHOF;202601;31;671.6;31;544.9
+01420;50.03; 8.52;           FRANKFURT/MAIN;202601;31;589.9;31;523.0
+03379;48.16;11.54;           MUENCHEN-STADT;202601;31;631.4;31;566.7

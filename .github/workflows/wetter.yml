@@ -1,0 +1,81 @@
+name: Wetter holen
+
+# **Gradtage des Deutschen Wetterdienstes, einmal im Monat** (1.10 „Heizung im
+# Blick“, Stufe 0, Konzept docs/konzepte/1.10-wetter-heizmonate.md).
+#
+# Der DWD stellt die Monatsgradtage nach VDI 3807 für rund 500 Stationen etwa
+# am 3. des Folgemonats bereit. Dieser Ablauf baut daraus eine Tabelle für alle
+# (docs/website/wetter/gradtage-v1.json), die Zuordnung Postleitzahl → nächste
+# Stationen (plz-v1.json) und den Satz auf gradtagzahlen.html. App und Website
+# lesen dieselbe Datei; die Postleitzahl verlässt nie das Gerät.
+#
+# Drei Tage im Monat statt einem: Erscheint die Datei einmal später, holt der
+# nächste Lauf sie nach. Ändert sich nichts, wird auch nichts festgehalten.
+# Schlägt eine Plausibilitätsprüfung fehl, bricht das Skript ab, ohne zu
+# schreiben, und der Lauf wird rot — lieber ein Monat alt als ein Monat falsch.
+
+on:
+  schedule:
+    - cron: "23 5 4-6 * *"
+  workflow_dispatch:
+
+# `actions: write`, weil ein Push mit dem `GITHUB_TOKEN` keinen weiteren Ablauf
+# auslöst; die Veröffentlichung wird ausdrücklich angestoßen.
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: wetter
+  cancel-in-progress: false
+
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Selbsttest
+        run: python3 scripts/wetter-holen.py --selbsttest
+
+      - name: Gradtage und Postleitzahlen holen
+        run: |
+          stand() { python3 -c "import json;print(json.load(open('docs/website/wetter/gradtage-v1.json'))['stand'])"; }
+          vorher=$(stand)
+          python3 scripts/wetter-holen.py
+          # Das Abrufdatum ändert sich an jedem Tag; festgehalten wird nur ein
+          # neuer Monat, sonst gäbe es drei Commits je Monat ohne neue Zahl.
+          if [ "$(stand)" = "$vorher" ]; then
+            echo "Kein neuer Monat (Stand $vorher)."; git checkout -- docs/website
+          fi
+
+      - name: Festhalten
+        id: festhalten
+        run: |
+          if git diff --quiet -- docs/website/wetter docs/website/gradtagzahlen.html docs/website/sitemap.xml; then
+            echo "Nichts geändert."; echo "geaendert=nein" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          stand=$(python3 -c "import json;print(json.load(open('docs/website/wetter/gradtage-v1.json'))['stand'])")
+          git config user.name  "Zaehlora"
+          git config user.email "noreply@zaehlora.app"
+          git add docs/website/wetter docs/website/gradtagzahlen.html docs/website/sitemap.xml
+          git commit -m "Weather: degree days up to $stand [skip ci]" \
+                     -m "Deutscher Wetterdienst, Monatsgradtage nach VDI 3807 (CC BY 4.0)."
+          git push
+          echo "geaendert=ja" >> "$GITHUB_OUTPUT"
+
+      - name: Website veröffentlichen
+        if: steps.festhalten.outputs.geaendert == 'ja'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'website.yml',
+              ref: 'main',
+            });
+            core.notice('Website-Lauf angestoßen.');

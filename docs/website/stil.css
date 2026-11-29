@@ -1562,3 +1562,11 @@ pre.code {
   border-radius: var(--r-m);
   padding: 8px;
 }
+
+/* Gradtagzahlen: das Mittel gestrichelt in Grau, damit es als Maßstab und
+   nicht als dritte Reihe gelesen wird. */
+.preis-schluessel.gt-mittel { background: repeating-linear-gradient(90deg, var(--ink-3) 0 4px, transparent 4px 7px); }
+.preis-flaeche .gt-linie-mittel { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.gt-ort { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+.gt-form select { width: 100%; min-height: 44px; border: 0; background: transparent; font: inherit; color: var(--ink); }
+.gt-form { margin-bottom: 16px; }

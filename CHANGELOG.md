@@ -9,6 +9,34 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.181.0 — 2026-11-29
+
+**Gradtagzahlen je Postleitzahl: Stufe 0 von 1.10 „Heizung im Blick“**
+
+Die Wetterdaten für 1.10 kommen jetzt jeden Monat von selbst, und die Website
+zeigt sie schon, bevor die App sie nutzt.
+
+- `scripts/wetter-holen.py` holt die Monatsgradtage nach VDI 3807 vom
+  Deutschen Wetterdienst (523 Stationen, Januar 2018 bis Oktober 2026, dazu
+  das Mittel der zehn Jahre davor) und die Mittelpunkte der Postleitzahlen von
+  GeoNames. Daraus werden `docs/website/wetter/gradtage-v1.json` (133 KB
+  gepackt) und `plz-v1.json` (92 KB, je Postleitzahl die drei nächsten
+  Stationen, Bergstationen nur ohne Talstation im Umkreis von 40 km).
+  Jede Zeile wird geprüft: Tage im Monat, Kennung, Doppelte, Wertebereich,
+  Mindestzahl an Stationen. Schlägt etwas fehl, wird nichts geschrieben.
+- `.github/workflows/wetter.yml` läuft am 4., 5. und 6. jedes Monats, hält
+  nur einen neuen Monat fest und stößt danach `website.yml` an.
+- Neue Seite `gradtagzahlen.html` „Wie kalt war dein Monat?“: Postleitzahl
+  eingeben, die nächste Station wählen, Gradtage gegen Vorjahr und Mittel,
+  Verlauf der letzten zwölf Monate und 24 Monate als Tabelle. Die
+  Postleitzahl bleibt im Browser; geladen werden nur die beiden Tabellen.
+  Verlinkt aus Startseite und Ratgeber, in der Sitemap und in der Zählung.
+- Selbsttest (`wetter-holen.py --selbsttest`, neun Prüfungen an einem
+  Ausschnitt der Januardatei) in `scripts/pruefen.sh` und in der CI.
+
+Die App ändert sich nicht. Quelle: Deutscher Wetterdienst, CC BY 4.0;
+GeoNames, CC BY 4.0.
+
 ## 0.180.2 — 2026-11-29
 
 **Winter-Check: Ankündigung ab 30. November**

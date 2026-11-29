@@ -20,7 +20,7 @@
 // Tausch.
 
 const SEITEN = new Set([
-  "/", "/ratgeber", "/verbrauch-berechnen", "/stromkosten-berechnen", "/stromverbrauch-vergleichen", "/jahresarbeitszahl-berechnen", "/zaehlerstand-ablesen", "/photovoltaik-eigenverbrauch", "/strompreis-entwicklung", "/nachzahlung-pruefen", "/gas-in-kwh",
+  "/", "/ratgeber", "/verbrauch-berechnen", "/stromkosten-berechnen", "/stromverbrauch-vergleichen", "/jahresarbeitszahl-berechnen", "/zaehlerstand-ablesen", "/photovoltaik-eigenverbrauch", "/strompreis-entwicklung", "/gradtagzahlen", "/nachzahlung-pruefen", "/gas-in-kwh",
   "/zaehlerstand-umzug", "/entwicklung", "/hilfe", "/datenschutz", "/impressum",
   // Bis 0.173.2 fehlten hier alle Seiten zur Heizung und Wärmepumpe. Sie
   // zählten als „andere“, und der Wochenbericht konnte nicht sagen, ob die

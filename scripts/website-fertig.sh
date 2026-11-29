@@ -57,6 +57,9 @@ cat > "$ZIEL/_headers" <<'ENDE'
 
 /stil.css
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/wetter/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 ENDE
 
 # **Adressen ohne `.html`.** Cloudflare Pages liefert `/datenschutz.html` nicht
