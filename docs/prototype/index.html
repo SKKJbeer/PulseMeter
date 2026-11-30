@@ -1002,6 +1002,7 @@ select.field { cursor: pointer; }
 /* 1.10: Wetter im Monatsvergleich. */
 .wetter-zeile, .wetter-bereinigt { margin-top: 10px; font-size: 15px; color: var(--ink-2); }
 .wetter-zeile b, .wetter-bereinigt b { color: var(--ink); font-weight: 600; }
+.wetter-quelle { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
 .wetter-ort, .wetter-kauf { margin-top: 10px; min-height: 44px; padding: 0; border: 0; background: none;
   font: inherit; font-size: 15px; font-weight: 600; color: var(--tint-ink); text-align: left; cursor: pointer; }
 .hw-wahl input { width: 20px; height: 20px; accent-color: var(--tint); flex: 0 0 auto; }
@@ -3230,10 +3231,25 @@ function wetterBereinigt(menge, from, to, vFrom, vTo, sockel, st) {
   }
   return { zustand: "ok", wert: s + (menge - s) * gv / g, g, gv, annahme: sockel.annahme };
 }
-/* Der letzte Monat, für den es Gradtage gibt; danach „kommt Anfang …". */
+/* Der letzte Monat, für den es Gradtage gibt. */
 function wetterBisMonat() {
   const [y, m] = WETTER.stand.split("-").map(Number);
   return { y, m };
+}
+/* Warum zu einem Monat kein Wetter dasteht. Wie `DegreeDayTable.gap(for:today:)`:
+   bis zum 9. des Folgemonats unterwegs, ab dem 10. verspätet. */
+function wetterLuecke(von) {
+  const bis = wetterBisMonat();
+  if (serial(von.y, von.m, 1) <= serial(bis.y, bis.m, 1)) return null;
+  const folge = von.m === 12 ? { y: von.y + 1, m: 1 } : { y: von.y, m: von.m + 1 };
+  if (serial(TODAY.y, TODAY.m, TODAY.d) < serial(folge.y, folge.m, 10))
+    return `Das Wetter für ${MONTHS_LONG[von.m - 1]} kommt Anfang ${MONTHS_LONG[folge.m - 1]}.`;
+  return `Wetter liegt bis ${MONTHS_LONG[bis.m - 1]} ${bis.y} vor, für ${MONTHS_LONG[von.m - 1]} noch nicht.`;
+}
+/* Die Stationen zur Postleitzahl, die in der Tabelle stehen, die nächste zuerst.
+   Wie `Wetter.stationen(fuer:)`. */
+function wetterStationen(plz) {
+  return (WETTER.plz[plz] || []).filter(([id]) => wetterStation(id));
 }
 
 /* Die Zeilen unter dem Monatsvergleich im Verlauf. */
@@ -3242,17 +3258,24 @@ function wetterZeilen(m, cur, prev, fenster, step) {
   if (!WETTER_ORT) {
     return `<button type="button" class="wetter-ort" data-wetter-ort>Wetter dazunehmen</button>`;
   }
-  const st = WETTER_ORT.station;
   const vFrom = shiftYear(fenster.from, -step), vTo = shiftYear(fenster.to, -step);
-  const p = wetterKaelter(st, fenster.from, fenster.to, vFrom, vTo);
-  if (p === null) {
-    const bis = wetterBisMonat();
-    const fehlt = serial(fenster.from.y, fenster.from.m, 1) > serial(bis.y, bis.m, 1);
-    return `<div class="wetter-zeile" data-wetter-zeile>${fehlt
-      ? `Das Wetter für ${MONTHS_LONG[fenster.from.m - 1]} kommt Anfang ${MONTHS_LONG[fenster.from.m % 12]}.`
-      : "Zu warm, um vom Heizen zu reden."}</div>`;
+  // Die nächste Station, die für beide Seiten Werte hat; fällt eine aus,
+  // springt die nächste ein, für beide Jahre zugleich.
+  const kandidaten = wetterStationen(WETTER_ORT.plz);
+  let st = null, km = 0, p = null;
+  for (const [id, k] of kandidaten) {
+    const q = wetterKaelter(id, fenster.from, fenster.to, vFrom, vTo);
+    if (q !== null) { st = id; km = k; p = q; break; }
   }
-  let html = `<div class="wetter-zeile" data-wetter-zeile><b>${kaelterText(p)}</b> als ${prev.y}</div>`;
+  if (p === null) {
+    const luecke = wetterLuecke(fenster.from);
+    const warm = kandidaten.some(([id]) => gradtage(id, fenster.from, fenster.to) !== null
+                                          && gradtage(id, vFrom, vTo) !== null);
+    if (!luecke && !warm) return "";
+    return `<div class="wetter-zeile" data-wetter-zeile>${luecke || "Zu warm, um vom Heizen zu reden."}</div>`;
+  }
+  let html = `<div class="wetter-zeile" data-wetter-zeile><b>${kaelterText(p)}</b> als ${prev.y}</div>
+    <div class="wetter-quelle">Wetter: ${wetterStation(st).name}, ${km} km entfernt</div>`;
   if (cur.v === null || prev.v === null) return html;
   if (!owns("heatingInsight")) {
     return html + `<button type="button" class="wetter-kauf" data-unlock="heatingInsight">Bei gleichem Wetter: mit „Heizung im Blick“ ${price("heatingInsight")}</button>`;
@@ -3281,16 +3304,16 @@ function openWetterOrt() {
 function wetterWahlZeichnen() {
   const plz = (document.getElementById("wetter-plz").value || "").trim();
   const host = document.getElementById("wetter-wahl");
-  const liste = /^\d{5}$/.test(plz) ? (WETTER.plz[plz] || []) : [];
+  const liste = /^\d{5}$/.test(plz) ? wetterStationen(plz) : [];
   if (!liste.length) {
     host.innerHTML = /^\d{5}$/.test(plz)
       ? `<div class="note">Für ${plz} kennt der Entwurf keine Station.</div>` : "";
     return;
   }
-  const gewaehlt = WETTER_ORT && WETTER_ORT.plz === plz ? WETTER_ORT.station : liste[0][0];
-  host.innerHTML = `<div class="section-label">Wetter von</div><div class="list">${liste.map(([id, km]) =>
-    `<label class="row hw-wahl"><input type="radio" name="wetter-st" value="${id}" ${id === gewaehlt ? "checked" : ""}>
-      <div class="rl">${wetterStation(id).name}<small>${km} km entfernt</small></div></label>`).join("")}</div>
+  // Keine Wahl: Die Station ergibt sich aus der Postleitzahl, wie in der App.
+  const [id, km] = liste[0];
+  host.innerHTML = `<div class="section-label">Wetter von</div><div class="list">
+    <div class="row"><div class="rl">${wetterStation(id).name}</div><div class="rv">${km} km</div></div></div>
     <button type="button" class="save" id="wetter-save" style="--c:var(--tint);--c-ink:var(--tint-ink)">Übernehmen</button>
     ${WETTER_ORT ? `<div class="list" style="margin-top:14px"><button type="button" class="rowbtn" id="wetter-weg">
       <div class="rl" style="color:var(--red);font-weight:600">Ohne Wetter</div></button></div>` : ""}`;
@@ -3302,9 +3325,11 @@ document.addEventListener("click", e => {
   if (t.dataset.wetterOrt !== undefined) return openWetterOrt();
   if (t.id === "wetter-save") {
     const plz = document.getElementById("wetter-plz").value.trim();
-    const st = document.querySelector('input[name="wetter-st"]:checked');
-    if (!st) return;
-    WETTER_ORT = { plz, station: st.value };
+    const liste = wetterStationen(plz);
+    if (!liste.length) return;
+    // `station` nur für die Vorher-Nachher-Karte; der Monatsvergleich sucht je
+    // Vergleich die nächste mit Werten.
+    WETTER_ORT = { plz, station: liste[0][0] };
   }
   if (t.id === "wetter-weg") WETTER_ORT = null;
   closeSheets();

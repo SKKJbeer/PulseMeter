@@ -1042,8 +1042,12 @@ for (const scheme of ["light", "dark"]) {
     await page.waitForTimeout(300);
     await page.fill("#wetter-plz", "10115");
     await page.waitForTimeout(150);
-    const wahl = await page.evaluate(() => [...document.querySelectorAll('input[name="wetter-st"]')].map(i => i.value));
-    note(wahl.length === 3 && wahl[0] === "00433", `Drei Stationen, die nächste vorgewählt (${wahl.join(", ")})`);
+    const wahl = await page.evaluate(() => ({
+      radios: document.querySelectorAll('input[name="wetter-st"]').length,
+      text: (document.getElementById("wetter-wahl") || {}).textContent || "",
+    }));
+    note(wahl.radios === 0 && /Berlin-Tempelhof/.test(wahl.text),
+         `Keine Wahl: Zu 10115 steht die nächste Station, wie in der App („${wahl.text.trim().replace(/\s+/g, " ")}“)`);
     await page.click("#wetter-save");
     await page.waitForTimeout(400);
     const mitOrt = await page.evaluate(() => ({
@@ -1065,6 +1069,35 @@ for (const scheme of ["light", "dark"]) {
     });
     note(/kälter/.test(ohneKauf.zeile) && !ohneKauf.bereinigt && /1,99/.test(ohneKauf.kauf),
          "Ohne Kauf bleibt die Zeile frei, die bereinigte Zahl führt aufs Kaufblatt");
+    // Resilienz: Fällt die nächste Station aus, springt die zweite ein, für
+    // beide Jahre zugleich; fehlt ein Monat, sagt die Zeile warum.
+    const ersatz = await page.evaluate(() => {
+      const t = WETTER.stationen["00433"], vorher = t.werte.slice();
+      t.werte[24] = null;   // Januar 2026 bei Tempelhof
+      renderAll();
+      const zeile = (document.querySelector("#compare [data-wetter-zeile]") || {}).textContent || "";
+      const quelle = (document.querySelector("#compare .wetter-quelle") || {}).textContent || "";
+      t.werte = vorher; renderAll();
+      return { zeile, quelle };
+    });
+    note(/als 2025/.test(ersatz.zeile) && /Berlin-Dahlem/.test(ersatz.quelle),
+         `Ohne Wert bei Tempelhof rechnet die nächste Station (${ersatz.quelle})`);
+    const luecken = await page.evaluate(() => {
+      const heute = { ...TODAY };
+      const r = {};
+      Object.assign(TODAY, { y: 2026, m: 8, d: 4 }); r.unterwegs = wetterLuecke({ y: 2026, m: 8 });
+      Object.assign(TODAY, { y: 2026, m: 9, d: 9 }); r.noch = wetterLuecke({ y: 2026, m: 8 });
+      Object.assign(TODAY, { y: 2026, m: 9, d: 10 }); r.spaet = wetterLuecke({ y: 2026, m: 8 });
+      r.da = wetterLuecke({ y: 2026, m: 7 });
+      Object.assign(TODAY, heute);
+      return r;
+    });
+    note(luecken.unterwegs === "Das Wetter für August kommt Anfang September."
+         && luecken.noch === luecken.unterwegs,
+         `Bis zum 9. des Folgemonats: unterwegs („${luecken.unterwegs}“)`);
+    note(luecken.spaet === "Wetter liegt bis Juli 2026 vor, für August noch nicht.",
+         `Ab dem 10.: wie weit das Wetter reicht, kein Termin in der Vergangenheit („${luecken.spaet}“)`);
+    note(luecken.da === null, "Ein Monat in der Tabelle ist keine Lücke");
     await page.evaluate(() => { WETTER_ORT = null; renderAll(); });
   }
 

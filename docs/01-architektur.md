@@ -126,6 +126,31 @@ Der Erfassungs-Zeitstempel (`createdAt`) wird separat als echtes `Date` geführt
 
 ---
 
+## ADR-007 – Daten von außen (Wetter, seit 0.183.0)
+
+**Entscheidung.** Die Gradtage des DWD sind die einzigen Daten, die die App von
+außen bekommt (ADR-006 bleibt sonst unverändert: eine Datei von zaehlora.de, nur
+mit eingetragener Postleitzahl, Konzept 1.10, Abschnitt 4.6). Sie sind so
+gebaut, dass kein Ausfall eine falsche oder leere Ansicht erzeugt:
+
+- **Eigene Kopie:** Jede Rohdatei liegt in `daten/wetter/` im Repository. Der
+  monatliche Abruf holt nur Neues; ohne Quelle baut er aus der Kopie.
+- **Nie rückwärts:** Skript und App ersetzen eine Tabelle nur durch eine, die
+  nicht weniger weiß (`DegreeDayTable.mayReplace`, `nicht_rueckwaerts`).
+- **Immer etwas da:** Das App-Bündel trägt den Stand vom Bau, die zuletzt
+  geladene Datei liegt in Application Support.
+- **Ehrlich, wenn es fehlt:** `DegreeDayTable.gap` unterscheidet „kommt Anfang
+  Dezember" von „liegt bis Oktober vor"; nie eine Schätzung an Stelle einer
+  fehlenden Zahl.
+- **Gemeldet wird von der Pipeline**, nicht vom Telefon: `wetter.yml` wird am
+  10. und 20. rot, wenn der Vormonat fehlt.
+
+**Begründung.** Eine Quelle, die wir nicht betreiben, fällt irgendwann aus. Was
+dann gilt, steht hier und in Konzept 1.10, Abschnitt 4.9, statt im Moment des
+Ausfalls entschieden zu werden.
+
+---
+
 ## 7. Offene technische Fragen
 
 1. **Minimales iOS-Ziel:** Empfehlung iOS 18+. Bestätigung nötig, da es SwiftData-Stabilität und verfügbare APIs bestimmt.

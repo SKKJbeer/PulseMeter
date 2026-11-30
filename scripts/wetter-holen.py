@@ -24,6 +24,18 @@ Rechnung jedes Nutzers. Fehlt ein Monat mitten in der Reihe, sind es weniger als
 400 Stationen oder liegt ein Wert außerhalb von 0 bis 1.550, bricht das Skript
 ab, und die alten Dateien bleiben stehen.
 
+**Eigene Kopie: Was einmal geholt ist, braucht den DWD nicht mehr** (0.183.0,
+vom Gründer am 30. November verlangt). Jede Monatsdatei liegt roh, wie der DWD
+sie liefert, in `daten/wetter/dwd/`, dazu die Stationsliste und die Mittelpunkte
+der Postleitzahlen. Geholt werden nur Monate, die dort fehlen, und die letzten
+zwei noch einmal, weil der DWD dort nachbessern kann. Ist eine Quelle nicht
+erreichbar, rechnet das Skript mit der Kopie weiter; räumt der DWD alte Monate
+aus `recent/`, bleibt die Reihe trotzdem vollständig. `--aus-archiv` baut beide
+Tabellen ganz ohne Netz.
+
+**Nie rückwärts.** Eine neue Tabelle mit älterem Stand, weniger Monaten oder
+weniger als 90 % der Stationen der veröffentlichten wird nicht geschrieben.
+
 Dazu schreibt es den Satz zum letzten Monat, die drei Kacheln und das Datum in
 `gradtagzahlen.html` und in die Sitemap, damit die Seite auch ohne JavaScript
 die Zahlen trägt und Suchmaschinen sehen, dass sie neu ist.
@@ -31,6 +43,8 @@ die Zahlen trägt und Suchmaschinen sehen, dass sie neu ist.
 Aufruf:
   scripts/wetter-holen.py              holen und schreiben
   scripts/wetter-holen.py --nur-seite  aus den vorhandenen Dateien nur die Seite schreiben
+  scripts/wetter-holen.py --aus-archiv nur aus daten/wetter bauen, ohne Netz
+  scripts/wetter-holen.py --pruefe-stand rot, wenn der Stand älter ist, als er sein dürfte
   scripts/wetter-holen.py --selbsttest Einlesen an der Testdatei prüfen, ohne Netz
 """
 import calendar
@@ -38,6 +52,7 @@ import datetime
 import io
 import json
 import math
+import os
 import pathlib
 import re
 import subprocess
@@ -47,6 +62,13 @@ import zipfile
 WURZEL = pathlib.Path(__file__).resolve().parent.parent
 ZIEL = WURZEL / "docs/website/wetter"
 TESTDATEI = WURZEL / "scripts/testdaten/gradtage_202601_ausschnitt.csv"
+ARCHIV = WURZEL / "daten/wetter"
+# Diese Monate werden auch dann neu geholt, wenn sie im Archiv liegen: Der DWD
+# bessert die jüngsten Dateien gelegentlich nach.
+NACHLADEN = 2
+# Weniger Stationen als 90 % der veröffentlichten Tabelle: eher ein Fehler beim
+# DWD als ein Abbau. Dann bleibt die alte stehen.
+MIN_ANTEIL_STATIONEN = 0.9
 
 DWD = "https://opendata.dwd.de/climate_environment/CDC"
 GRADTAGE = DWD + "/derived_germany/techn/monthly/heating_degreedays/hdd_3807/recent/"
@@ -135,9 +157,28 @@ def monate_von(erster: str, letzter: str) -> list[str]:
     return aus
 
 
-def stationsliste() -> dict:
-    """Namen mit Umlauten und Höhe aus der Liste der Klimastationen."""
-    text = holen(STATIONEN).decode("latin-1")
+def stationsliste(offline: bool, archiv: dict) -> dict:
+    """Namen mit Umlauten und Höhe aus der Liste der Klimastationen.
+
+    Ohne Netz oder bei einer kaputten Liste aus der eigenen Kopie."""
+    datei = ARCHIV / "stationen.csv"
+    if not offline:
+        try:
+            aus = stationsliste_lesen(holen(STATIONEN).decode("latin-1"))
+            merken(archiv, datei, "".join(f"{k};{n};{h}\n" for k, (n, h) in sorted(aus.items())).encode("utf-8"))
+            return aus
+        except Fehler as f:
+            warnen(f"Stationsliste vom DWD: {f}. Nehme die eigene Kopie.")
+    if not datei.exists():
+        raise Fehler("Stationsliste: weder vom DWD noch aus dem Archiv")
+    aus = {}
+    for zeile in datei.read_text(encoding="utf-8").splitlines():
+        k, n, h = zeile.split(";")
+        aus[k] = (n, int(h))
+    return aus
+
+
+def stationsliste_lesen(text: str) -> dict:
     aus = {}
     for zeile in text.splitlines()[2:]:
         m = re.match(r"\s*(\d{5})\s+\d{8}\s+\d{8}\s+(-?\d+)\s+[\d.]+\s+[\d.]+\s+(.+?)\s{2,}", zeile)
@@ -161,9 +202,29 @@ def km(a, b) -> float:
     return 2 * 6371 * math.asin(math.sqrt(h))
 
 
-def postleitzahlen() -> dict:
-    """Mittelpunkt je Postleitzahl, gemittelt über die Orte darin."""
-    roh = zipfile.ZipFile(io.BytesIO(holen(GEONAMES))).read("DE.txt").decode("utf-8")
+def postleitzahlen(offline: bool, archiv: dict) -> dict:
+    """Mittelpunkt je Postleitzahl; ohne GeoNames aus der eigenen Kopie."""
+    datei = ARCHIV / "plz-mittelpunkte.csv"
+    if not offline:
+        try:
+            roh = zipfile.ZipFile(io.BytesIO(holen(GEONAMES))).read("DE.txt").decode("utf-8")
+            aus = postleitzahlen_lesen(roh)
+            merken(archiv, datei, "".join(f"{p};{a!r};{b!r}\n" for p, (a, b) in aus.items()).encode("utf-8"))
+            return aus
+        except (Fehler, zipfile.BadZipFile, KeyError) as f:
+            warnen(f"Postleitzahlen von GeoNames: {f}. Nehme die eigene Kopie.")
+    if not datei.exists():
+        raise Fehler("Postleitzahlen: weder von GeoNames noch aus dem Archiv")
+    aus = {}
+    for zeile in datei.read_text(encoding="utf-8").splitlines():
+        p, a, b = zeile.split(";")
+        aus[p] = (float(a), float(b))
+    if len(aus) < 8000:
+        raise Fehler(f"Archiv: nur {len(aus)} Postleitzahlen")
+    return aus
+
+
+def postleitzahlen_lesen(roh: str) -> dict:
     summen = {}
     for zeile in roh.splitlines():
         t = zeile.split("\t")
@@ -186,26 +247,84 @@ def naechste(punkt, stationen: list[dict], aktiv: set) -> list:
     return [[stationen[i]["id"], round(d)] for d, i in wahl[:JE_PLZ]]
 
 
-def bauen() -> tuple[dict, dict]:
-    liste = holen(GRADTAGE).decode("utf-8", errors="replace")
-    vorhanden = sorted(set(re.findall(r"gradtage_(\d{6})\.csv", liste)))
-    vorhanden = [f"{v[:4]}-{v[4:]}" for v in vorhanden if f"{v[:4]}-{v[4:]}" >= ERSTER_MONAT]
-    if not vorhanden:
-        raise Fehler("keine Monatsdateien gefunden")
-    monate = monate_von(ERSTER_MONAT, vorhanden[-1])
-    fehlend = sorted(set(monate) - set(vorhanden))
+def warnen(text: str) -> None:
+    # Als Hinweis im Lauf sichtbar, ohne ihn rot zu machen: Die Kopie trägt.
+    print(f"::warning::{text}" if "GITHUB_ACTIONS" in os.environ else f"Warnung: {text}",
+          file=sys.stderr)
+
+
+def merken(archiv: dict, datei: pathlib.Path, inhalt: bytes) -> None:
+    """Fürs Archiv vormerken, nur wenn es sich von der Kopie unterscheidet."""
+    if not datei.exists() or datei.read_bytes() != inhalt:
+        archiv[datei] = inhalt
+
+
+def archivdatei(monat: str) -> pathlib.Path:
+    return ARCHIV / "dwd" / f"gradtage_{monat.replace('-', '')}.csv"
+
+
+def monate_im_archiv() -> list[str]:
+    aus = []
+    for datei in (ARCHIV / "dwd").glob("gradtage_*.csv"):
+        m = re.fullmatch(r"gradtage_(\d{4})(\d{2})\.csv", datei.name)
+        if m:
+            aus.append(f"{m.group(1)}-{m.group(2)}")
+    return sorted(aus)
+
+
+def monatsdateien(offline: bool, archiv: dict) -> dict:
+    """Alle Monate seit ERSTER_MONAT, gelesen; neue und nachgebesserte vom DWD.
+
+    Was im Archiv liegt, wird nicht noch einmal geholt, außer den jüngsten
+    NACHLADEN Monaten. Ist der DWD nicht erreichbar, reicht das Archiv: Der Lauf
+    bringt dann nichts Neues, aber auch nichts Falsches."""
+    lokal = [m for m in monate_im_archiv() if m >= ERSTER_MONAT]
+    beim_dwd = []
+    if not offline:
+        try:
+            liste = holen(GRADTAGE).decode("utf-8", errors="replace")
+            beim_dwd = [f"{v[:4]}-{v[4:]}" for v in sorted(set(re.findall(r"gradtage_(\d{6})\.csv", liste)))]
+            beim_dwd = [m for m in beim_dwd if m >= ERSTER_MONAT]
+        except Fehler as f:
+            warnen(f"DWD nicht erreichbar: {f}. Rechne mit der eigenen Kopie.")
+    alle = sorted(set(lokal) | set(beim_dwd))
+    if not alle:
+        raise Fehler("keine Monatsdateien, weder beim DWD noch im Archiv")
+    monate = monate_von(ERSTER_MONAT, alle[-1])
+    fehlend = sorted(set(monate) - set(alle))
     if fehlend:
         raise Fehler(f"Lücke in der Reihe: {', '.join(fehlend)}")
+    neu_holen = set(beim_dwd) & (set(monate) - set(lokal) | set(beim_dwd[-NACHLADEN:]))
 
     gelesen = {}
     for monat in monate:
-        text = holen(GRADTAGE + f"gradtage_{monat.replace('-', '')}.csv").decode("latin-1")
-        gelesen[monat] = lies_monat(text, monat)
+        roh = None
+        if monat in neu_holen:
+            try:
+                roh = holen(GRADTAGE + f"gradtage_{monat.replace('-', '')}.csv")
+            except Fehler as f:
+                if monat not in lokal:
+                    raise
+                warnen(f"{monat} vom DWD: {f}. Nehme die eigene Kopie.")
+        if roh is None:
+            roh = archivdatei(monat).read_bytes()
+        gelesen[monat] = lies_monat(roh.decode("latin-1"), monat)
+        if monat in neu_holen:
+            merken(archiv, archivdatei(monat), roh)
+    return gelesen
+
+
+def bauen(offline: bool = False) -> tuple[dict, dict, dict]:
+    """Beide Tabellen und was ins Archiv kommt (Pfad → Bytes), erst geschrieben,
+    wenn alles geprüft ist."""
+    archiv = {}
+    gelesen = monatsdateien(offline, archiv)
+    monate = sorted(gelesen)
     letzter = gelesen[monate[-1]]
     if len(letzter["zeilen"]) < MIN_STATIONEN:
         raise Fehler(f"{monate[-1]}: nur {len(letzter['zeilen'])} Stationen")
 
-    klima = stationsliste()
+    klima = stationsliste(offline, archiv)
     # Lage: aus dem jüngsten Monat, in dem die Station vorkommt.
     lage = {}
     for monat in monate:
@@ -248,7 +367,7 @@ def bauen() -> tuple[dict, dict]:
     juengste = range(max(0, len(monate) - AKTIV_MONATE), len(monate))
     aktiv = {sid for j, sid in enumerate(ids)
              if sum(werte[k][j] is not None for k in juengste) >= AKTIV_MIN}
-    plz = {p: naechste(punkt, stationen, aktiv) for p, punkt in postleitzahlen().items()}
+    plz = {p: naechste(punkt, stationen, aktiv) for p, punkt in postleitzahlen(offline, archiv).items()}
     zuordnung = {
         "version": 1,
         "stand": monate[-1],
@@ -258,7 +377,31 @@ def bauen() -> tuple[dict, dict]:
                  f"über {BERG_M} m nur ohne Station im Tal innerhalb von {BERG_UMKREIS_KM} km",
         "plz": plz,
     }
-    return gradtage, zuordnung
+    return gradtage, zuordnung, archiv
+
+
+def nicht_rueckwaerts(neu: dict, alt: dict | None) -> None:
+    """Eine Tabelle, die weniger weiß als die veröffentlichte, wird nicht geschrieben."""
+    if alt is None:
+        return
+    if neu["stand"] < alt["stand"]:
+        raise Fehler(f"Stand {neu['stand']} ist älter als der veröffentlichte {alt['stand']}")
+    if neu["erster"] != alt["erster"] or len(neu["monate"]) < len(alt["monate"]):
+        raise Fehler(f"Reihe kürzer: {neu['erster']}, {len(neu['monate'])} Monate statt "
+                     f"{alt['erster']}, {len(alt['monate'])}")
+    if len(neu["stationen"]) < MIN_ANTEIL_STATIONEN * len(alt["stationen"]):
+        raise Fehler(f"nur {len(neu['stationen'])} Stationen statt {len(alt['stationen'])}")
+
+
+def faelliger_stand(heute: datetime.date) -> str:
+    """Der Monat, den die Tabelle spätestens tragen muss.
+
+    Der DWD liefert um den 3. des Folgemonats; ab dem 10. muss der Vormonat
+    da sein, davor reicht der Vorvormonat."""
+    j, m = heute.year, heute.month - (1 if heute.day >= 10 else 2)
+    while m < 1:
+        j, m = j - 1, m + 12
+    return f"{j:04d}-{m:02d}"
 
 
 def schreiben(name: str, inhalt: dict) -> None:
@@ -341,6 +484,7 @@ def seite_schreiben(g: dict) -> None:
 
 def selbsttest() -> int:
     """Einlesen an einem echten Ausschnitt vom Januar 2026, ohne Netz."""
+    global ARCHIV
     d = lies_monat(TESTDATEI.read_text(encoding="latin-1"), "2026-01")
     z = d["zeilen"]
     pruefungen = [
@@ -360,6 +504,50 @@ def selbsttest() -> int:
     pruefungen.append((monate_von("2025-11", "2026-02") == ["2025-11", "2025-12", "2026-01", "2026-02"],
                        "Monatsreihe über den Jahreswechsel"))
     pruefungen.append((round(km((52.52, 13.40), (48.14, 11.58))) == 504, "Entfernung Berlin–München 504 km"))
+    d = datetime.date
+    pruefungen += [
+        (faelliger_stand(d(2026, 12, 9)) == "2026-10", "Am 9. Dezember reicht der Oktober"),
+        (faelliger_stand(d(2026, 12, 10)) == "2026-11", "Ab dem 10. Dezember muss der November da sein"),
+        (faelliger_stand(d(2027, 1, 5)) == "2026-11", "Über den Jahreswechsel: am 5. Januar der November"),
+    ]
+    alt = {"stand": "2026-10", "erster": "2018-01", "monate": [0] * 106, "stationen": [0] * 500}
+    for neu, erwartet in [({**alt, "stand": "2026-09"}, "älter"),
+                          ({**alt, "monate": [0] * 105}, "kürzer"),
+                          ({**alt, "stationen": [0] * 440}, "Stationen")]:
+        try:
+            nicht_rueckwaerts(neu, alt)
+            pruefungen.append((False, f"Rückschritt ({erwartet}) wird abgewiesen"))
+        except Fehler as f:
+            pruefungen.append((erwartet in str(f), f"Rückschritt ({erwartet}) wird abgewiesen"))
+    try:
+        nicht_rueckwaerts({**alt, "stand": "2026-11", "monate": [0] * 107}, alt)
+        pruefungen.append((True, "Ein Monat mehr geht durch"))
+    except Fehler:
+        pruefungen.append((False, "Ein Monat mehr geht durch"))
+    # Archiv ohne Netz: zwei Monate aus der Testdatei, der zweite fehlt → Lücke.
+    import tempfile
+    vorher = ARCHIV
+    with tempfile.TemporaryDirectory() as tmp:
+        ARCHIV = pathlib.Path(tmp)
+        (ARCHIV / "dwd").mkdir()
+        roh = TESTDATEI.read_bytes()
+        archivdatei("2026-01").write_bytes(roh)
+        global ERSTER_MONAT
+        erster_vorher, ERSTER_MONAT = ERSTER_MONAT, "2026-01"
+        try:
+            g = monatsdateien(True, {})
+            pruefungen.append((g["2026-01"]["zeilen"]["00433"][3] == 671.6,
+                               "Ohne Netz liest das Skript den Monat aus der eigenen Kopie"))
+            ERSTER_MONAT = "2025-12"
+            try:
+                monatsdateien(True, {})
+                pruefungen.append((False, "Eine Lücke im Archiv wird abgewiesen"))
+            except Fehler as f:
+                pruefungen.append(("Lücke" in str(f), "Eine Lücke im Archiv wird abgewiesen"))
+        finally:
+            ERSTER_MONAT, ARCHIV = erster_vorher, vorher
+    pruefungen.append((len(monate_im_archiv()) >= 106 and monate_im_archiv()[0] == "2018-01",
+                       "Das Archiv im Repository reicht lückenlos ab Januar 2018"))
     for ok, text in pruefungen:
         print(("  ok   " if ok else "  FEHL ") + text)
     return 0 if all(ok for ok, _ in pruefungen) else 1
@@ -371,18 +559,32 @@ def main() -> int:
     if "--nur-seite" in sys.argv:
         seite_schreiben(json.loads((ZIEL / "gradtage-v1.json").read_text(encoding="utf-8")))
         return 0
+    if "--pruefe-stand" in sys.argv:
+        stand = json.loads((ZIEL / "gradtage-v1.json").read_text(encoding="utf-8"))["stand"]
+        soll = faelliger_stand(datetime.date.today())
+        if stand < soll:
+            print(f"Die Gradtage reichen nur bis {stand}, fällig wäre {soll}. App und Website "
+                  f"rechnen weiter mit dem alten Stand und sagen, bis wann das Wetter reicht.",
+                  file=sys.stderr)
+            return 1
+        print(f"Stand {stand}, fällig {soll}: in Ordnung.")
+        return 0
+    alt_datei = ZIEL / "gradtage-v1.json"
+    alt = json.loads(alt_datei.read_text(encoding="utf-8")) if alt_datei.exists() else None
     try:
-        gradtage, zuordnung = bauen()
-    except Fehler as f:
-        print(f"Abbruch, nichts geschrieben: {f}", file=sys.stderr)
-        return 1
-    try:
+        gradtage, zuordnung, archiv = bauen(offline="--aus-archiv" in sys.argv)
+        nicht_rueckwaerts(gradtage, alt)
         seite_schreiben(gradtage)
     except Fehler as f:
         print(f"Abbruch, nichts geschrieben: {f}", file=sys.stderr)
         return 1
+    for datei, inhalt in archiv.items():
+        datei.parent.mkdir(parents=True, exist_ok=True)
+        datei.write_bytes(inhalt)
     schreiben("gradtage-v1.json", gradtage)
     schreiben("plz-v1.json", zuordnung)
+    if archiv:
+        print(f"Archiv: {len(archiv)} Dateien neu oder nachgebessert")
     print(f"{len(gradtage['stationen'])} Stationen, {len(gradtage['monate'])} Monate "
           f"({gradtage['erster']} bis {gradtage['stand']}), {len(zuordnung['plz'])} Postleitzahlen")
     return 0

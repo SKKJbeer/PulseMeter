@@ -103,6 +103,49 @@ public struct DegreeDayTable: Hashable, Sendable {
         position[id].map { stations[$0] }
     }
 
+    /// Ab wann ein Monat in der Tabelle stehen kann.
+    ///
+    /// Der DWD liefert um den 3. des Folgemonats, der Abruf läuft ab dem 4.
+    public static func expectedRelease(of month: Month) -> CalendarDay {
+        month.firstDay.endOfMonth.adding(days: 4)
+    }
+
+    /// Ab dem 10. des Folgemonats ist ein fehlender Monat verspätet, nicht
+    /// unterwegs. Derselbe Tag, an dem `wetter-holen.py --pruefe-stand` rot wird.
+    public static func overdueFrom(of month: Month) -> CalendarDay {
+        month.firstDay.endOfMonth.adding(days: 10)
+    }
+
+    /// Warum für einen Monat kein Wetter da ist, damit die Zeile das Richtige
+    /// sagt statt nichts. `nil`, wenn der Monat in der Tabelle liegt.
+    public enum Gap: Hashable, Sendable {
+        /// Der DWD hat ihn noch nicht geliefert, und das ist normal.
+        case notYetReleased(expected: CalendarDay)
+        /// Er wäre fällig. Die Tabelle reicht bis `lastMonth`: Der DWD ist spät
+        /// dran, das Laden ist aus, oder das Netz fehlt seit Wochen.
+        case missing(lastMonth: Month)
+    }
+
+    public func gap(for month: Month, today: CalendarDay) -> Gap? {
+        guard month > lastMonth else { return nil }
+        return today < Self.overdueFrom(of: month)
+            ? .notYetReleased(expected: Self.expectedRelease(of: month))
+            : .missing(lastMonth: lastMonth)
+    }
+
+    /// Ob eine geladene Tabelle die vorhandene ersetzen darf.
+    ///
+    /// Nie rückwärts: kein älterer Stand, keine kürzere Reihe, nicht weniger
+    /// als 90 % der Stationen. Dieselben Regeln wie beim Bau der Datei in
+    /// `wetter-holen.py`, damit eine fehlerhafte Datei auf zaehlora.de keine
+    /// gute auf dem Telefon überschreibt.
+    public func mayReplace(_ current: DegreeDayTable?) -> Bool {
+        guard let current else { return true }
+        return lastMonth >= current.lastMonth
+            && firstMonth <= current.firstMonth
+            && stations.count * 10 >= current.stations.count * 9
+    }
+
     /// Gradtage eines Monats an einer Station, `nil` wenn nicht gemessen.
     public func value(station id: String, month: Month) -> Decimal? {
         guard let s = position[id], month >= firstMonth, month <= lastMonth else { return nil }

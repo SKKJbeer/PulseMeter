@@ -13,8 +13,36 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 **1.10 „Heizung im Blick“: Rechenkern, Klick-Dummy und erste App-Fassung**
 
-Klick-Dummy: https://claude.ai/artifact/8yhro7KWtoaochuCurZB7X
+Klick-Dummy: https://claude.ai/artifact/3RHXg1Y3NxLge8HqeH7YwC
 
+- **Ausfallsicherheit der Wetterdaten** (vom Gründer am 30. November verlangt,
+  Konzept 1.10, Abschnitt 4.9, ADR-007):
+  - **Eigene Kopie** in `daten/wetter/`: alle 106 Monatsdateien des DWD seit
+    Januar 2018 roh, dazu Stationsliste und Mittelpunkte der Postleitzahlen.
+    `wetter-holen.py` holt nur noch Neues (und die letzten zwei Monate nach),
+    rechnet ohne DWD oder GeoNames mit der Kopie weiter und baut mit
+    `--aus-archiv` ganz ohne Netz. Geprüft: Mit allen drei Quellen
+    abgeschaltet entstehen dieselben Tabellen.
+  - **Nie rückwärts:** Skript (`nicht_rueckwaerts`) und App
+    (`DegreeDayTable.mayReplace`) ersetzen eine Tabelle nur durch eine mit
+    mindestens gleichem Stand, gleich langer Reihe und mindestens 90 % der
+    Stationen. Eine kaputte Datei auf dem Telefon wird beim Start verworfen.
+  - **Wächter:** `wetter.yml` läuft zusätzlich am 10. und 20. und wird rot,
+    wenn der Vormonat dann noch fehlt (`--pruefe-stand`).
+  - **Ehrlicher Satz:** `DegreeDayTable.gap` unterscheidet „Das Wetter für
+    November kommt Anfang Dezember." (bis zum 9.) von „Wetter liegt bis
+    Oktober 2026 vor, für November noch nicht." (ab dem 10.). Vorher hätte die
+    App auch im Februar noch „kommt Anfang Dezember" gesagt.
+  - **Station springt ein:** Hat die nächste Station für einen Monat keinen
+    Wert, rechnet die nächste der drei Kandidaten, die für beide Jahre Werte
+    hat. Eine Station je Vergleich, die Zeile nennt sie.
+  - Klick-Dummy wie die App: keine Stationswahl mehr im Blatt, Ersatzstation,
+    beide Lückensätze; `check-prototype.mjs` prüft alle drei.
+  - Tests: zwei neue in `DegreeDaysTests` (Lücke, nie rückwärts), sieben neue
+    im Selbsttest von `wetter-holen.py`. Beide Rechenregeln einmal absichtlich
+    kaputt gemacht und rot gesehen.
+  - Der neue Oberflächentest tippt erst einen Monatsbalken an: Die
+    Vergleichskarte gibt es nur mit Auswahl.
 - **PulseCore** (`Engine/DegreeDays.swift`): `DegreeDayTable` liest
   `gradtage-v1.json` und prüft alles, bevor gerechnet wird (Kennungen,
   Doppelte, Monatszahl, Wertebereich, Mittel). Gradtage eines Zeitraums

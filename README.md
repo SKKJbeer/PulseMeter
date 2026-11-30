@@ -146,7 +146,7 @@ nicht eingecheckt. Wer gar nicht gefragt werden will, startet mit
 
 ## Klick-Dummy
 
-**[Zuletzt veröffentlichter Entwurf →](https://claude.ai/artifact/8yhro7KWtoaochuCurZB7X)**
+**[Zuletzt veröffentlichter Entwurf →](https://claude.ai/artifact/3RHXg1Y3NxLge8HqeH7YwC)**
 
 Seit 0.113.0 steht unter dem Gerät ein Knopf **„Auf dem Tablet ansehen"**: Der
 Rahmen wird breit, an die Stelle der Tab-Leiste tritt die Seitenleiste, und die

@@ -46,11 +46,19 @@ final class Wetter {
         let imBuendel = bundle.url(forResource: "gradtage-v1", withExtension: "json", subdirectory: "wetter")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? DegreeDayTable.decode($0) }
-        let geladen = (try? Data(contentsOf: Self.ablage)).flatMap { try? DegreeDayTable.decode($0) }
-        // Die jüngere gewinnt. Nach einem App-Update kann das Bündel neuer
-        // sein als die Datei, die vor Wochen geladen wurde.
+        let gespeichert = try? Data(contentsOf: Self.ablage)
+        let geladen = gespeichert.flatMap { try? DegreeDayTable.decode($0) }
+        // Eine Datei, die sich nicht mehr lesen lässt, wird weggeräumt statt
+        // bei jedem Start wieder versucht. Das Bündel trägt, und der nächste
+        // Abruf legt eine neue an.
+        if gespeichert != nil, geladen == nil {
+            try? FileManager.default.removeItem(at: Self.ablage)
+        }
+        // Die jüngere gewinnt, wenn sie nicht weniger weiß. Nach einem
+        // App-Update kann das Bündel neuer sein als die Datei, die vor Wochen
+        // geladen wurde.
         switch (imBuendel, geladen) {
-        case let (b?, g?): tabelle = g.lastMonth > b.lastMonth ? g : b
+        case let (b?, g?): tabelle = g.lastMonth > b.lastMonth && g.mayReplace(b) ? g : b
         case let (b, g): tabelle = g ?? b
         }
         orte = bundle.url(forResource: "plz-v1", withExtension: "json", subdirectory: "wetter")
@@ -88,11 +96,21 @@ final class Wetter {
     /// Station aus, rückt die nächste nach, und zwar für beide Seiten eines
     /// Vergleichs zugleich, weil es nur diese eine Wahl gibt.
     func station(fuer postleitzahl: String?) -> (station: DegreeDayTable.Station, km: Int)? {
-        guard let postleitzahl, let tabelle, let orte else { return nil }
-        for k in orte.candidates(for: postleitzahl) {
-            if let s = tabelle.station(k.stationID) { return (s, k.kilometres) }
+        stationen(fuer: postleitzahl).first
+    }
+
+    /// Alle Kandidaten, die in der Tabelle stehen, die nächste zuerst.
+    ///
+    /// Der Vergleich nimmt die erste, die für **beide** Seiten Werte hat. Fällt
+    /// eine Station für einen Monat aus, springt die nächste ein, und zwar für
+    /// beide Jahre zugleich: Es bleibt eine Station je Vergleich.
+    func stationen(fuer postleitzahl: String?) -> [(station: DegreeDayTable.Station, km: Int)] {
+        guard let postleitzahl, let tabelle, let orte else { return [] }
+        var aus: [(station: DegreeDayTable.Station, km: Int)] = []
+        for kandidat in orte.candidates(for: postleitzahl) {
+            if let s = tabelle.station(kandidat.stationID) { aus.append((s, kandidat.kilometres)) }
         }
-        return nil
+        return aus
     }
 
     /// Lädt eine neuere Tabelle, wenn alles dafür spricht. Sonst nichts.
@@ -114,8 +132,11 @@ final class Wetter {
         guard let ergebnis = try? await sitzung.data(for: anfrage),
               let http = ergebnis.1 as? HTTPURLResponse, http.statusCode == 200 else { return }
         let daten = ergebnis.0
-        guard daten.count < 3_000_000, let neu = try? DegreeDayTable.decode(daten) else { return }
-        if let alt = tabelle, neu.lastMonth < alt.lastMonth { return }
+        // Geprüft, bevor sie irgendetwas ersetzt: lesbar, nicht zu groß, und
+        // nie rückwärts (älterer Stand, kürzere Reihe, Stationen verloren).
+        // Eine kaputte Datei auf zaehlora.de lässt die gute hier stehen.
+        guard daten.count < 3_000_000, let neu = try? DegreeDayTable.decode(daten),
+              neu.mayReplace(tabelle) else { return }
         tabelle = neu
         if let etag = http.value(forHTTPHeaderField: "ETag") { speicher.set(etag, forKey: Self.schluesselEtag) }
         let ziel = Self.ablage

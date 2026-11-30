@@ -41,11 +41,11 @@ struct WetterZeilen: View {
                 .foregroundStyle(PulseColor.tintInk)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("wetter-ort")
-        } else if let ort = wetter.station(fuer: postleitzahl), let tabelle = wetter.tabelle {
+        } else if let tabelle = wetter.tabelle, !wetter.stationen(fuer: postleitzahl).isEmpty {
             let range = jetzt.result.requestedRange, vRange = vorjahr.result.requestedRange
-            if let p = WeatherAdjustment.colderPercent(range, than: vRange, station: ort.station.id, table: tabelle) {
+            if let ort = treffer(range: range, vRange: vRange, tabelle: tabelle) {
                 VStack(alignment: .leading, spacing: 6) {
-                    (Text(Self.kaelter(p)).fontWeight(.semibold).foregroundStyle(PulseColor.ink)
+                    (Text(Self.kaelter(ort.prozent)).fontWeight(.semibold).foregroundStyle(PulseColor.ink)
                      + Text(" als \(String(vorjahr.year))"))
                         .font(.subheadline)
                         .foregroundStyle(PulseColor.inkSecondary)
@@ -56,14 +56,42 @@ struct WetterZeilen: View {
                         .font(PulseText.caption)
                         .foregroundStyle(PulseColor.inkTertiary)
                 }
-            } else if range.start >= Self.nachStand(tabelle) {
-                // Der DWD liefert einen Monat um den 3. des Folgemonats. Bis
-                // dahin keine Zahl und keine Schätzung, aber ein Satz, wann.
-                Text("Das Wetter für \(Self.monat(range.start)) kommt Anfang \(Self.monat(range.start.endOfMonth.adding(days: 1))).")
+            } else if let satz = Self.luecke(range: range, tabelle: tabelle,
+                                             heute: CalendarDay.containing(Date(), in: .current)) {
+                // Keine Zahl und keine Schätzung, aber ein Satz, warum.
+                Text(satz)
                     .font(PulseText.caption)
                     .foregroundStyle(PulseColor.inkTertiary)
                     .accessibilityIdentifier("wetter-zeile")
             }
+        }
+    }
+
+    /// Die nächste Station, die für beide Seiten Werte hat (`Wetter.stationen`).
+    private func treffer(range: DayRange, vRange: DayRange, tabelle: DegreeDayTable)
+        -> (station: DegreeDayTable.Station, km: Int, prozent: Decimal)? {
+        for ort in wetter.stationen(fuer: postleitzahl) {
+            if let p = WeatherAdjustment.colderPercent(range, than: vRange, station: ort.station.id, table: tabelle) {
+                return (ort.station, ort.km, p)
+            }
+        }
+        return nil
+    }
+
+    /// Warum zu diesem Monat kein Wetter dasteht.
+    ///
+    /// Unterwegs: „kommt Anfang Dezember“. Verspätet (der DWD liefert nicht,
+    /// das Laden ist aus, das Netz fehlt): wie weit das Wetter reicht. Nie ein
+    /// Termin, der schon vorbei ist.
+    static func luecke(range: DayRange, tabelle: DegreeDayTable, heute: CalendarDay) -> String? {
+        let monat = DegreeDayTable.Month(containing: range.start)
+        switch tabelle.gap(for: monat, today: heute) {
+        case .notYetReleased(let wann)?:
+            return "Das Wetter für \(Self.monat(range.start)) kommt Anfang \(Self.monat(wann))."
+        case .missing(let bis)?:
+            return "Wetter liegt bis \(Self.monat(bis.firstDay)) \(String(bis.year)) vor, für \(Self.monat(range.start)) noch nicht."
+        case nil:
+            return nil
         }
     }
 
@@ -103,9 +131,6 @@ struct WetterZeilen: View {
     private static let monate = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
                                  "August", "September", "Oktober", "November", "Dezember"]
     static func monat(_ tag: CalendarDay) -> String { monate[tag.month - 1] }
-    private static func nachStand(_ t: DegreeDayTable) -> CalendarDay {
-        t.lastMonth.firstDay.endOfMonth.adding(days: 1)
-    }
 }
 
 /// Postleitzahl des Hauses für das Wetter. Mehr nicht: Die Station ergibt

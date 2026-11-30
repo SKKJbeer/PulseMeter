@@ -69,6 +69,45 @@ final class DegreeDaysTests: XCTestCase {
         assertClose(bis2, 671.6 + 525.2 / 28, accuracy: 0.001)
     }
 
+    /// Resilienz: Fehlt ein Monat, sagt die App, ob er unterwegs ist oder
+    /// verspätet. Bis zum 9. des Folgemonats unterwegs, ab dem 10. verspätet.
+    func testGapSaysWhetherAMonthIsOnItsWayOrLate() throws {
+        let t = try table()   // Stand Februar 2026
+        let maerz = DegreeDayTable.Month(year: 2026, month: 3)!
+        XCTAssertNil(t.gap(for: .init(year: 2026, month: 2)!, today: day(2026, 3, 5)))
+        XCTAssertEqual(t.gap(for: maerz, today: day(2026, 3, 20)),
+                       .notYetReleased(expected: day(2026, 4, 4)))
+        XCTAssertEqual(t.gap(for: maerz, today: day(2026, 4, 9)),
+                       .notYetReleased(expected: day(2026, 4, 4)))
+        XCTAssertEqual(t.gap(for: maerz, today: day(2026, 4, 10)),
+                       .missing(lastMonth: .init(year: 2026, month: 2)!))
+        XCTAssertEqual(DegreeDayTable.expectedRelease(of: .init(year: 2026, month: 12)!), day(2027, 1, 4))
+    }
+
+    /// Eine geladene Datei ersetzt die vorhandene nur, wenn sie nicht weniger weiß.
+    func testNewTableNeverGoesBackwards() throws {
+        let t = try table()
+        XCTAssertTrue(t.mayReplace(nil))
+        XCTAssertTrue(t.mayReplace(t))
+        let aelter = try table("""
+        {"version":1,"stand":"2026-01","erster":"2025-01","quelle":"DWD",
+         "stationen":[{"id":"00433","name":"Berlin-Tempelhof","lat":52.47,"lon":13.4,"hoehe":48},
+                      {"id":"01420","name":"Frankfurt/Main","lat":50.03,"lon":8.52,"hoehe":100}],
+         "monate":[[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1]],
+         "mittel":[[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1]]}
+        """)
+        XCTAssertFalse(aelter.mayReplace(t), "älterer Stand")
+        XCTAssertTrue(t.mayReplace(aelter))
+        let eineStation = try table("""
+        {"version":1,"stand":"2026-02","erster":"2025-01","quelle":"DWD",
+         "stationen":[{"id":"00433","name":"Berlin-Tempelhof","lat":52.47,"lon":13.4,"hoehe":48}],
+         "monate":[[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]],
+         "mittel":[[1,1,1,1,1,1,1,1,1,1,1,1]]}
+        """)
+        XCTAssertEqual(eineStation.stations.count, 1)
+        XCTAssertFalse(eineStation.mayReplace(t), "die Hälfte der Stationen fehlt")
+    }
+
     func testMissingMonthGivesNoSum() throws {
         let t = try table()
         XCTAssertNil(t.sum(over: span(day(2025, 1, 15), day(2025, 3, 15)), station: "01420"))
