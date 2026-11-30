@@ -94,6 +94,7 @@
     </a>
     <nav aria-label="Bereiche">
       <a href="#funktionen">Funktionen</a>
+      <a href="#daten">Deine Daten</a>
       <a href="ratgeber.html">Ratgeber</a>
       <a href="#preise">Preise</a>
       <a href="entwicklung.html">Entwicklung</a>
@@ -142,12 +143,27 @@
                ausführlich in CHANGELOG.md, 0.107.3. -->
           <a class="knopf knopf-rand" href="#funktionen">Was drinsteckt</a>
         </div>
-        <ul class="zusagen">
-          <li>Deine Zählerstände sehen wir nie</li>
-          <li>Ohne Konto</li>
-          <li>Keine Werbung, keine Auswertung</li>
-          <li>Kein Abo</li>
-        </ul>
+        <!-- **Der Datenschutz steht im ersten Blick, nicht erst weiter unten.**
+             Vom Gründer am 30. November: Rückmeldungen nennen ihn immer
+             wieder, er ist das, was Zählora von anderen Zähler-Apps
+             unterscheidet. Deshalb ein eigener Kasten direkt unter dem Knopf.
+             „Keine Daten erfasst" ist Apples Kennzeichnung der App im Laden
+             (am 30. November auf apps.apple.com nachgesehen), nicht unsere
+             Behauptung; deshalb steht dabei, woher sie kommt. -->
+        <div class="siegel">
+          <div class="siegel-kopf">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 21s-7-4.4-7-10V6l7-3 7 3v5c0 5.6-7 10-7 10z"/><path d="m9 12 2.2 2.2L15.5 10"/>
+            </svg>
+            <p><strong>Keine Daten erfasst.</strong> So steht es bei Zählora im App Store unter „App-Datenschutz“. <a href="#daten">Was das für dich heißt</a></p>
+          </div>
+          <ul class="zusagen">
+            <li>Deine Zählerstände sehen wir nie</li>
+            <li>Ohne Konto</li>
+            <li>Keine Werbung, kein Tracking</li>
+            <li>Kein Abo</li>
+          </ul>
+        </div>
         <!-- Bis zum 5. September erklärte dieser Absatz, warum es nichts zu
              laden gibt. Diese Frage stellt sich seit der Freigabe nicht mehr,
              also ersetzt statt nachgeschärft. `check-website.mjs` sorgt dafür,
@@ -251,6 +267,12 @@
     <div class="bahn">
       <span class="marke-klein">Deine Daten</span>
       <h2>Deine Zählerstände haben wir nicht</h2>
+      <p class="apple-etikett">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 21s-7-4.4-7-10V6l7-3 7 3v5c0 5.6-7 10-7 10z"/><path d="m9 12 2.2 2.2L15.5 10"/>
+        </svg>
+        <span>Im App Store gekennzeichnet mit <strong>Keine Daten erfasst</strong></span>
+      </p>
       <p class="blass">
         Nicht anonymisiert, nicht „zur Verbesserung des Angebots“ und auch
         nicht als Kopie. Sie liegen auf deinem Telefon und, wenn du willst, in

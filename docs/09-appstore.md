@@ -641,8 +641,22 @@ statt still eine Ersatzschrift zu nehmen.
 **Die Reihenfolge ist die der Zeilen unten.** In der Suchliste sieht man die
 ersten drei. Das erste fragt nach dem, was alle umtreibt, und zeigt die
 Antwort auf der Karte („≈ 342,51 € Guthaben"); das zweite den Moment am
-Zähler; das dritte den Vergleich mit dem Vorjahr. Danach der ganze Haushalt,
-der Import und der Bericht.
+Zähler; das dritte, seit 30. November, den Datenschutz. Danach der Vergleich
+mit dem Vorjahr, der ganze Haushalt, der Import und der Bericht.
+
+**Warum der Datenschutz auf Platz drei steht.** Vom Gründer am 30. November:
+Rückmeldungen nennen ihn immer wieder, und er ist das, was Zählora von den
+anderen Zähler-Apps unterscheidet. In der Suchliste stehen die ersten drei
+Bilder nebeneinander, also gehört er dorthin. Jede Zeile auf dem Bild ist am
+Code nachgeprüft: kein Konto, kein Analyse- oder Werbebaustein, kein eigener
+Server, iCloud nur in der privaten Datenbank. „Keine Daten erfasst" ist Apples
+eigene Kennzeichnung der App, nicht unsere Behauptung. Die Wetterdaten ab 1.10
+ändern daran nichts: Die App lädt dieselbe Datei für alle, die Postleitzahl
+bleibt auf dem Gerät.
+
+**Das fünfte Feld `tafel: <Titel>`** legt die Leiste nicht als Knöpfe unter
+die Überschrift, sondern als Tafel über die untere Hälfte des Geräts. Das
+Bildschirmfoto darüber bleibt echt.
 
 ### Überschriften der Bildschirmfotos
 
@@ -652,6 +666,7 @@ Sternchen steht in Bernstein. `store-shots.mjs` liest genau diesen Block.
 ```
 store-uebersicht | Weißt du schon, ob du *nachzahlen* musst? | Zählora rechnet für jeden Zähler mit und sagt dir, ob dein Abschlag reicht. | Strom mit Solar · Gas · Wasser · Warmwasser · Wallbox
 store-ablesen | Am Zähler eintippen, *fertig* | Zählora rechnet sofort nach, ob der Stand zu deinem Verbrauch passt.
+store-zaehler | Deine Zählerstände sehen *nur du* | Alles bleibt auf deinem Gerät. Nicht einmal wir können es sehen. | Ohne Konto und ohne Anmeldung · Keine Werbung, kein Tracking · Kein Server, der deine Zahlen sammelt · Abgleich nur über deine eigene iCloud | tafel: Im App Store: Keine Daten erfasst
 store-verlauf | Jeder Monat neben dem *Vorjahr* | Und du siehst, wo du am Jahresende ungefähr landest.
 store-zaehler | Jeder Zähler im Haus, *auch die Wallbox* | Strom mit Solar oder Nachtstrom, Gas, Wasser und Wärme. Zwei Zähler sind kostenlos.
 screenshot-import-light | Deine *Excel-Liste* kommt mit | Zellen kopieren und einfügen. Der Verlauf reicht dann so weit zurück wie deine Liste.

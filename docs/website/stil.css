@@ -351,6 +351,52 @@ a.apfel:hover { transform: translateY(-1px); }
           mask: no-repeat center/15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5 9.5 18 20 6'/%3E%3C/svg%3E");
 }
 
+/* **Der Kasten zum Datenschutz im ersten Blick** (seit 30. November). Er
+   trägt die Zusagen und Apples Kennzeichnung, damit sie als eine Aussage
+   gelesen werden und nicht als Kleingedrucktes unter dem Knopf. */
+.siegel {
+  margin: 24px 0 0;
+  padding: 16px 18px 18px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: inset 4px 0 0 var(--tint), var(--shadow);
+  max-width: 34rem;
+}
+.siegel-kopf { display: flex; gap: 12px; align-items: flex-start; }
+.siegel-kopf p, .apple-etikett span { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+.siegel-kopf svg {
+  width: 30px; height: 30px; flex: none; margin-top: 1px;
+  fill: none; stroke: var(--tint); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+.siegel-kopf p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+.siegel-kopf strong { color: var(--ink); font-size: 17px; }
+.siegel-kopf a { color: var(--tint-ink); }
+.siegel .zusagen { margin-top: 14px; }
+/* Bei sehr großer Textgröße (Safari „aA“ 300 %) ist die Seite effektiv gut
+   100 px breit. Dann steht das Schild über dem Text, und die Zusagen dürfen
+   mitten im Wort umbrechen, statt über den Rand zu laufen. */
+@media (max-width: 260px) {
+  .siegel { padding: 12px; }
+  .siegel-kopf { display: block; }
+  .siegel-kopf svg { display: block; margin-bottom: 6px; }
+  .siegel .zusagen li { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  .apple-etikett { display: flex; border-radius: var(--r-m); }
+}
+
+/* Dieselbe Kennzeichnung im Abschnitt „Deine Daten“, als Plakette. */
+.apple-etikett {
+  display: inline-flex; align-items: center; gap: 9px;
+  margin: 4px 0 18px; padding: 8px 14px 8px 11px;
+  border-radius: 999px; font-size: 15px; color: var(--ink);
+  background: rgba(224, 160, 64, .16);
+  box-shadow: inset 0 0 0 1.5px rgba(224, 160, 64, .55);
+}
+.apple-etikett svg {
+  width: 20px; height: 20px; flex: none;
+  fill: none; stroke: var(--tint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
 /* -------------------------------------------------------------- Geräte */
 
 /* **Das Bild füllt den Rahmen, und der Rahmen ist ein Block.** `<picture>` ist

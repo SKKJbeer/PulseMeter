@@ -49,9 +49,16 @@ function ueberschriften() {
   const block = abschnitt.match(/```\n([\s\S]*?)```/);
   if (!block) throw new Error(`09-appstore.md: kein Textblock unter „${ABSCHNITT}“`);
   return block[1].trim().split("\n").map((zeile, i) => {
-    const [quelle, kopf, unter, leiste] = zeile.split("|").map(t => (t || "").trim());
+    const [quelle, kopf, unter, leiste, art] = zeile.split("|").map(t => (t || "").trim());
     if (!quelle || !kopf || !unter) throw new Error(`09-appstore.md: Zeile ${i + 1} unvollständig: ${zeile}`);
-    return { nummer: i + 1, quelle, kopf, unter, leiste: leiste ? leiste.split("·").map(t => t.trim()) : [] };
+    /* **`tafel: <Titel>` im fünften Feld** legt die Leiste als Tafel über
+     * das Gerät statt als Knöpfe unter die Überschrift. Gebraucht vom Bild
+     * zum Datenschutz: Was eine App *nicht* tut, zeigt kein Bildschirmfoto,
+     * also steht es auf der Tafel, und das echte Bild bleibt darüber sichtbar. */
+    const tafel = art && art.startsWith("tafel:") ? art.slice(6).trim() : null;
+    if (art && !tafel) throw new Error(`09-appstore.md: Zeile ${i + 1}: unbekanntes fünftes Feld „${art}“`);
+    if (tafel && !leiste) throw new Error(`09-appstore.md: Zeile ${i + 1}: Tafel ohne Zeilen`);
+    return { nummer: i + 1, quelle, kopf, unter, tafel, leiste: leiste ? leiste.split("·").map(t => t.trim()) : [] };
   });
 }
 
@@ -68,8 +75,14 @@ const betont = s => esc(s).replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
 function seite(g, bild, text) {
   const daten = readFileSync(bild).toString("base64");
-  const leiste = text.leiste.length
+  const leiste = text.leiste.length && !text.tafel
     ? `<div class="leiste">${text.leiste.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : "";
+  // Ein Haken je Zeile, in Bernstein wie die betonten Wörter.
+  const haken = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const schild = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10V6l7-3 7 3v5c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const tafel = text.tafel
+    ? `<div class="tafel"><div class="tafel-kopf">${schild}<span>${esc(text.tafel)}</span></div>
+       <ul>${text.leiste.map(n => `<li>${haken}<span>${esc(n)}</span></li>`).join("")}</ul></div>` : "";
   return `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;800&display=block">
@@ -99,9 +112,27 @@ function seite(g, bild, text) {
             padding: ${g.rahmen}px; border-radius: ${g.radius}px; background: #0A0806;
             box-shadow: 0 50px 140px rgba(0,0,0,0.6), inset 0 0 0 3px #3B3127; }
   .geraet img { display: block; width: 100%; border-radius: ${g.radius - g.rahmen}px; }
+  /* Die Tafel liegt über der unteren Hälfte des Geräts. Dunkel und leicht
+     durchscheinend, damit sie zum Hintergrund gehört und nicht zur App. */
+  .buehne { position: relative; flex: none; }
+  .tafel { position: absolute; left: 50%; transform: translateX(-50%); bottom: ${Math.round(g.h * 0.075)}px;
+           box-sizing: border-box; width: ${Math.round(g.breite * 1.1)}px; padding: ${Math.round(g.kopf * 0.5)}px ${Math.round(g.kopf * 0.55)}px;
+           border-radius: ${Math.round(g.radius * 0.6)}px; background: rgba(28,21,14,0.94);
+           box-shadow: 0 40px 120px rgba(0,0,0,0.65), inset 0 0 0 3px rgba(244,174,69,0.45);
+           backdrop-filter: blur(18px); }
+  .tafel-kopf { display: flex; align-items: center; gap: 0.5em; font-weight: 800; font-size: ${Math.round(g.unter * 1.06)}px;
+                color: #F4AE45; letter-spacing: -0.01em; padding-bottom: 0.7em; margin-bottom: 0.3em;
+                border-bottom: 2px solid rgba(244,174,69,0.25); }
+  .tafel-kopf svg { width: 1.35em; height: 1.35em; flex: none; }
+  .tafel ul { list-style: none; margin: 0; padding: 0; }
+  .tafel li { display: flex; align-items: center; gap: 0.7em; font-weight: 600; font-size: ${Math.round(g.unter * 1.02)}px;
+              line-height: 1.25; color: #F7F0E5; padding: 0.55em 0; }
+  .tafel li svg { width: 1.15em; height: 1.15em; flex: none; color: #F4AE45; }
 </style></head><body>
   <div class="kopf"><h1>${betont(text.kopf)}</h1><p>${betont(text.unter)}</p>${leiste}</div>
-  <div class="geraet"><img src="data:image/jpeg;base64,${daten}" alt=""></div>
+  <div class="buehne" style="width:${g.w}px; display:flex; justify-content:center; flex:1;">
+    <div class="geraet"><img src="data:image/jpeg;base64,${daten}" alt=""></div>${tafel}
+  </div>
 </body></html>`;
 }
 
