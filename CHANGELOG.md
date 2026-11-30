@@ -9,6 +9,19 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.182.2 — 2026-11-30
+
+**„Alles freischalten“ sagt bei Apple jetzt „sieben“**
+
+Der Beschreibungstext des Bündels stand bei Apple seit Wochen auf einem alten
+Wortlaut („Alle vier Freischaltungen zusammen.“). Ändern ließ er sich nicht:
+Ein freigegebener Text antwortet auf jede Änderung mit `409 … ACTIVE state`.
+`asc-kaeufe.py` legt in diesem Fall jetzt eine neue Beschriftung in derselben
+Sprache an und schickt den Kauf damit zur Prüfung, wie es die Weboberfläche
+tut. Am 30. November so gelaufen (Lauf 46403551440): neue Beschriftung 201,
+Kauf zur Prüfung geschickt. Bis Apple den Text freigibt, steht im Laden der
+alte.
+
 ## 0.182.1 — 2026-11-30
 
 **Wärmepumpen-Seiten zeigen im App Store die eigene Produktseite „Wärmepumpe“**
