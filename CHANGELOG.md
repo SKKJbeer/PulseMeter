@@ -9,6 +9,31 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.182.3 — 2026-11-30
+
+**Datenschutz als Stärke: eigenes Bild im App Store und ein Kasten oben auf der Startseite**
+
+Vom Gründer am 30. November: Rückmeldungen nennen den Datenschutz immer wieder,
+er ist das, was Zählora von anderen Zähler-Apps unterscheidet.
+
+- **App Store, neues Bild auf Platz drei** (iPhone und iPad): „Deine
+  Zählerstände sehen *nur du*“, darunter das echte Zähler-Bild und eine Tafel
+  mit Apples Kennzeichnung „Keine Daten erfasst“ und vier Zeilen: ohne Konto,
+  keine Werbung und kein Tracking, kein Server, der die Zahlen sammelt,
+  Abgleich nur über die eigene iCloud. Jede Zeile ist am Code nachgeprüft (kein
+  `URLSession` in 1.9, kein Analyse- oder Werbebaustein, CloudKit nur privat;
+  1.10 lädt eine Datei für alle, die Postleitzahl bleibt auf dem Gerät). Die
+  Kennzeichnung steht am 30. November so auf apps.apple.com. Texte in
+  `docs/09-appstore.md`, `store-shots.mjs` kann dafür jetzt eine Tafel setzen
+  (fünftes Feld `tafel: <Titel>`). Hochgeladen wird das Bild mit der nächsten
+  Fassung; an einer Fassung im Laden lässt Apple keine Bilder ändern.
+- **Startseite:** Direkt unter dem App-Store-Knopf steht ein Kasten mit
+  „Keine Daten erfasst“ und den Zusagen, statt einer kleinen Zeile. Im
+  Abschnitt „Deine Daten“ steht dieselbe Kennzeichnung als Plakette.
+  „Keine Auswertung“ heißt dort jetzt „kein Tracking“, wie im Laden.
+- **Kopfleiste:** neuer Eintrag „Deine Daten“ auf allen Seiten, er springt zum
+  Abschnitt auf der Startseite.
+
 ## 0.182.2 — 2026-11-30
 
 **„Alles freischalten“ sagt bei Apple jetzt „sieben“**
