@@ -364,14 +364,25 @@ a.apfel:hover { transform: translateY(-1px); }
   max-width: 34rem;
 }
 .siegel-kopf { display: flex; gap: 12px; align-items: flex-start; }
+.siegel-kopf p, .apple-etikett span { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .siegel-kopf svg {
   width: 30px; height: 30px; flex: none; margin-top: 1px;
   fill: none; stroke: var(--tint); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
 .siegel-kopf p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
 .siegel-kopf strong { color: var(--ink); font-size: 17px; }
-.siegel-kopf a { color: var(--tint-ink); white-space: nowrap; }
+.siegel-kopf a { color: var(--tint-ink); }
 .siegel .zusagen { margin-top: 14px; }
+/* Bei sehr großer Textgröße (Safari „aA“ 300 %) ist die Seite effektiv gut
+   100 px breit. Dann steht das Schild über dem Text, und die Zusagen dürfen
+   mitten im Wort umbrechen, statt über den Rand zu laufen. */
+@media (max-width: 260px) {
+  .siegel { padding: 12px; }
+  .siegel-kopf { display: block; }
+  .siegel-kopf svg { display: block; margin-bottom: 6px; }
+  .siegel .zusagen li { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  .apple-etikett { display: flex; border-radius: var(--r-m); }
+}
 
 /* Dieselbe Kennzeichnung im Abschnitt „Deine Daten“, als Plakette. */
 .apple-etikett {
