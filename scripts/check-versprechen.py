@@ -100,7 +100,7 @@ einzeln_im_quelltext = re.findall(r"\.(\w+)", block.group(1)) if block else []
 # hier heraus**, und die Prüfung verlangt dann „alle sechs" und „10,94 €" auf beiden Seiten
 # (`docs/06-uebergabe.md`, Punkt „Kamera", und `CHANGELOG.md` 0.139.0).
 # Von 0.162.0 bis zur Freigabe von 1.8 (17. November) stand hier „heatPump“; seitdem leer.
-# Seit 0.182.0 wieder belegt: „Heizung im Blick“ (1.10) steht im Quelltext, im Laden erst
+# Seit 0.183.0 wieder belegt: „Heizung im Blick“ (1.10) steht im Quelltext, im Laden erst
 # mit 1.10. Beim Einreichen von 1.10 kommt der Eintrag hier heraus.
 NOCH_NICHT_IM_LADEN: set[str] = {"heatingInsight"}
 # Für die Zeit, in der das Bündel im Laden anders kostet als im Quelltext

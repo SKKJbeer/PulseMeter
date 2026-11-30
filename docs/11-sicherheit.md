@@ -97,7 +97,7 @@ Einstufung: **niedrig**, und jetzt weg.
 
 ## 3. Angesehen und für richtig befunden
 
-**Die Gradtag-Tabelle von zaehlora.de (seit 0.182.0, für 1.10).** Die erste
+**Die Gradtag-Tabelle von zaehlora.de (seit 0.183.0, für 1.10).** Die erste
 eigene Netzverbindung der App, vom Gründer am 29. November entschieden.
 `App/Wetter.swift` holt `https://zaehlora.de/wetter/gradtage-v1.json`, für alle
 dieselbe Datei, ohne Kennung, Cookie oder Zwischenspeicher, höchstens einmal am

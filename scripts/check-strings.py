@@ -303,6 +303,22 @@ for wurzel in ("App", "Widget", "Packages/PulseUI"):
                         problems.append(f"{datei}:{nummer}: verbotenes Wort in der "
                                         f"Oberfläche ({muster.pattern}): \"{text[:70]}\"")
 
+# **Wärmepumpen-Seiten führen auf die eigene Produktseite „Wärmepumpe“.**
+#
+# Seit 30. November steht sie bei Apple (`asc-schaufenster.py`). Wer über eine
+# Seite zur Wärmepumpe kommt, sieht dort den Vergleich vorher und nachher statt
+# der allgemeinen Bilder. Eine neue Wärmepumpen-Seite ohne den Zusatz fiele
+# sonst niemandem auf: Der Link geht auch ohne ihn.
+PRODUKTSEITE = "?ppid=219566b4-f5ae-4ef5-adc9-89a985c0985f"
+for datei in sorted(pathlib.Path("docs/website").glob("*.html")):
+    if not re.search(r"waermepumpe|jahresarbeitszahl|waermebedarf-berechnen|waermemengenzaehler",
+                     datei.name):
+        continue
+    for link in re.findall(r'href="(https://apps\.apple\.com/[^"]*)"',
+                           datei.read_text(encoding="utf-8")):
+        if PRODUKTSEITE not in link:
+            problems.append(f"{datei}: Link in den Laden ohne Produktseite Wärmepumpe ({link})")
+
 if problems:
     print("\n".join(problems))
     print(f"\n{len(problems)} Fund(e).")

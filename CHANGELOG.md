@@ -9,7 +9,7 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
-## 0.182.0 — 2026-11-29
+## 0.183.0 — 2026-11-30
 
 **1.10 „Heizung im Blick“: Rechenkern, Klick-Dummy und erste App-Fassung**
 
@@ -49,6 +49,31 @@ Klick-Dummy: https://claude.ai/artifact/8yhro7KWtoaochuCurZB7X
 Noch nicht in dieser Fassung: Wetter auf der Vorher-Nachher-Karte der App,
 Jahresvorschau mit echtem Wetter, Website- und Datenschutztexte (kommen mit
 dem Einreichen von 1.10).
+## 0.182.1 — 2026-11-30
+
+**Wärmepumpen-Seiten zeigen im App Store die eigene Produktseite „Wärmepumpe“**
+
+Apple hat am 30. November die Produktseite „Wärmepumpe“ und das Ereignis
+„Winter-Check: Heizung“ freigegeben. Die sieben Seiten zur Wärmepumpe (Heizstab,
+Umstellen, Jahresarbeitszahl, Wärmebedarf, Wärmemengenzähler, Stromverbrauch je
+Monat, zwei Zähler) verlinken jetzt mit `?ppid=…` auf diese Produktseite. Wer von
+dort kommt, sieht im Laden den Vergleich vorher und nachher statt der
+allgemeinen Bilder. `check-strings.py` hält fest, dass jede Wärmepumpen-Seite
+so verlinkt.
+
+Außerdem stand auf `entwicklung.html` seit der Freigabe von 1.9 kein „Als
+Nächstes“ mehr, und die Prüfung der Website hielt seitdem jede Veröffentlichung
+auf. Dort steht jetzt 1.10 „Heizung im Blick“, grob und ohne Termin, wie am
+29. November gesetzt.
+
+Die Version 0.182.0 ist auf einem anderen Zweig vergeben; diese Fassung zählt
+von dort weiter.
+
+### Prüfungen
+- `check-strings.py` einmal rot gesehen (eine Seite ohne Zusatz), dann grün.
+- `scripts/pruefen.sh schnell` unter Linux.
+
+---
 
 ## 0.181.0 — 2026-11-29
 
