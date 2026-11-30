@@ -511,7 +511,7 @@ Ablauf die Veröffentlichung ausdrücklich an — und dafür fehlte
 eigene Seite sagte „Bald im App Store". Behoben in 0.106.6, samt einer Prüfung
 am Ende des Ablaufs, die die **Seite abruft** statt den Push zu zählen.
 
-### Die dreizehnte, 1.9 — eingereicht am 29. November
+### Die dreizehnte, 1.9 — eingereicht und freigegeben am 29. November
 
 Kamera mit zwei Zählwerken und „Neu in Zählora“ nach einem Update. Vom
 Gründer freigegeben („Jetzt einreichen“). Bau 55, VALID seit 24. November.
@@ -524,6 +524,12 @@ Gründer freigegeben („Jetzt einreichen“). Bau 55, VALID seit 24. November.
     ✓ Einreichung angelegt (cc12ee9f)
     ✓ Fassung 1.9 der Einreichung hinzugefügt
     Eingereicht. Zustand: WAITING_FOR_REVIEW
+
+**Im Laden seit 29. November**, gemessen am 30. November 01:2x UTC:
+`itunes.apple.com/lookup?bundleId=de.karjoth.pulsemeter&country=de` nennt
+1.9, `scripts/website-fassung.py` meldet Startseite und `entwicklung.html`
+auf 1.9 (von `website-fassung.yml` selbst eingetragen). Unter einem Tag in
+der Prüfung.
 
 **Weiter offen:** Der Beschreibungstext von „Alles freischalten“ sagt bei
 Apple noch „sechs“. `berechtigungen.yml` (Lauf 46266829161) bekam wieder
