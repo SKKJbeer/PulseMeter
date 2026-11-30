@@ -227,6 +227,8 @@ def beschriftung(apple: Apple, kauf_id: str, kauf: dict, produkt_id: str) -> Non
             "attributes": {"description": kauf["text"]}}})
         if stand == 200:
             getan.append(f"{produkt_id}: Beschriftung nachgezogen („{alt.get('description')}“ → „{kauf['text']}“)")
+        elif stand == 409 and "ACTIVE" in antwort.text:
+            beschriftung_neu_einreichen(apple, kauf_id, kauf, produkt_id, ort, vorhanden)
         else:
             offen.append(f"{produkt_id}: Beschriftung ließ sich nicht ändern ({stand}) — {kurz(antwort)}")
         return
@@ -243,6 +245,51 @@ def beschriftung(apple: Apple, kauf_id: str, kauf: dict, produkt_id: str) -> Non
         return
     offen.append(f"{produkt_id}: Beschriftung ließ sich nicht eintragen "
                  f"({stand}) — {kurz(antwort)}")
+
+
+def beschriftung_neu_einreichen(apple: Apple, kauf_id: str, kauf: dict, produkt_id: str,
+                                ort: dict, vorhanden: list) -> None:
+    """Text eines Kaufs ändern, der schon verkauft wird.
+
+    **Ein freigegebener Text (`ACTIVE`) lässt sich nicht ändern**, Apple
+    antwortet mit 409. So blieb „Alles freischalten“ seit 1.6 bei „sechs“, obwohl
+    es längst sieben waren. Versucht wird darum, was die Weboberfläche tut:
+    eine neue Beschriftung für dieselbe Sprache anlegen und den Kauf damit zur
+    Prüfung schicken. Was Apple antwortet, steht im Protokoll, auch wenn es nicht
+    geht: Dann bleibt es eine Handarbeit in App Store Connect.
+    """
+    for e in vorhanden:
+        a = e["attributes"]
+        print(f"  · {produkt_id}: Beschriftung {a.get('locale')} {a.get('state')} „{a.get('description')}“")
+    entwurf = next((e for e in vorhanden if e["attributes"].get("locale") == ort["attributes"].get("locale")
+                    and e["attributes"].get("state") not in ("ACTIVE", "APPROVED")), None)
+    if entwurf:
+        stand, antwort = apple.aendern(f"v1/inAppPurchaseLocalizations/{entwurf['id']}", {"data": {
+            "type": "inAppPurchaseLocalizations", "id": entwurf["id"],
+            "attributes": {"description": kauf["text"]}}})
+    else:
+        stand, antwort = apple.anlegen("v1/inAppPurchaseLocalizations", {"data": {
+            "type": "inAppPurchaseLocalizations",
+            "attributes": {"locale": ort["attributes"].get("locale"),
+                           "name": ort["attributes"].get("name"),
+                           "description": kauf["text"]},
+            "relationships": {"inAppPurchaseV2": {
+                "data": {"type": "inAppPurchases", "id": kauf_id}}},
+        }})
+    if stand not in (200, 201):
+        offen.append(f"{produkt_id}: Text steht bei Apple fest (ACTIVE); neue Beschriftung abgelehnt "
+                     f"({stand}) — {kurz(antwort)}. Nur von Hand in App Store Connect.")
+        return
+    getan.append(f"{produkt_id}: neue Beschriftung „{kauf['text']}“ angelegt ({stand})")
+    stand, antwort = apple.anlegen("v1/inAppPurchaseSubmissions", {"data": {
+        "type": "inAppPurchaseSubmissions",
+        "relationships": {"inAppPurchaseV2": {
+            "data": {"type": "inAppPurchases", "id": kauf_id}}}}})
+    if stand in (200, 201):
+        getan.append(f"{produkt_id}: mit neuem Text zur Prüfung geschickt")
+    else:
+        offen.append(f"{produkt_id}: neuer Text liegt bereit, Einreichen abgelehnt ({stand}) — {kurz(antwort)}. "
+                     "Geht mit der nächsten Fassung mit.")
 
 
 def preispunkt(apple: Apple, kauf_id: str, betrag: str, produkt_id: str):
