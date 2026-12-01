@@ -1011,6 +1011,19 @@ final class LaunchTests: XCTestCase {
         // am Wortlaut hängt, geht bei der nächsten Umformulierung kaputt; genau
         // das ist in 0.69.1 passiert, als die Leiste den Satz ersetzt hat.
         let vorschau = app.descendants(matching: .any)["forecast-strip"].firstMatch
+        // **Am Monatsersten gibt es keine Monatsvorschau**: Vom Monat ist noch
+        // kein Tag vergangen (`ForecastEngine.forecast` braucht einen), und
+        // die Beispieldaten haben ihren Stand genau am Ersten. Dann muss das
+        // Jahresende dastehen, die Vorhersage, die es immer gibt. Gefunden am
+        // 1. Dezember um 00:16 Uhr: Der iPad-Lauf auf main kam über
+        // Mitternacht, der iPhone-Lauf davor war grün.
+        if Calendar.current.component(.day, from: Date()) == 1 {
+            let jahr = app.descendants(matching: .any)["verlauf-jahresausblick"].firstMatch
+            XCTAssertTrue(jahr.waitForExistence(timeout: erscheint),
+                          "Am Monatsersten fehlt auch das Jahresende. Zu sehen war: " + beschriftungen(in: app))
+            XCTAssertFalse(vorschau.exists, "Am Ersten steht eine Monatsvorschau ohne einen vergangenen Tag")
+            return
+        }
         XCTAssertTrue(vorschau.waitForExistence(timeout: erscheint),
                       "Der laufende Monat nennt seinen voraussichtlichen Verbrauch nicht")
 
