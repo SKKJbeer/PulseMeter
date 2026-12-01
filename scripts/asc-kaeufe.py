@@ -98,8 +98,10 @@ KAEUFE = [
     # Entschieden vom Gründer am 12. November. Bis dahin stand hier 4,99: Ein
     # Preis bei Apple gilt sofort, und vorher hätte jeder Käufer drei Euro mehr
     # für sechs Stücke statt sieben gezahlt.
+    # „acht“ seit 1.10 mit „Heizung im Blick“. Erst mit der Einreichung von 1.10
+    # über `berechtigungen.yml` zu Apple schicken, vorher sind es im Laden sieben.
     {"kennung": "everything",        "referenz": "Alles freischalten",
-     "name": "Alles freischalten",          "text": "Alle sieben Freischaltungen zusammen.",
+     "name": "Alles freischalten",          "text": "Alle acht Freischaltungen zusammen.",
      "preis": "7.99"},
 ]
 

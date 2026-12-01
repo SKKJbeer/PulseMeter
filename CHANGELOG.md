@@ -9,6 +9,33 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.185.0 — 2026-12-01
+
+**1.10 ist bereit zum Einreichen.** Was noch fehlte, damit App, Laden und
+Website zu 1.10 dasselbe sagen.
+
+- `docs/fassungen/1.10.json`: „Wie kalt war dein Winter?“ als Kurzform in
+  der App („Neu in Zählora“), als Eintrag auf `entwicklung.html` und auf der
+  Startseite. Die Datei liegt vor dem Einreichen da, sonst bricht
+  `einreichen.yml` ab.
+- `docs/09-appstore.md`: Versionshinweise „Für 1.10:“, mit dem, was der Text
+  nicht verspricht (Wetter nur bei Zählern, die heizen).
+- `datenschutz.html`: Absatz „Wetter (ab Version 1.10)“. Die Postleitzahl
+  bleibt auf dem Gerät, geladen wird eine Tabelle, die für alle gleich ist,
+  höchstens einmal am Tag und nur mit eingetragenem Ort. Steht jetzt da,
+  **bevor** es die Funktion gibt, wie Abschnitt 11 der Erklärung verspricht.
+- Startseite, Kasten „Keine Server“: nennt zaehlora.de neben App Store und
+  iCloud.
+- `scripts/asc-kaeufe.py`: Bündeltext „Alle acht Freischaltungen zusammen.“
+  Zu Apple erst mit der Einreichung (`berechtigungen.yml`), bis dahin sind es
+  im Laden sieben.
+- Klick-Dummy zeigt die neue Kurzform.
+
+Offen bis zur Freigabe: `heatingInsight` aus `NOCH_NICHT_IM_LADEN` in
+`check-versprechen.py` nehmen.
+
+Klick-Dummy: https://claude.ai/artifact/JaBg5phNxpDrq4LaC5rmDW
+
 ## 0.184.0 — 2026-12-01
 
 **1.10: Das Wetter auf der Vorher-Nachher-Karte**
