@@ -2447,6 +2447,31 @@ for (const scheme of ["light", "dark"]) {
   note(geloescht.n === 0 && geloescht.zaehler === vorherZaehler + 1 && geloescht.gasFaellig,
        "Den Wechsel zu löschen lässt beide Zähler stehen");
 
+  // 1.10: Wetter auf der Vorher-Nachher-Karte, mit Ersatzstation wie im Verlauf.
+  const hwW = await page.evaluate(() => {
+    setHeizungsBeispiel("10m");
+    const v = heatingComparison(HEATING_CHANGES.find(c => c.id === "hw-beispiel"));
+    const vorherOrt = WETTER_ORT, vorherBesitz = OWNED;
+    const r = { ohne: hwWetterSatz(v), satz: WETTER_SATZ };
+    WETTER_ORT = { plz: "10115", station: "00433" };
+    OWNED = new Set(["heatPump"]); r.frei = hwWetterSatz(v);
+    OWNED = new Set(["heatPump", "heatingInsight"]); r.kauf = hwWetterSatz(v);
+    WETTER_ORT = { plz: "80331", station: "03379" };
+    const t = WETTER.stationen["03379"], werte = t.werte.slice();
+    t.werte = t.werte.map(() => null); r.ersatz = hwWetterSatz(v); t.werte = werte;
+    WETTER_ORT = vorherOrt; OWNED = vorherBesitz;
+    setHeizungsBeispiel("");
+    return r;
+  });
+  note(hwW.ohne === hwW.satz, "Ohne Ort bleibt auf der Vorher-Nachher-Karte der Satz aus 1.9");
+  note(/^Nach dem Wechsel war es (\d+ % (kälter|wärmer) als|etwa so kalt wie) vorher\. Mit „Heizung im Blick“/.test(hwW.frei),
+       `Mit Ort sagt die Karte, wie kalt es war („${hwW.frei}“)`);
+  note(/Bei gleichem Wetter hätte die Wärmepumpe (≈ )?[\d.]+ kWh Strom gebraucht statt [\d.]+ kWh\./.test(hwW.kauf),
+       `Mit dem Kauf: Strom bei gleichem Wetter („${hwW.kauf}“)`);
+  note(/^Nach dem Wechsel war es (\d+ % (kälter|wärmer) als|etwa so kalt wie) vorher\./.test(hwW.ersatz),
+       `Ohne Werte bei München-Stadt rechnet die nächste Station („${hwW.ersatz.slice(0, 50)}“)`);
+
+
   // Derselbe Ausschnitt auf beiden Seiten, und er wächst mit.
   const ausschnitt = await page.evaluate(() => {
     const aus = {};

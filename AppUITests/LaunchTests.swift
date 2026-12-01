@@ -2002,6 +2002,12 @@ final class LaunchTests: XCTestCase {
                       "Im Vergleich steht kein Betrag in Euro. Zu sehen war: \(beschriftungen(in: app))")
         XCTAssertTrue(satz.label.contains("weniger bezahlt"),
                       "Das Haus im Schaufenster soll mit der Wärmepumpe weniger zahlen: „\(satz.label)“")
+        // 1.10: Unter dem Vergleich steht, was mit dem Wetter ist. Ohne
+        // Postleitzahl der Satz aus 1.9, mit ihr, wie kalt es war.
+        let wetter = app.descendants(matching: .any)["heizung-wetter"].firstMatch
+        XCTAssertTrue(scroll(to: wetter, in: app), "Unter dem Vergleich fehlt der Satz zum Wetter")
+        XCTAssertTrue(wetter.label.contains("nicht herausgerechnet") || wetter.label.hasPrefix("Nach dem Wechsel war es"),
+                      "Der Satz zum Wetter sagt nichts übers Wetter: „\(wetter.label)“")
     }
 
     /// Ohne den Kauf führt der Knopf zum Kaufblatt „Wärmepumpe“, statt zu

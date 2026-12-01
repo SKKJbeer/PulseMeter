@@ -9,6 +9,28 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.184.0 — 2026-12-01
+
+**1.10: Das Wetter auf der Vorher-Nachher-Karte**
+
+Klick-Dummy: https://claude.ai/artifact/3kjBDYDYWjSaEDTXrZuXyv
+
+- Die Karte zum Heizungswechsel und ihr Vergleich sagen jetzt, wie kalt es
+  nach dem Wechsel war: „Nach dem Wechsel war es 12 % kälter als vorher.“ Mit
+  „Heizung im Blick“ dazu: „Bei gleichem Wetter hätte die Wärmepumpe
+  ≈ 2.840 kWh Strom gebraucht statt 3.120 kWh.“ Bereinigt wird die Seite
+  nachher auf das Wetter von vorher, beide mit derselben Station. Der Sockel
+  ohne Heizen kommt aus den Sommermonaten der Wärmepumpe, sonst die Annahme
+  (≈). Ohne Postleitzahl bleibt der Satz aus 1.9 stehen.
+- Die Fußzeile der Karte in der Übersicht: „Nachher 12 % kälter“ oder „Bei
+  gleichem Wetter ≈ 2.840 kWh Strom“. Dasselbe steht auf dem geteilten Bild.
+- `HeizungsWetter.rechnen` (App) nimmt wie der Monatsvergleich die nächste
+  Station mit Werten für beide Zeiträume. Lädt die App eine neue Tabelle,
+  rechnet die Übersicht neu.
+- Klick-Dummy: `hwWetter` mit Ersatzstation; `check-prototype.mjs` prüft
+  ohne Ort, mit Ort, mit Kauf und mit ausgefallener Station.
+  Oberflächentest: Unter dem Vergleich steht der Satz zum Wetter.
+
 ## 0.183.0 — 2026-11-30
 
 **1.10 „Heizung im Blick“: Rechenkern, Klick-Dummy und erste App-Fassung**

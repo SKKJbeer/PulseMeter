@@ -384,6 +384,8 @@ struct OverviewView: View {
     // laeuft nach jeder Ablesung mit und darf einen fehlenden Kauf nicht
     // uebergehen.
     @Environment(Purchase.self) private var purchase
+    /// 1.10: das Wetter auf der Karte zum Heizungswechsel.
+    @Environment(Wetter.self) private var wetter
     /// Siehe `RootView.breite`: gemessen wird das Fenster, nicht das Gerät.
     @Environment(\.horizontalSizeClass) private var breite
     /// Wie breit eine Karte im iPad-Raster mindestens ist, mit der Schrift
@@ -470,6 +472,8 @@ struct OverviewView: View {
             // Zählerliste ankommt. Zwei Wege wären zwei Gelegenheiten, dass
             // einer davon etwas ausrechnet, was der andere nicht kennt.
             .onChange(of: datenstand.version) { _, _ in reload() }
+            // Eine neu geladene Gradtag-Tabelle ändert den Satz zum Wetter.
+            .onChange(of: wetter.tabelle?.lastMonth) { _, _ in reload() }
             .sheet(item: $capturing) { point in
                 Rundgang(start: point, onSaved: { datenstand.geaendert() })
             }
@@ -1087,18 +1091,35 @@ struct OverviewView: View {
                                             tariffs: tariffs, result: result)
                 return row
             }
+            let haeuser = (try? repository.properties()) ?? []
             heizungen = try wechsel.compactMap { change in
                 guard let alt = points.first(where: { $0.id == change.oldMeterID }),
                       let neu = points.first(where: { $0.id == change.newMeterID }) else { return nil }
                 let mitBetraegen = purchase.allows(.costsAndTariffs)
                 let tarife = mitBetraegen
                     ? try repository.tariffs(for: alt.id) + repository.tariffs(for: neu.id) : []
-                let ablesungen = try repository.readings(for: alt) + repository.readings(for: neu)
-                return HeizungsKarte(change: change, alt: alt, neu: neu,
-                                     outcome: HeatingComparison.compare(
-                                        change: change, old: alt, new: neu,
-                                        readings: ablesungen, tariffs: tarife, today: today),
-                                     mitBetraegen: mitBetraegen)
+                let neuAblesungen = try repository.readings(for: neu)
+                let ablesungen = try repository.readings(for: alt) + neuAblesungen
+                let outcome = HeatingComparison.compare(
+                    change: change, old: alt, new: neu,
+                    readings: ablesungen, tariffs: tarife, today: today)
+                var karte = HeizungsKarte(change: change, alt: alt, neu: neu,
+                                          outcome: outcome, mitBetraegen: mitBetraegen)
+                if case .compared(let r) = outcome {
+                    // Postleitzahl des Hauses, Sockel aus den Sommermonaten
+                    // der Wärmepumpe (wie im Verlauf, `recomputeWetter`).
+                    let plz = haeuser.first { $0.id == alt.propertyID }?.postalCode
+                    let sommer = [today.year - 2, today.year - 1, today.year].flatMap { jahr in
+                        PeriodEngine.buckets(meteringPoint: neu, readings: neuAblesungen,
+                                             year: jahr, granularity: .month)
+                            .filter { (6...8).contains($0.slot) && $0.isComplete && $0.result.restsOnOwnReadings }
+                            .map { (range: $0.range, amount: $0.value) }
+                    }
+                    karte.wetter = HeizungsWetter.rechnen(
+                        r, wetter: wetter, postleitzahl: plz,
+                        darfBereinigen: purchase.policy.canSeeWeatherAdjusted, sommer: sommer)
+                }
+                return karte
             }
 
             // Das Widget bekommt dieselbe Rechnung wie dieser Schirm, nur
