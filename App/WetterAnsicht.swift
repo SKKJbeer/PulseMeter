@@ -122,7 +122,9 @@ struct WetterZeilen: View {
     }
 
     /// „28 % kälter“, „12 % wärmer“, „etwa so kalt“ (±5 %, Konzept 3.2).
-    static func kaelter(_ prozent: Decimal) -> String {
+    /// `nonisolated`, weil die Vorher-Nachher-Karte denselben Text außerhalb
+    /// einer Ansicht braucht (HeizungsText, auch für das geteilte Bild).
+    nonisolated static func kaelter(_ prozent: Decimal) -> String {
         let p = Int(NSDecimalNumber(decimal: prozent).doubleValue.rounded())
         if abs(p) < 5 { return "Etwa so kalt" }
         return p > 0 ? "\(p) % kälter" : "\(-p) % wärmer"
