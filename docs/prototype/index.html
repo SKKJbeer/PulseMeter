@@ -1034,7 +1034,7 @@ select.field { cursor: pointer; }
           stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
   <h1>Zählora</h1>
-  <p>Klickbarer Entwurf · v0.183.0</p>
+  <p>Klickbarer Entwurf · v0.185.0</p>
 </div>
 
 <div class="device" id="device">
@@ -2773,8 +2773,13 @@ const WETTER_SATZ = "Das Wetter ist nicht herausgerechnet. War der Winter nach d
    mit derselben Station. */
 function hwWetter(v) {
   if (!WETTER_ORT || v.zustand !== "ok") return null;
-  const st = WETTER_ORT.station;
-  const p = wetterKaelter(st, v.start, v.ende, v.vorFrom, v.vorTo);
+  // Die nächste Station mit Werten für beide Zeiträume, wie im Monatsvergleich
+  // und in `HeizungsWetter.rechnen`.
+  let st = null, p = null;
+  for (const [id] of wetterStationen(WETTER_ORT.plz)) {
+    const q = wetterKaelter(id, v.start, v.ende, v.vorFrom, v.vorTo);
+    if (q !== null) { st = id; p = q; break; }
+  }
   if (p === null) return null;
   let strom = null, annahme = false;
   if (owns("heatingInsight")) {
@@ -2787,7 +2792,8 @@ function hwWetter(v) {
 function hwWetterSatz(v) {
   const w = hwWetter(v);
   if (!w) return WETTER_SATZ;
-  const kalt = `Nach dem Wechsel war es ${kaelterText(w.p)} als vorher.`;
+  const k = kaelterText(w.p);
+  const kalt = `Nach dem Wechsel war es ${k} ${k === "etwa so kalt" ? "wie" : "als"} vorher.`;
   if (w.strom === null) return `${kalt} Mit „Heizung im Blick“ rechnet Zählora das Wetter heraus.`;
   return `${kalt} Bei gleichem Wetter hätte die Wärmepumpe ${w.annahme ? "≈ " : ""}${nf(Math.round(w.strom / 10) * 10, 0)} kWh Strom gebraucht statt ${nf(v.neuKwh, 0)} kWh.`;
 }
@@ -7052,7 +7058,7 @@ document.getElementById("scrim").addEventListener("click", closeSheets);
    Neuinstallation nicht. Der Entwurf ist immer jemand, der schon
    Zähler hat, also ein Update.
    ============================================================ */
-const NEUIGKEITEN = {"titel": "Die Kamera liest beide Zahlen", "punkte": ["Wechselt die Anzeige zwischen Bezug und Einspeisung oder Hoch- und Niedertarif, liest die Kamera ab der zweiten Ablesung beide Zahlen in einem Durchgang.", "Die zweite Zahl steht im nächsten Schritt schon im Ziffernblock. Gesichert wird sie erst, wenn du „Sichern“ tippst.", "Bei solchen Zählern schlägt die Kamera auch im ersten Schritt wieder etwas vor."], "fassung": "1.9"};
+const NEUIGKEITEN = {"titel": "Wie kalt war dein Winter?", "punkte": ["Trag im Verlauf deine Postleitzahl ein. Dann steht unter jedem Heizmonat, ob er kälter oder milder war als im Jahr davor.", "Mit „Heizung im Blick“ rechnet Zählora das Wetter heraus und zeigt, wie viel du bei gleichem Wetter verbraucht hättest.", "Die Postleitzahl bleibt auf deinem Telefon. Das Wetter kommt vom Deutschen Wetterdienst."], "fassung": "1.10"};
 let NEU_GESEHEN = null;
 function vergleicheFassung(a, b) {
   const x = a.split(".").map(Number), y = b.split(".").map(Number);

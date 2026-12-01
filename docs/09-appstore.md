@@ -512,6 +512,27 @@ hat, bekommt sie mit (Gründer, 12. November). Den Preis setzt
 sofort gilt.
 
 
+Für 1.10:
+
+```
+Hast du weniger geheizt, oder war es nur milder? Trag im Verlauf deine
+Postleitzahl ein. Dann steht unter jedem Heizmonat, ob er kälter oder
+milder war als im Jahr davor. Die Zahlen sind die Gradtage des Deutschen
+Wetterdienstes von der nächsten Wetterstation.
+
+Mit „Heizung im Blick“ rechnet Zählora das Wetter heraus und zeigt, wie
+viel du bei gleichem Wetter verbraucht hättest. Nach einem Wechsel zur
+Wärmepumpe steht das auch auf der Vorher-Nachher-Karte.
+
+Die Postleitzahl bleibt auf deinem Telefon. Zählora lädt nur eine Tabelle
+mit dem Wetter aller Stationen und sucht sich die passende selbst heraus.
+```
+
+**Was der Text nicht verspricht:** Wetter für Strom- und Wasserzähler. Die
+Wetterzeile gibt es nur bei Zählern, die heizen (Gas, Heizöl, Fernwärme,
+Wärmepumpe). „Heizung im Blick“ ist im Bündel „Alles freischalten“ enthalten.
+
+
 Für 1.9:
 
 ```

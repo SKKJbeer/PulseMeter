@@ -22,6 +22,9 @@ struct HeizungsKarte: Identifiable {
     let outcome: HeatingComparison.Outcome
     /// Beträge nur mit „Kosten und Preise“. Ohne den Kauf zeigt die Karte kWh.
     let mitBetraegen: Bool
+    /// 1.10: das Wetter vorher und nachher, `nil` ohne Postleitzahl oder
+    /// ohne Gradtage für beide Seiten. Dann bleibt der Satz aus 1.9 stehen.
+    var wetter: HeizungsWetter? = nil
 
     var id: HeatingChange.ID { change.id }
     var altArt: String { alt.kind == .heatingOil ? "Heizöl" : "Gas" }
@@ -35,9 +38,69 @@ struct HeizungsKarte: Identifiable {
     var euroUnterschied: Money? { mitBetraegen ? result?.costDifference : nil }
 }
 
+/// 1.10: Wie kalt es nach dem Wechsel war, und mit „Heizung im Blick“, wie
+/// viel Strom die Wärmepumpe beim Wetter von vorher gebraucht hätte.
+///
+/// **Bereinigt wird die Seite nachher auf das Wetter von vorher**, beide mit
+/// derselben Station: der nächsten, die für beide Zeiträume Werte hat
+/// (`Wetter.stationen`). Spiegelt `hwWetter` im Klick-Dummy.
+struct HeizungsWetter: Hashable {
+    /// Positiv heißt: nachher kälter.
+    let prozent: Decimal
+    /// Strom nachher beim Wetter von vorher, nur mit dem Kauf.
+    let strom: Decimal?
+    /// Sockel ohne Sommer angenommen statt gemessen.
+    let annahme: Bool
+
+    @MainActor
+    static func rechnen(_ r: HeatingComparison.Result, wetter: Wetter, postleitzahl: String?,
+                        darfBereinigen: Bool,
+                        sommer: [(range: DayRange, amount: Decimal)]) -> HeizungsWetter? {
+        guard let tabelle = wetter.tabelle else { return nil }
+        for ort in wetter.stationen(fuer: postleitzahl) {
+            guard let p = WeatherAdjustment.colderPercent(r.after.range, than: r.before.range,
+                                                          station: ort.station.id, table: tabelle) else { continue }
+            guard darfBereinigen, let kwh = r.after.kilowattHours?.value,
+                  case .adjusted(let b) = WeatherAdjustment.adjust(
+                    kwh, over: r.after.range, toWeatherOf: r.before.range,
+                    baseLoad: WeatherAdjustment.baseLoad(from: sommer),
+                    station: ort.station.id, table: tabelle) else {
+                return HeizungsWetter(prozent: p, strom: nil, annahme: false)
+            }
+            return HeizungsWetter(prozent: p, strom: b.adjusted, annahme: b.baseLoad.isAssumed)
+        }
+        return nil
+    }
+}
+
 enum HeizungsText {
 
     static let wetter = "Das Wetter ist nicht herausgerechnet. War der Winter nach dem Wechsel kälter, sieht die Wärmepumpe schlechter aus, als sie ist."
+
+    /// „12 % kälter“, „etwa so kalt“: klein, weil mitten im Satz.
+    static func kaelter(_ p: Decimal) -> String {
+        let t = WetterZeilen.kaelter(p)
+        return t == "Etwa so kalt" ? "etwa so kalt" : t
+    }
+
+    /// Der Satz unter dem Vergleich und auf dem Bild.
+    static func wetterSatz(_ w: HeizungsWetter?, _ r: HeatingComparison.Result) -> String {
+        guard let w else { return wetter }
+        // „kälter als vorher“, aber „etwa so kalt wie vorher“.
+        let k = kaelter(w.prozent)
+        let kalt = "Nach dem Wechsel war es \(k) \(k == "etwa so kalt" ? "wie" : "als") vorher."
+        guard let strom = w.strom, let nachher = r.after.kilowattHours?.value else {
+            return "\(kalt) Mit „Heizung im Blick“ rechnet Zählora das Wetter heraus."
+        }
+        return "\(kalt) Bei gleichem Wetter hätte die Wärmepumpe \(w.annahme ? "≈ " : "")\(zahl(strom, runden: 10)) kWh Strom gebraucht statt \(zahl(nachher)) kWh."
+    }
+
+    /// Die Fußzeile der Karte in der Übersicht.
+    static func wetterKurz(_ w: HeizungsWetter?) -> String {
+        guard let w else { return "Wetter nicht herausgerechnet" }
+        guard let strom = w.strom else { return "Nachher \(kaelter(w.prozent))" }
+        return "Bei gleichem Wetter \(w.annahme ? "≈ " : "")\(zahl(strom, runden: 10)) kWh Strom"
+    }
 
     private static let monate = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
                                  "August", "September", "Oktober", "November", "Dezember"]
@@ -148,7 +211,7 @@ struct HeizungsKarteView: View {
                 detail: Text("\(karte.altArt) \(HeizungsText.euro(vorher.amount)) · Wärmepumpe \(HeizungsText.euro(nachher.amount))"),
                 onOpen: onOpen
             ) {
-                CardFooterRow("Wetter nicht herausgerechnet") { EmptyView() }
+                CardFooterRow(HeizungsText.wetterKurz(karte.wetter)) { EmptyView() }
             }
             .accessibilityIdentifier("heizung-karte")
         } else {
@@ -162,7 +225,7 @@ struct HeizungsKarteView: View {
                 detail: Text("statt \(HeizungsText.vorherMenge(r, kind: karte.alt.kind)) \(karte.altArt)"),
                 onOpen: onOpen
             ) {
-                CardFooterRow("Wetter nicht herausgerechnet") { EmptyView() }
+                CardFooterRow(HeizungsText.wetterKurz(karte.wetter)) { EmptyView() }
             }
             .accessibilityIdentifier("heizung-karte")
         }
@@ -282,7 +345,8 @@ struct HeizungsVergleichView: View {
                         }
                     } footer: {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(HeizungsText.wetter)
+                            Text(HeizungsText.wetterSatz(karte.wetter, r))
+                                .accessibilityIdentifier("heizung-wetter")
                             Text("Die Wärme der Wärmepumpe misst nur ein Wärmemengenzähler. Beim \(karte.altArt) ist sie aus dem Wirkungsgrad des Kessels geschätzt, \(HeizungsText.prozent(r.boilerEfficiency)). Ändern lässt er sich beim Wechsel.")
                         }
                     }
@@ -408,7 +472,7 @@ struct HeizungsBild: View {
                        "\(HeizungsText.zahl(r.after.quantity.value)) kWh Strom")
                 Spacer()
             }
-            Text(HeizungsText.wetter)
+            Text(HeizungsText.wetterSatz(karte.wetter, result))
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(Color(white: 0.35))
                 .padding(.top, 26)
