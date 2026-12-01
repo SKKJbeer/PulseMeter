@@ -99,6 +99,13 @@ kostet ab 1.9 **7,99 €** statt 4,99 € (einzeln dann 15,93 €, die Hälfte
 gespart), und wer es schon hat, bekommt „Wärmepumpe“ dazu, wie bei der Kamera. Konzept:
 https://claude.ai/artifact/97TGsn8x5pJwi9NkMsaKq4
 
+**„Heizung im Blick“ für 1,99 €** (1.10, am 29. November entschieden), einmal,
+im Bündel. Frei bleibt die Zeile „28 % kälter als im Vorjahr“ im Verlauf; der
+Kauf schaltet den Verbrauch bei gleichem Wetter frei. Das Bündel bleibt bei
+7,99 €, einzeln sind es dann 17,92 €. Kennung
+`de.karjoth.pulsemeter.heatinginsight`. Konzept:
+`docs/konzepte/1.10-wetter-heizmonate.md`.
+
 **Geplant für Februar bis April 2027, entschieden am 11. November:** ein
 zweiter Kauf **„Wechsel-Paket“ für 14,99 €**, einmal, für alle, die den
 Wechsel noch vor sich haben: Heizlast aus dem eigenen Verbrauch, Gegenprobe

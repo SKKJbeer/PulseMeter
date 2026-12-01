@@ -89,6 +89,11 @@ KAEUFE = [
     {"kennung": "heatpump",          "referenz": "Wärmepumpe",
      "name": "Wärmepumpe",                  "text": "Heizungswechsel: vorher und nachher.",
      "preis": "4.99"},
+    # **Der achte, für 1.10 (Heizung im Blick).** 1,99 €, am 29. November vom
+    # Gründer entschieden, im Bündel. Angelegt vor der App, wie die beiden davor.
+    {"kennung": "heatinginsight",    "referenz": "Heizung im Blick",
+     "name": "Heizung im Blick",            "text": "Verbrauch bei gleichem Wetter wie im Vorjahr.",
+     "preis": "1.99"},
     # **7,99 € seit 1.8 mit dem Heizungswechsel im Laden ist** (17. November).
     # Entschieden vom Gründer am 12. November. Bis dahin stand hier 4,99: Ein
     # Preis bei Apple gilt sofort, und vorher hätte jeder Käufer drei Euro mehr

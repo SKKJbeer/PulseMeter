@@ -746,6 +746,42 @@ final class LaunchTests: XCTestCase {
         XCTAssertEqual(erklaerung.count, 0, "Der Erklärsatz unter dem Diagramm steht noch da")
     }
 
+    /// 1.10 „Heizung im Blick“: Ohne Ort steht im Monatsvergleich eines
+    /// Heizungszählers „Wetter dazunehmen“; mit Postleitzahl steht dort, wie
+    /// kalt es war, oder wann das Wetter für den Monat kommt. Die Station
+    /// ergibt sich aus der Postleitzahl, die nur auf dem Gerät nachgeschlagen
+    /// wird. Im Test lädt die App nichts (`Wetter.aktualisieren`).
+    func testWeatherLineAfterEnteringAPostcode() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-pulse-reset", "-pulse-pro", "-pulse-verlauf"]
+        app.launch()
+        let gas = app.buttons["Gas"]
+        XCTAssertTrue(gas.waitForExistence(timeout: 15), "Der Zählerwähler im Verlauf kennt Gas nicht")
+        gas.tap()
+        // Die Vergleichskarte gibt es erst mit einem angetippten Balken.
+        // Februar: abgeschlossen, mit Vorjahr, und Gas ist erst seit drei
+        // Monaten nicht abgelesen.
+        let februar = app.descendants(matching: .any).matching(identifier: "periodbar-2").firstMatch
+        XCTAssertTrue(februar.waitForExistence(timeout: erscheint), "Der Balken für Februar fehlt")
+        februar.tap()
+        let ort = app.buttons["wetter-ort"]
+        XCTAssertTrue(scroll(to: ort, in: app), "„Wetter dazunehmen“ fehlt unter dem Monatsvergleich")
+        ort.tap()
+        let feld = app.textFields["wetter-plz"]
+        XCTAssertTrue(feld.waitForExistence(timeout: erscheint), "Das Blatt für die Postleitzahl geht nicht auf")
+        feld.tap()
+        feld.typeText("10115")
+        XCTAssertTrue(app.staticTexts["Berlin-Tempelhof"].waitForExistence(timeout: erscheint),
+                      "Zu 10115 steht nicht die nächste Station")
+        app.buttons["wetter-sichern"].tap()
+        let zeile = app.descendants(matching: .any)["wetter-zeile"]
+        XCTAssertTrue(scroll(to: zeile, in: app), "Nach dem Sichern steht keine Zeile zum Wetter da")
+        XCTAssertTrue(zeile.label.contains("kälter") || zeile.label.contains("wärmer")
+                      || zeile.label.contains("so kalt") || zeile.label.contains("kommt Anfang"),
+                      "Die Zeile sagt nichts über das Wetter: \(zeile.label)")
+        XCTAssertFalse(app.buttons["wetter-ort"].exists, "„Wetter dazunehmen“ steht noch da")
+    }
+
     /// Im Zähler-Tab steht, ob der iCloud-Abgleich klappt (1.8).
     ///
     /// Im Simulator gibt es keine iCloud-Berechtigung, die App läuft dort mit
@@ -975,6 +1011,19 @@ final class LaunchTests: XCTestCase {
         // am Wortlaut hängt, geht bei der nächsten Umformulierung kaputt; genau
         // das ist in 0.69.1 passiert, als die Leiste den Satz ersetzt hat.
         let vorschau = app.descendants(matching: .any)["forecast-strip"].firstMatch
+        // **Am Monatsersten gibt es keine Monatsvorschau**: Vom Monat ist noch
+        // kein Tag vergangen (`ForecastEngine.forecast` braucht einen), und
+        // die Beispieldaten haben ihren Stand genau am Ersten. Dann muss das
+        // Jahresende dastehen, die Vorhersage, die es immer gibt. Gefunden am
+        // 1. Dezember um 00:16 Uhr: Der iPad-Lauf auf main kam über
+        // Mitternacht, der iPhone-Lauf davor war grün.
+        if Calendar.current.component(.day, from: Date()) == 1 {
+            let jahr = app.descendants(matching: .any)["verlauf-jahresausblick"].firstMatch
+            XCTAssertTrue(jahr.waitForExistence(timeout: erscheint),
+                          "Am Monatsersten fehlt auch das Jahresende. Zu sehen war: " + beschriftungen(in: app))
+            XCTAssertFalse(vorschau.exists, "Am Ersten steht eine Monatsvorschau ohne einen vergangenen Tag")
+            return
+        }
         XCTAssertTrue(vorschau.waitForExistence(timeout: erscheint),
                       "Der laufende Monat nennt seinen voraussichtlichen Verbrauch nicht")
 

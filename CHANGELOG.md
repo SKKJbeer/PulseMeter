@@ -9,6 +9,79 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.183.0 — 2026-11-30
+
+**1.10 „Heizung im Blick“: Rechenkern, Klick-Dummy und erste App-Fassung**
+
+Klick-Dummy: https://claude.ai/artifact/3RHXg1Y3NxLge8HqeH7YwC
+
+- **Ausfallsicherheit der Wetterdaten** (vom Gründer am 30. November verlangt,
+  Konzept 1.10, Abschnitt 4.9, ADR-007):
+  - **Eigene Kopie** in `daten/wetter/`: alle 106 Monatsdateien des DWD seit
+    Januar 2018 roh, dazu Stationsliste und Mittelpunkte der Postleitzahlen.
+    `wetter-holen.py` holt nur noch Neues (und die letzten zwei Monate nach),
+    rechnet ohne DWD oder GeoNames mit der Kopie weiter und baut mit
+    `--aus-archiv` ganz ohne Netz. Geprüft: Mit allen drei Quellen
+    abgeschaltet entstehen dieselben Tabellen.
+  - **Nie rückwärts:** Skript (`nicht_rueckwaerts`) und App
+    (`DegreeDayTable.mayReplace`) ersetzen eine Tabelle nur durch eine mit
+    mindestens gleichem Stand, gleich langer Reihe und mindestens 90 % der
+    Stationen. Eine kaputte Datei auf dem Telefon wird beim Start verworfen.
+  - **Wächter:** `wetter.yml` läuft zusätzlich am 10. und 20. und wird rot,
+    wenn der Vormonat dann noch fehlt (`--pruefe-stand`).
+  - **Ehrlicher Satz:** `DegreeDayTable.gap` unterscheidet „Das Wetter für
+    November kommt Anfang Dezember." (bis zum 9.) von „Wetter liegt bis
+    Oktober 2026 vor, für November noch nicht." (ab dem 10.). Vorher hätte die
+    App auch im Februar noch „kommt Anfang Dezember" gesagt.
+  - **Station springt ein:** Hat die nächste Station für einen Monat keinen
+    Wert, rechnet die nächste der drei Kandidaten, die für beide Jahre Werte
+    hat. Eine Station je Vergleich, die Zeile nennt sie.
+  - Klick-Dummy wie die App: keine Stationswahl mehr im Blatt, Ersatzstation,
+    beide Lückensätze; `check-prototype.mjs` prüft alle drei.
+  - Tests: zwei neue in `DegreeDaysTests` (Lücke, nie rückwärts), sieben neue
+    im Selbsttest von `wetter-holen.py`. Beide Rechenregeln einmal absichtlich
+    kaputt gemacht und rot gesehen.
+  - Der neue Oberflächentest tippt erst einen Monatsbalken an: Die
+    Vergleichskarte gibt es nur mit Auswahl.
+- **Oberflächentest am Monatsersten:** `testTheRunningMonthNamesItsExpectedTotal`
+  verlangte die Monatsvorschau auch am Ersten, an dem vom Monat noch kein Tag
+  vergangen ist. Am 1. Dezember fiel deshalb der iPad-Lauf auf `main`. Am
+  Ersten prüft der Test jetzt das Jahresende und dass keine Monatsvorschau
+  ohne Grundlage dasteht.
+- **PulseCore** (`Engine/DegreeDays.swift`): `DegreeDayTable` liest
+  `gradtage-v1.json` und prüft alles, bevor gerechnet wird (Kennungen,
+  Doppelte, Monatszahl, Wertebereich, Mittel). Gradtage eines Zeitraums
+  halboffen, innerhalb eines Monats nach Tagen; ein fehlender Monat gibt keine
+  Zahl. `PostcodeIndex` für die Zuordnung Postleitzahl → Station.
+  `WeatherAdjustment`: nur der Heizanteil folgt dem Wetter, der Sockel kommt
+  aus ganzen Sommermonaten oder als gekennzeichnete Annahme (18 %), beide
+  Seiten mit derselben Station; unter einem Gradtag je Tag wird nicht
+  bereinigt. `HeatingSignature` (Sockel und kWh je Gradtag, Heizlast) für das
+  Wechsel-Paket. 15 neue Tests, darunter das Beispiel aus dem Konzept
+  (Januar 2026 bei Wetter wie Januar 2025: 2.058 kWh, 2 % weniger).
+- **Kauf „Heizung im Blick“** (`heatingInsight`, 1,99 €, im Bündel, Kennung
+  `de.karjoth.pulsemeter.heatinginsight`), `AccessPolicy.canSeeWeatherAdjusted`.
+  In `asc-kaeufe.py` eingetragen; `check-versprechen.py` führt ihn als
+  „noch nicht im Laden“ und verlangt beim Herausnehmen den neuen Satz auf der
+  Startseite und den Abruf in der Datenschutzerklärung.
+- **App:** `Wetter` lädt die Tabelle von zaehlora.de nur mit eingetragener
+  Postleitzahl, ohne Cookies und Zwischenspeicher, höchstens einmal am Tag und
+  nur, wenn ein neuer Monat fällig sein kann; Schalter im Zähler-Tab. Im Bündel
+  liegen Tabelle und Postleitzahlen (`project.yml`, Ordner `wetter`). Im
+  Verlauf unter dem Monatsvergleich eines Heizungszählers: „Wetter
+  dazunehmen“, danach „28 % kälter als 2025“ (frei) und „Bei gleichem Wetter:
+  …“ (Kauf). Die Postleitzahl steht am Haus (`Property.postalCode`, schon in
+  der iCloud-Produktion). Die Station folgt aus der Postleitzahl, ohne eigene
+  Wahl: kein neues iCloud-Feld, und fällt eine Station aus, rückt die nächste
+  für beide Seiten nach.
+- **Klick-Dummy:** dieselbe Rechnung mit echten DWD-Werten für acht Städte,
+  Blatt „Wetter“, Zeilen im Monatsvergleich, Vorher-Nachher-Karte mit dem
+  Wetter, achter Kauf. `check-prototype.mjs` prüft Rechnung und Ablauf.
+- Oberflächentest `testWeatherLineAfterEnteringAPostcode`.
+
+Noch nicht in dieser Fassung: Wetter auf der Vorher-Nachher-Karte der App,
+Jahresvorschau mit echtem Wetter, Website- und Datenschutztexte (kommen mit
+dem Einreichen von 1.10).
 ## 0.182.3 — 2026-11-30
 
 **Datenschutz als Stärke: eigenes Bild im App Store und ein Kasten oben auf der Startseite**

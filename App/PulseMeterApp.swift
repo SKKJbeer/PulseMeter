@@ -25,6 +25,10 @@ struct PulseMeterApp: App {
     /// einander nicht erreichen.
     @State private var datenstand = Datenstand()
 
+    /// Die Gradtage für „Heizung im Blick“ (1.10). Einmal für die ganze App:
+    /// Verlauf und Einstellungen lesen dieselbe Tabelle und denselben Schalter.
+    @State private var wetter = Wetter()
+
     /// Ob der iCloud-Abgleich klappt, für die Zeile im Zähler-Tab (1.8).
     @State private var abgleich: ICloudAbgleich
 
@@ -144,6 +148,7 @@ struct PulseMeterApp: App {
             RootView()
                 .environment(purchase)
                 .environment(datenstand)
+                .environment(wetter)
                 .environment(wegweiser)
                 .environment(abgleich)
                 .task {

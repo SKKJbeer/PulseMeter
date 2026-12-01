@@ -81,6 +81,15 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
     /// `de.karjoth.pulsemeter.heatpump` ändert sich nie.
     case heatPump
 
+    /// Wetter zu den Heizmonaten (1.10 „Heizung im Blick“).
+    ///
+    /// **Der achte Kauf, 1,99 €, im Bündel, entschieden am 29. November.**
+    /// Frei bleibt die Zeile „28 % kälter als 2025“: Sie beantwortet die Frage,
+    /// mit der jemand den Verlauf öffnet. Der Kauf schaltet die Zahl bei
+    /// gleichem Wetter frei. Die Kennung `de.karjoth.pulsemeter.heatinginsight`
+    /// ändert sich nie.
+    case heatingInsight
+
     /// Alles auf einmal, günstiger als die Summe.
     case everything
 
@@ -103,6 +112,7 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
         case .reminders:         return "Erinnerung, wenn ein Zähler dran ist"
         case .camera:            return "Mit Kamera ablesen"
         case .heatPump:          return "Wärmepumpe"
+        case .heatingInsight:    return "Heizung im Blick"
         case .everything:        return "Alles freischalten"
         }
     }
@@ -124,6 +134,8 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
             return "Die Kamera liest die Zahl am Zähler und schlägt sie vor. Du vergleichst und übernimmst. Liest sie eine Anzeige nicht, tippst du den Stand ein."
         case .heatPump:
             return "Seit wann die Wärmepumpe heizt, und was sie gegenüber Gas oder Öl kostet. Dieselben Monate, ein Jahr früher, in kWh und in Euro."
+        case .heatingInsight:
+            return "War der Winter kälter, oder hast du mehr geheizt? Zählora rechnet das Wetter heraus und zeigt, was bei gleichem Wetter übrig bleibt."
         case .everything:
             return "Alle \(ProductID.individuallyCountWord) Freischaltungen zusammen, dauerhaft. Günstiger als einzeln."
         }
@@ -168,6 +180,10 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
             return ["Heizungswechsel mit Tag, altem und neuem Zähler",
                     "Vorher und nachher, dieselben Monate, kWh und Euro",
                     "Als Bild teilen, ohne Zählerstände"]
+        case .heatingInsight:
+            return ["Verbrauch bei gleichem Wetter wie im Vorjahr",
+                    "Vorher und nachher ohne den Einfluss des Winters",
+                    "Wetter vom Deutschen Wetterdienst, je Monat"]
         case .everything:
             return ProductID.individually.map(\.title)
         }
@@ -214,7 +230,7 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
         }
     }
 
-    /// Die sieben einzeln käuflichen Stücke, in der Reihenfolge, in der sie auf
+    /// Die acht einzeln käuflichen Stücke, in der Reihenfolge, in der sie auf
     /// der Kaufseite stehen. Das Bündel gehört nicht dazu — es steht darunter.
     ///
     /// ``reminders`` steht vorn: Es ist der günstigste und der einzige, den
@@ -223,7 +239,7 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
     /// jemand sie schon gesehen hat.
     public static var individually: [ProductID] {
         [.reminders, .additionalMeters, .multipleRegisters, .costsAndTariffs,
-         .pdfReport, .camera, .heatPump]
+         .pdfReport, .camera, .heatPump, .heatingInsight]
     }
 
     /// Wie viele Stücke das Bündel ersetzt, als Wort für den Satz „Alle sechs
@@ -379,4 +395,8 @@ public struct AccessPolicy: Hashable, Sendable {
     /// Ob „Heizung gewechselt am …", die Vorher-Nachher-Karte und das Teilen
     /// als Bild offen sind (1.9). Ohne Kauf führt der Knopf aufs Kaufblatt.
     public var canCompareHeating: Bool { allows(.heatPump) }
+
+    /// Ob die Zahl „bei gleichem Wetter“ erscheint (1.10). Die Zeile, wie kalt
+    /// es war, steht auch ohne Kauf da; ohne ihn führt die zweite aufs Kaufblatt.
+    public var canSeeWeatherAdjusted: Bool { allows(.heatingInsight) }
 }

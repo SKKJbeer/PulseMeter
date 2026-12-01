@@ -97,6 +97,19 @@ Einstufung: **niedrig**, und jetzt weg.
 
 ## 3. Angesehen und für richtig befunden
 
+**Die Gradtag-Tabelle von zaehlora.de (seit 0.183.0, für 1.10).** Die erste
+eigene Netzverbindung der App, vom Gründer am 29. November entschieden.
+`App/Wetter.swift` holt `https://zaehlora.de/wetter/gradtage-v1.json`, für alle
+dieselbe Datei, ohne Kennung, Cookie oder Zwischenspeicher, höchstens einmal am
+Tag und nur, wenn am Haus eine Postleitzahl steht. Die Postleitzahl geht nicht
+mit: Die Zuordnung zur Station liegt im App-Bündel. Was zurückkommt, prüft
+`DegreeDayTable.decode` vollständig (Größe, Kennungen, Wertebereich); eine
+Datei, die nicht passt, wird verworfen und die alte bleibt. Schlimmstenfalls
+zeigt die App also eine falsche Gradtagzahl, die innerhalb der Grenzen liegt,
+nichts weiter: Die Datei wird nur gelesen, nie ausgeführt. Ein Schalter im
+Zähler-Tab stellt das Laden ab. `check-sicherheit.sh` lässt Netzverkehr nur in
+dieser Datei und nur zu dieser Adresse zu.
+
 **Das Adressschema `zaehlora`.** Seit 0.116.0 führt ein Tipp auf das Widget
 über `zaehlora://erfassen` in den Ziffernblock. Ein eigenes Schema ist eine Tür,
 die **jede** Website und jede App auslösen kann, deshalb zählt, was hinter ihr

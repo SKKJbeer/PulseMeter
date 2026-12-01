@@ -53,7 +53,21 @@ pruefe() {           # pruefe "Name" "Muster" [zusätzliche grep-Schalter]
 
 printf "\033[1mAngriffsfläche\033[0m\n"
 
-pruefe "Kein Netzverkehr"            'URLSession|URLRequest|https?://[a-z]'
+# **Eine Ausnahme, seit 1.10, und nur diese** (docs/11-sicherheit.md, 3.x):
+# `App/Wetter.swift` lädt die Gradtag-Tabelle von zaehlora.de, für alle
+# dieselbe Datei, nur mit eingetragener Postleitzahl. Überall sonst bleibt
+# Netzverkehr ein Fehler, und in Wetter.swift darf keine andere Adresse stehen.
+pruefe "Kein Netzverkehr außer dem Wetter" 'URLSession|URLRequest|https?://[a-z]' --exclude=Wetter.swift
+if [ -f App/Wetter.swift ]; then
+  fremd=$(grep -noE 'https?://[^"]+' App/Wetter.swift | grep -v 'https://zaehlora.de/wetter/gradtage-v1.json' || true)
+  if [ -z "$fremd" ]; then
+    printf "  %s✓%s %s\n" "$GRUEN" "$AUS" "Wetter nur von zaehlora.de/wetter"
+  else
+    printf "  %s✗%s %s\n" "$ROT" "$AUS" "Wetter nur von zaehlora.de/wetter"
+    printf "%s\n" "$fremd" | sed 's/^/      /'
+    FEHLER=$((FEHLER + 1))
+  fi
+fi
 pruefe "Keine Zwischenablage"        'UIPasteboard'
 pruefe "Keine Protokollausgabe"      '(^|[^a-zA-Z])(print|NSLog|os_log)\(|Logger\('
 # **Der Satz auf der Website, als Prüfung.** Dort steht „kein Tracking, keine

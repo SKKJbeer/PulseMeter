@@ -126,7 +126,9 @@ final class AccessPolicyTests: XCTestCase {
         XCTAssertGreaterThan(ersparnis, 0.20)
         XCTAssertLessThan(ersparnis, 0.60, "Ein zu billiges Bündel entwertet die Einzelkäufe")
         // Seit 1.9: 0,99 + 5 × 1,99 + 4,99 = 15,93 € gegen 7,99 €, 50 %.
-        XCTAssertEqual(approx(einzeln), 15.93, accuracy: 0.001,
+        // Seit 1.10 mit „Heizung im Blick“: 0,99 + 6 × 1,99 + 4,99 = 17,92 €
+        // gegen 7,99 €, 55 %. Das Bündel bleibt (Gründer, 29. November).
+        XCTAssertEqual(approx(einzeln), 17.92, accuracy: 0.001,
                        "Die Summe steht so in Doku und Kaufseite (04-monetarisierung.md)")
     }
 
@@ -203,8 +205,8 @@ final class AccessPolicyTests: XCTestCase {
     /// „Alle sechs zusammen" wird gezählt, nicht getippt. Die Kaufseite sagte
     /// einmal „Alle vier", als es fünf waren.
     func testTheCountWordFollowsTheList() {
-        XCTAssertEqual(ProductID.individuallyCountWord, "sieben")
-        XCTAssertTrue(ProductID.everything.explanation.contains("Alle sieben"))
+        XCTAssertEqual(ProductID.individuallyCountWord, "acht")
+        XCTAssertTrue(ProductID.everything.explanation.contains("Alle acht"))
     }
 
     /// „Wärmepumpe" (1.9): eigener Kauf zu 4,99 €, im Bündel zu 7,99 €, und
@@ -223,6 +225,22 @@ final class AccessPolicyTests: XCTestCase {
         XCTAssertEqual(approx(ProductID.everything.suggestedPrice), 7.99, accuracy: 0.001)
         let zurueck = Entitlement(storageValue: Entitlement([.heatPump]).storageValue)
         XCTAssertTrue(zurueck.owns(.heatPump))
+    }
+
+    /// „Heizung im Blick“ (1.10): 1,99 €, im Bündel, und kein anderer Kauf
+    /// schaltet die Zahl bei gleichem Wetter mit frei.
+    func testHeatingInsightIsItsOwnPurchaseAndPartOfTheBundle() {
+        XCTAssertFalse(AccessPolicy(.none).canSeeWeatherAdjusted)
+        XCTAssertTrue(AccessPolicy(Entitlement([.heatingInsight])).canSeeWeatherAdjusted)
+        XCTAssertTrue(AccessPolicy(.everything).canSeeWeatherAdjusted, "Auch wer das Bündel schon hat")
+        for product in ProductID.allCases where product != .heatingInsight && product != .everything {
+            XCTAssertFalse(AccessPolicy(Entitlement([product])).canSeeWeatherAdjusted,
+                           "\(product) darf „Heizung im Blick“ nicht mit freischalten")
+        }
+        XCTAssertTrue(ProductID.everything.includes.contains("Heizung im Blick"))
+        XCTAssertEqual(ProductID.heatingInsight.storeIdentifier, "de.karjoth.pulsemeter.heatinginsight")
+        XCTAssertEqual(approx(ProductID.heatingInsight.suggestedPrice), 1.99, accuracy: 0.001)
+        XCTAssertTrue(ProductID.individually.contains(.heatingInsight))
     }
 
     /// Was als dauerhaft kostenlos beworben wird, darf kein Kauf sein.

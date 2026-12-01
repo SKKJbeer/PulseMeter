@@ -13,10 +13,17 @@ name: Wetter holen
 # nächste Lauf sie nach. Ändert sich nichts, wird auch nichts festgehalten.
 # Schlägt eine Plausibilitätsprüfung fehl, bricht das Skript ab, ohne zu
 # schreiben, und der Lauf wird rot — lieber ein Monat alt als ein Monat falsch.
+#
+# **Eigene Kopie** (0.183.0): Jede Monatsdatei des DWD, die Stationsliste und
+# die Mittelpunkte der Postleitzahlen liegen in `daten/wetter/`. Ist der DWD
+# oder GeoNames nicht erreichbar, rechnet das Skript damit weiter. Am 10. und
+# 20. läuft der Ablauf noch einmal und wird rot, wenn der Vormonat dann immer
+# noch fehlt (`--pruefe-stand`): Die Mail von GitHub ist die Meldung. App und
+# Website rechnen solange mit dem letzten Stand weiter.
 
 on:
   schedule:
-    - cron: "23 5 4-6 * *"
+    - cron: "23 5 4-6,10,20 * *"
   workflow_dispatch:
 
 # `actions: write`, weil ein Push mit dem `GITHUB_TOKEN` keinen weiteren Ablauf
@@ -43,29 +50,36 @@ jobs:
 
       - name: Gradtage und Postleitzahlen holen
         run: |
-          stand() { python3 -c "import json;print(json.load(open('docs/website/wetter/gradtage-v1.json'))['stand'])"; }
-          vorher=$(stand)
+          # Inhalt ohne das Abrufdatum: Das ändert sich an jedem Tag, und
+          # festgehalten wird nur, was sich an den Zahlen ändert (ein neuer
+          # Monat oder eine Nachbesserung des DWD).
+          inhalt() { python3 -c "import json,hashlib;d=[json.load(open('docs/website/wetter/'+n)) for n in ('gradtage-v1.json','plz-v1.json')];[x.pop('abgerufen') for x in d];print(hashlib.sha256(json.dumps(d,sort_keys=True).encode()).hexdigest())"; }
+          vorher=$(inhalt)
           python3 scripts/wetter-holen.py
-          # Das Abrufdatum ändert sich an jedem Tag; festgehalten wird nur ein
-          # neuer Monat, sonst gäbe es drei Commits je Monat ohne neue Zahl.
-          if [ "$(stand)" = "$vorher" ]; then
-            echo "Kein neuer Monat (Stand $vorher)."; git checkout -- docs/website
+          if [ "$(inhalt)" = "$vorher" ]; then
+            echo "Keine neuen Zahlen."; git checkout -- docs/website
           fi
 
       - name: Festhalten
         id: festhalten
         run: |
-          if git diff --quiet -- docs/website/wetter docs/website/gradtagzahlen.html docs/website/sitemap.xml; then
+          # Auch ohne neuen Monat festhalten, wenn das Archiv gewachsen ist
+          # oder der DWD einen Monat nachgebessert hat.
+          if [ -z "$(git status --porcelain -- daten/wetter docs/website/wetter docs/website/gradtagzahlen.html docs/website/sitemap.xml)" ]; then
             echo "Nichts geändert."; echo "geaendert=nein" >> "$GITHUB_OUTPUT"; exit 0
           fi
           stand=$(python3 -c "import json;print(json.load(open('docs/website/wetter/gradtage-v1.json'))['stand'])")
           git config user.name  "Zaehlora"
           git config user.email "noreply@zaehlora.app"
-          git add docs/website/wetter docs/website/gradtagzahlen.html docs/website/sitemap.xml
+          git add daten/wetter docs/website/wetter docs/website/gradtagzahlen.html docs/website/sitemap.xml
           git commit -m "Weather: degree days up to $stand [skip ci]" \
                      -m "Deutscher Wetterdienst, Monatsgradtage nach VDI 3807 (CC BY 4.0)."
           git push
-          echo "geaendert=ja" >> "$GITHUB_OUTPUT"
+          if git diff --quiet HEAD~1 -- docs/website; then
+            echo "geaendert=nein" >> "$GITHUB_OUTPUT"
+          else
+            echo "geaendert=ja" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Website veröffentlichen
         if: steps.festhalten.outputs.geaendert == 'ja'
@@ -79,3 +93,9 @@ jobs:
               ref: 'main',
             });
             core.notice('Website-Lauf angestoßen.');
+
+      # Zuletzt, damit ein fehlender Monat nicht verhindert, dass das Archiv
+      # und die Website festgehalten werden. Rot heißt: Der DWD liefert nicht,
+      # und jemand sollte nachsehen.
+      - name: Stand prüfen
+        run: python3 scripts/wetter-holen.py --pruefe-stand

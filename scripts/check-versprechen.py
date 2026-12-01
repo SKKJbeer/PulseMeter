@@ -100,7 +100,9 @@ einzeln_im_quelltext = re.findall(r"\.(\w+)", block.group(1)) if block else []
 # hier heraus**, und die Prüfung verlangt dann „alle sechs" und „10,94 €" auf beiden Seiten
 # (`docs/06-uebergabe.md`, Punkt „Kamera", und `CHANGELOG.md` 0.139.0).
 # Von 0.162.0 bis zur Freigabe von 1.8 (17. November) stand hier „heatPump“; seitdem leer.
-NOCH_NICHT_IM_LADEN: set[str] = set()
+# Seit 0.183.0 wieder belegt: „Heizung im Blick“ (1.10) steht im Quelltext, im Laden erst
+# mit 1.10. Beim Einreichen von 1.10 kommt der Eintrag hier heraus.
+NOCH_NICHT_IM_LADEN: set[str] = {"heatingInsight"}
 # Für die Zeit, in der das Bündel im Laden anders kostet als im Quelltext
 # (zuletzt 4,99 statt 7,99 bis zur Freigabe von 1.8). `None` = wie im Quelltext.
 BUENDEL_IM_LADEN: str | None = None
@@ -206,6 +208,19 @@ else:
             if frage not in {f for f, _ in sichtbar}:
                 funde.append(f"docs/website/hilfe.html: „{frage}\" steht im "
                              f"FAQ-Markup, aber nicht auf der Seite")
+
+# **1.10: Die erste eigene Netzverbindung der App** (`App/Wetter.swift`, Gradtage von
+# zaehlora.de, nur mit eingetragener Postleitzahl). Solange 1.10 nicht im Laden ist,
+# stimmt der Satz auf der Startseite noch. Kommt „heatingInsight“ oben heraus, muss
+# er geändert sein, und die Datenschutzerklärung muss den Abruf nennen.
+wetter_quelle = (WURZEL / "App/Wetter.swift")
+if wetter_quelle.exists() and "zaehlora.de/wetter" in wetter_quelle.read_text(encoding="utf-8") \
+        and "heatingInsight" not in NOCH_NICHT_IM_LADEN:
+    if "redet nur mit dem App Store" in START.read_text(encoding="utf-8"):
+        funde.append("docs/website/index.html: „Die App redet nur mit dem App Store …“ stimmt "
+                     "seit 1.10 nicht mehr (Wetter von zaehlora.de)")
+    if "Gradtage" not in (WURZEL / "docs/website/datenschutz.html").read_text(encoding="utf-8"):
+        funde.append("docs/website/datenschutz.html: Der Abruf der Gradtage (1.10) fehlt")
 
 if funde:
     print("\n".join(funde))
