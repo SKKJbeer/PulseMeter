@@ -9,6 +9,23 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.185.1 — 2026-12-06
+
+**1.10 steht im Laden** (seit 2. Dezember, Kauf „Heizung im Blick“ und Bündel
+APPROVED). Die Website zieht nach:
+
+- Startseite, Preise: eigener Eintrag „Heizung im Blick“ (1,99 €), Bündel „Alle
+  acht Freischaltungen. Einzeln wären es 17,92 €“.
+- Hilfe: Preisabsatz und FAQ nennen „Heizung im Blick“ und „alle acht“.
+- Startseite, „Keine Server“: „spricht mit“ statt „redet nur mit“, weil die App
+  seit 1.10 auch zaehlora.de fragt.
+- `check-versprechen.py`: `heatingInsight` ist nicht mehr „noch nicht im Laden“.
+  Damit hat die Prüfung die drei veralteten Stellen gefunden.
+- `entwicklung.html`: Mit 1.10 im Laden fehlte „Als Nächstes“ (die Prüfung
+  verlangt drei geplante Schritte, auch `main` war rot). Jetzt in der
+  entschiedenen Reihenfolge: „Bevor die Wärmepumpe kommt“ als Nächstes,
+  „Läuft die Wärmepumpe gut?“ (2.0, Sommer 2027) danach.
+
 ## 0.185.0 — 2026-12-01
 
 **1.10 ist bereit zum Einreichen.** Was noch fehlte, damit App, Laden und
