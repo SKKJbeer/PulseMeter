@@ -107,11 +107,16 @@ Kauf schaltet den Verbrauch bei gleichem Wetter frei. Das Bündel bleibt bei
 `docs/konzepte/1.10-wetter-heizmonate.md`.
 
 **Geplant für Februar bis April 2027, entschieden am 11. November:** ein
-zweiter Kauf **„Wechsel-Paket“ für 14,99 €**, einmal, für alle, die den
+zweiter Kauf **„Wechsel-Paket“**, einmal, für alle, die den
 Wechsel noch vor sich haben: Heizlast aus dem eigenen Verbrauch, Gegenprobe
 für Angebote, Mappe für den Fachbetrieb. Die Mappe wandert dafür aus 1.9 in
 dieses Paket. 2.0 mit der Jahresarbeitszahl rückt in den Sommer. Entwurf:
 https://claude.ai/artifact/Qe8L7RyU5gnFHKvnRupK9b
+
+**Preis geändert am 6. Dezember 2026 (Steffen): 4,99 € statt 14,99 €**, als
+eigenständiger Kauf außerhalb des Bündels, „Heizung im Blick“ inklusive. Es
+soll als Extra wirken und nicht abschrecken. Gleiche Preisstufe wie
+„Wärmepumpe“. Konzept: `docs/konzepte/wechsel-paket.md`.
 
 **Vermittlung, entschieden am 11. November:** gekennzeichnete Vermittlung an
 Fachbetriebe mit Provision, nur auf der Website und nie in der App, und erst

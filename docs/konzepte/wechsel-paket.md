@@ -5,13 +5,13 @@
 > Bildschirm-Entwurf, anklickbar: https://claude.ai/artifact/5LFsSTqdkNrybaKYSTKaLG
 > (Quelle im Repository: `docs/konzepte/wechsel-paket-entwurf.html`)
 >
-> Entschieden am 11. November 2026: Kauf „Wechsel-Paket“ für 14,99 €, Februar
+> Entschieden am 11. November 2026: Kauf „Wechsel-Paket“, Februar
 > bis April 2027 (`04-monetarisierung.md`, `05-roadmap.md`). Dieses Dokument
 > beschreibt, was darin steckt und was es ausdrücklich nicht ist.
 
 ## Kurzfassung
 
-Das Wechsel-Paket ist ein Einmalkauf für 14,99 € für Leute, die von Öl oder Gas
+Das Wechsel-Paket ist ein Einmalkauf für 4,99 € (Steffen, 6. Dezember 2026; vorher 14,99 €) für Leute, die von Öl oder Gas
 auf eine Wärmepumpe umsteigen wollen. Es rechnet aus dem gemessenen Verbrauch
 der alten Heizung eine Spanne für die Heizlast, prüft Angebote auf
 Plausibilität und legt alles in eine Mappe für den Fachbetrieb.
@@ -110,7 +110,7 @@ herauskommt und was er damit tun kann.
 | Rechner „Wärmebedarf berechnen“ auf zaehlora.de | frei | jeder, auch ohne App | Heizlast grob aus einer Jahreszahl | Tabellenwerte (Volllaststunden, Nutzungsgrad) |
 | „Heizung im Blick“ (1.10) | 1,99 €, im Bündel | wer heizt | Verbrauch bei gleichem Wetter, Winter gegen Winter | eigene Ablesungen + DWD-Gradtage |
 | „Wärmepumpe“ (1.9) | 4,99 €, im Bündel | wer schon gewechselt hat | Vorher-Nachher, Heizstab-Hinweis, Jahresbericht | eigene Ablesungen vor und nach dem Wechsel |
-| **Wechsel-Paket** | **14,99 €, einzeln** | **wer vor dem Wechsel steht** | **Heizlast als Spanne aus der eigenen Heizsignatur, Gegenprobe für Angebote, Mappe als PDF** | **eigene Ablesungen + DWD-Gradtage + Angaben zum Haus** |
+| **Wechsel-Paket** | **4,99 €, einzeln** | **wer vor dem Wechsel steht** | **Heizlast als Spanne aus der eigenen Heizsignatur, Gegenprobe für Angebote, Mappe als PDF** | **eigene Ablesungen + DWD-Gradtage + Angaben zum Haus** |
 
 **Warum einzeln und nicht im Bündel [VORSCHLAG]:** Das Bündel deckt das
 laufende Ablesen. Das Paket ist ein einmaliger Anlass vor einer Investition
@@ -429,7 +429,7 @@ richtig.
 
 | Frage | Empfehlung |
 | --- | --- |
-| Einzeln oder im Bündel? | Einzeln, 14,99 €, mit „Heizung im Blick“ inklusive |
+| Einzeln oder im Bündel? | **Entschieden 6. Dezember 2026:** einzeln für 4,99 €, als Extra, das nicht abschreckt; „Heizung im Blick“ inklusive, damit niemand für die Wetterdaten ein zweites Mal zahlt |
 | Eigene Nutzungsbedingungen, anwaltlich geprüft? | Ja, vor dem Verkaufsstart |
 | Temperatur für sehr kalte Tage: fragen oder aus der Postleitzahl? | Aus der Postleitzahl, eigener Wert aus DWD-Tagesdaten (die Normtabelle zu bündeln ist lizenzrechtlich ungeklärt), beschriftet und für Fachleute änderbar. Laien fragen wir nicht danach |
 | Schwellen für Güte und „weicht ab“ | nach dem Abgleich mit echten Häusern festlegen |

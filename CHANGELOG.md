@@ -9,6 +9,16 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.185.4 — 2026-12-06
+
+**Wechsel-Paket kostet 4,99 € statt 14,99 €.** Nur Dokumente, kein neuer Bau.
+
+- Entscheidung des Gründers vom 6. Dezember: eigenständiger Kauf außerhalb
+  des Bündels, als Extra, das nicht abschreckt; „Heizung im Blick“ bleibt
+  inklusive. Nachgezogen in `docs/konzepte/wechsel-paket.md`,
+  `04-monetarisierung.md`, `05-roadmap.md`, `06-uebergabe.md` und
+  `docs/konzepte/1.10-wetter-heizmonate.md`.
+
 ## 0.185.3 — 2026-12-06
 
 **Wechsel-Paket für alle verständlich.** Nur Dokumente, kein neuer Bau.
