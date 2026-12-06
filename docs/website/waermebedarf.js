@@ -64,7 +64,7 @@ window.JAZ_LUFT = 3.4;
                "Spanne " + R.format(waerme / haus.bis, 1) + " bis " + R.format(waerme / haus.von, 1)),
       R.kachel("strom", "Strom mit Wärmepumpe", "≈ " + R.format(hundert(waerme / window.JAZ_LUFT), 0) + " kWh",
                "bei Jahresarbeitszahl " + R.format(window.JAZ_LUFT, 1))
-    ]);
+    ]) + R.hinweis("Alles geschätzt, nur als Hilfe. Die Größe der Wärmepumpe legt der Fachbetrieb fest.");
   }
 
   form.querySelectorAll('input[name="wb-art"]').forEach(function (r) { r.addEventListener("change", umstellen); });

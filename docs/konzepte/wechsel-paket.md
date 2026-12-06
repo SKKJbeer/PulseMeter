@@ -57,7 +57,7 @@ herauskommt und was er damit tun kann.
 
 **Grundsätze**
 
-1. **Ein Satz statt einer Kennzahl.** Vorne steht „Dein Haus braucht an sehr
+1. **Ein Satz statt einer Kennzahl.** Vorne steht „Geschätzt braucht dein Haus an sehr
    kalten Tagen etwa 9 bis 12 kW Heizleistung.“ Das einzige Fachwort, das
    bleibt, ist „kW“, weil es in jedem Angebot steht. Direkt darunter steht,
    was man damit macht: im Angebot nachsehen, bei großer Abweichung nachfragen.
@@ -73,14 +73,20 @@ herauskommt und was er damit tun kann.
    „Eher zu niedrig“ (gelb, wenn ein Ofen mitheizt oder Räume kalt bleiben),
    jeweils mit einem Satz Begründung.
 5. **Was alle wissen wollen, steht in Euro:** „Strom für die Wärmepumpe kostet
-   dich wahrscheinlich 1.500 bis 1.700 € im Jahr“, gerechnet mit dem eigenen
+   dich geschätzt 1.500 bis 1.700 € im Jahr“, gerechnet mit dem eigenen
    Strompreis aus Zählora und einer durchschnittlichen Wärmepumpe.
 6. **Antworten als „Passt“ oder „Frag nach“**, bei „Frag nach“ gleich die
    Frage zum Vorlesen am Telefon. Kein rotes Kreuz, kein Urteil.
 7. **Der Hinweis auf die Grenzen steht in einfachen Worten vorn**, farbig
-   hinterlegt: „Das ist eine Schätzung, keine Planung. Wie groß die
-   Wärmepumpe am Ende wird, rechnet der Fachbetrieb aus. Für unsere Zahlen
-   übernehmen wir keine Gewähr.“ Der vollständige Text liegt unter „Mehr dazu“.
+   hinterlegt: „Alle Zahlen hier sind geschätzt. Sie sind eine Hilfe, keine
+   Planung. Wie groß deine Wärmepumpe sein muss, berechnet und legt der
+   Fachbetrieb fest. Für unsere Schätzungen übernehmen wir keine Gewähr.“ Der
+   vollständige Text liegt unter „Mehr dazu“.
+8. **Jede Zahl ist als Schätzung erkennbar** (Steffen, 6. Dezember 2026):
+   Ergebnis, Stromkosten, Angebotsprüfung, Fragen an den Betrieb und jede
+   Seite der Mappe sagen „geschätzt“ und dass der Fachbetrieb berechnet und
+   festlegt. Das Paket ist eine Hilfe und ein Leitfaden für das Gespräch,
+   keine Berechnung. Kein Satz sagt „dein Haus braucht“ ohne „geschätzt“.
 
 **Drei Ebenen**
 
@@ -276,7 +282,8 @@ Heizkörper, „zu teuer“.
 Nicht hinein: Name, E-Mail, Telefon, Gerätekennung, Kaufbeleg. Entsteht auf dem
 Gerät, Weitergabe nur über das Teilen-Blatt. Fußzeile jeder Seite: „Schätzung
 aus gemessenem Verbrauch, erstellt mit Zählora am [Datum]. Keine
-Heizlastberechnung nach DIN EN 12831 und keine Planung. Ohne Gewähr.“
+Heizlastberechnung nach DIN EN 12831 und keine Planung. Nur eine Hilfe; die
+Heizlast berechnet und legt der Fachbetrieb fest. Ohne Gewähr.“
 Ein Beispiel-PDF mit erfundenen, sichtbar gekennzeichneten Werten kommt auf
 zaehlora.de.
 
@@ -304,12 +311,14 @@ Verkaufsstart sollen die Texte einmal anwaltlich (IT-Recht) geprüft werden.
 ### Die fünf Texte
 
 1. **Kaufblatt:** „Das Wechsel-Paket schätzt aus deinem Gas- oder
-   Ölverbrauch, wie viel Heizleistung dein Haus braucht, und hilft dir,
-   Angebote zu verstehen. Es ersetzt nicht die Heizlastberechnung und Planung
-   durch einen Fachbetrieb.“
-2. **Start, farbig hinterlegt (vorn, für alle):** „Das ist eine Schätzung,
-   keine Planung. Wie groß die Wärmepumpe am Ende wird, rechnet der
-   Fachbetrieb aus. Für unsere Zahlen übernehmen wir keine Gewähr.“
+   Ölverbrauch, wie viel Heizleistung dein Haus ungefähr braucht, und hilft
+   dir, Angebote zu verstehen. Alle Zahlen sind Schätzwerte und nur eine
+   Hilfe. Wie groß deine Wärmepumpe sein muss, berechnet und legt der
+   Fachbetrieb fest.“
+2. **Start, farbig hinterlegt (vorn, für alle):** „Alle Zahlen hier sind
+   geschätzt. Sie sind eine Hilfe, keine Planung. Wie groß deine Wärmepumpe
+   sein muss, berechnet und legt der Fachbetrieb fest. Für unsere
+   Schätzungen übernehmen wir keine Gewähr.“
    Darunter „Mehr dazu“ mit dem vollständigen Text:
    - *Was du hier bekommst:* „Eine Schätzung aus deinen eigenen Ablesungen
      und dem Wetter an deinem Ort. Sie zeigt einen Bereich von bis, weil der
@@ -318,19 +327,24 @@ Verkaufsstart sollen die Texte einmal anwaltlich (IT-Recht) geprüft werden.
      Fachbetrieb macht, keine Planung, keine Beratung und keine Empfehlung
      für ein Gerät. Die Zahlen sind keine Zusage, wie groß deine Wärmepumpe
      sein muss oder was sie im Betrieb kostet. Für Auswahl, Einbau und
-     Förderung zählt die Berechnung des Fachbetriebs.“
+     Förderung zählt allein die Berechnung des Fachbetriebs.“
    - *Wie gut die Zahlen sind:* „So gut wie deine Ablesungen und Angaben.
      Fehlen Monate, heizt ein Kaminofen mit oder war das Haus zeitweise leer,
      liegt die Schätzung daneben. Die App sagt dir, wo sie unsicher ist.“
-3. **Unter jedem Ergebnis:** „Geschätzt aus deinem Verbrauch. Die genaue
-   Größe rechnet der Fachbetrieb aus.“ Darunter „Wie kommt die Zahl
+3. **Unter jedem Ergebnis:** Die Zahl beginnt mit „Geschätzt …“, darunter
+   „Die genaue Größe berechnet und legt der Fachbetrieb fest.“ Unter den
+   Stromkosten: „Was es wirklich kostet, hängt vom Gerät, vom Einbau und vom
+   Winter ab.“ Unter der Angebotsprüfung: „Zählora vergleicht das Angebot nur
+   mit seiner Schätzung. Ob ein Angebot gut ist, sagt es nicht. Berechnen und
+   festlegen muss das der Fachbetrieb.“ Darunter „Wie kommt die Zahl
    zustande?“
 4. **Mappe, Seite 1:** „Diese Mappe fasst gemessene Verbräuche und eine
    daraus abgeleitete Schätzung der Heizlast zusammen. Grundlage sind die
    Ablesungen und Angaben der Bewohner und Monatswerte des Deutschen
    Wetterdienstes (CC BY 4.0). Die Schätzung ist keine Heizlastberechnung nach
-   DIN EN 12831 und keine Planung. Sie soll die Berechnung des Fachbetriebs
-   ergänzen, nicht ersetzen. Alle Angaben ohne Gewähr.“
+   DIN EN 12831 und keine Planung. Sie dient nur als Hilfe für das
+   Gespräch. Heizlast und Größe der Wärmepumpe berechnet und legt der
+   Fachbetrieb fest. Alle Angaben sind Schätzwerte, ohne Gewähr.“
 5. **Klausel für eigene Nutzungsbedingungen (zur anwaltlichen Prüfung):**
    „**Haftung.** Die Auswertungen der App, insbesondere die Schätzung der
    Heizlast, die Gegenprobe von Angeboten und die Mappe, sind unverbindliche
@@ -352,9 +366,9 @@ Verkaufsstart sollen die Texte einmal anwaltlich (IT-Recht) geprüft werden.
 | „berechnet die Heizlast“ | „schätzt die Heizlast aus deinem Verbrauch“ |
 | „Deine Wärmepumpe braucht 11 kW“ | immer ein Bereich von bis, nie eine einzelne Zahl |
 | „Das Angebot ist zu groß“ | „Das Angebot rechnet mit 16 kW. Das ist deutlich mehr, als dein Verbrauch nahelegt.“ + „Frag nach“ mit fertiger Frage |
-| „Heizlast 9,5 bis 12,5 kW“ | „Dein Haus braucht an sehr kalten Tagen etwa 9,5 bis 12,5 kW Heizleistung.“ |
+| „Heizlast 9,5 bis 12,5 kW“ | „Geschätzt braucht dein Haus an sehr kalten Tagen etwa 9,5 bis 12,5 kW Heizleistung.“ |
 | „Bestimmtheitsmaß 0,96“ | „Ziemlich verlässlich. Deine Ablesungen über 14 Monate passen gut zusammen.“ |
-| „JAZ 3,4, 5.400 kWh Strom“ | „Strom kostet dich wahrscheinlich 1.500 bis 1.700 € im Jahr“ |
+| „JAZ 3,4, 5.400 kWh Strom“ | „Strom kostet dich geschätzt 1.500 bis 1.700 € im Jahr“ |
 | „Spare 1.000 €“ | keine Ersparnis-Aussage |
 | „Förderfähig“, „BAFA-tauglich“ | keine Förder-Aussage |
 
