@@ -512,6 +512,14 @@ hat, bekommt sie mit (Gründer, 12. November). Den Preis setzt
 sofort gilt.
 
 
+Für 1.10.1:
+
+```
+Zählora hat ein neues App-Symbol. Auf dem Home-Bildschirm erkennst du
+die App jetzt am bernsteinfarbenen Verbrauchsblitz.
+```
+
+
 Für 1.10:
 
 ```
@@ -625,9 +633,9 @@ genügt; eine reine `mailto:`-Adresse akzeptiert Apple nicht als URL.
 Erzeugt aus `scripts/icon.mjs`, liegt in `Assets.xcassets/AppIcon.appiconset`.
 Drei Fassungen, wie iOS 18 sie verlangt: hell, dunkel, getönt.
 
-Die Zeichnung ist der Name: ein **Bogen** — die Skala eines Messwerks — und
-ein **Puls**, die Linie darin. Bernstein auf warmem Dunkel, weil die Kategorie
-blau und grün ist und ein warmer Ton in der Ergebnisliste auffällt.
+Das Symbol zeigt den Verbrauchsblitz: Drei bernsteinfarbene Balken lassen in
+ihrer Mitte einen Blitz frei. Das gleiche Zeichen steht auf der Website
+und im Klick-Dummy.
 
 Ändern heißt: `scripts/icon.mjs` bearbeiten und neu laufen lassen. Nie eine
 der PNG-Dateien von Hand austauschen — die drei Fassungen liefen sonst

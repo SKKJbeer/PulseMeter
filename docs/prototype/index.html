@@ -1019,22 +1019,23 @@ select.field { cursor: pointer; }
 </style>
 
 <div class="stage-head">
-  <!-- Dasselbe Zeichen wie das App-Icon: ein Bogen als Skala, ein Puls darin.
-       Erzeugt wird das Icon aus `scripts/icon.mjs`; hier steht die Zeichnung
-       ein zweites Mal, weil der Entwurf in sich geschlossen bleiben soll und
-       ohne Netz laufen muss. Ändert sich das eine, gehört das andere
-       nachgezogen — sonst wirbt der Entwurf mit einem Zeichen, das es nicht
-       mehr gibt. -->
-  <svg class="mark" viewBox="0 0 1024 1024" width="52" height="52" aria-hidden="true">
-    <rect width="1024" height="1024" rx="230" fill="#1B1811"/>
-    <path d="M 306 718 A 290 290 0 1 1 718 718" fill="none" stroke="#DE9A2E"
-          stroke-width="86" stroke-linecap="round"/>
-    <path d="M 356 512 L 440 512 L 486 382 L 560 642 L 606 512 L 668 512"
-          fill="none" stroke="#FDF8EF" stroke-width="56"
-          stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Eingebettet aus scripts/icon.mjs, damit der Entwurf offline läuft. -->
+  <svg class="mark" viewBox="0 0 112 112" width="52" height="52" aria-hidden="true">
+    <rect width="112" height="112" rx="26" fill="#1B1917"/>
+  <g transform="translate(5.6 5.6) scale(.9)"><defs>
+    <mask id="verbrauchsblitz" maskUnits="userSpaceOnUse" x="0" y="0" width="112" height="112">
+      <path fill="#fff" d="M0 0H112V112H0Z"/>
+      <path fill="#000" d="M74 19L42 57H57L40 95L78 46H62Z"/>
+    </mask>
+  </defs>
+  <g fill="#E0A040" mask="url(#verbrauchsblitz)">
+    <path d="M36 25H92Q97 25 97 30V42H31V30Q31 25 36 25Z"/>
+    <path d="M13 48H95Q100 48 100 53V64Q100 68 95 68H13Q9 68 9 64V53Q9 48 13 48Z"/>
+    <path d="M18 74H83V85Q83 90 78 90H23Q18 90 18 85Z"/>
+  </g></g>
   </svg>
   <h1>Zählora</h1>
-  <p>Klickbarer Entwurf · v0.185.0</p>
+  <p>Klickbarer Entwurf · v0.185.1</p>
 </div>
 
 <div class="device" id="device">
@@ -7058,7 +7059,7 @@ document.getElementById("scrim").addEventListener("click", closeSheets);
    Neuinstallation nicht. Der Entwurf ist immer jemand, der schon
    Zähler hat, also ein Update.
    ============================================================ */
-const NEUIGKEITEN = {"titel": "Wie kalt war dein Winter?", "punkte": ["Trag im Verlauf deine Postleitzahl ein. Dann steht unter jedem Heizmonat, ob er kälter oder milder war als im Jahr davor.", "Mit „Heizung im Blick“ rechnet Zählora das Wetter heraus und zeigt, wie viel du bei gleichem Wetter verbraucht hättest.", "Die Postleitzahl bleibt auf deinem Telefon. Das Wetter kommt vom Deutschen Wetterdienst."], "fassung": "1.10"};
+const NEUIGKEITEN = {"titel": "Ein neues Zeichen für Zählora", "punkte": ["Du erkennst Zählora auf dem Home-Bildschirm jetzt am bernsteinfarbenen Verbrauchsblitz."], "fassung": "1.10.1"};
 let NEU_GESEHEN = null;
 function vergleicheFassung(a, b) {
   const x = a.split(".").map(Number), y = b.split(".").map(Number);
