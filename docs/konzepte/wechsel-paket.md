@@ -1,6 +1,6 @@
 # Wechsel-Paket: Konzept
 
-> Stand 6. Dezember 2026. **Konzept, wartet auf Freigabe.**
+> Stand 6. Dezember 2026, überarbeitet für Laien (0.185.3). **Konzept, wartet auf Freigabe.**
 > Lesefassung (Claude Doc): https://claude.ai/artifact/3maXtkUpWwVesunZQgVRfW
 > Bildschirm-Entwurf, anklickbar: https://claude.ai/artifact/5LFsSTqdkNrybaKYSTKaLG
 > (Quelle im Repository: `docs/konzepte/wechsel-paket-entwurf.html`)
@@ -47,6 +47,61 @@ schon ablesen. Kein Fachbetrieb und keine Hersteller-App hat sie.
 
 Alles bleibt auf dem Gerät. Das Paket schickt nichts weg, auch die Mappe
 nicht: Weitergeben tut sie der Nutzer selbst.
+
+## Bedienung für alle
+
+Steffen am 6. Dezember 2026: Das Paket muss für jeden verständlich sein, vom
+Technikkundigen bis zur Rentnerin ohne Vorwissen. Wer Begriffe wie kW,
+Heizsignatur oder Gradtage nicht kennt, soll trotzdem verstehen, was
+herauskommt und was er damit tun kann.
+
+**Grundsätze**
+
+1. **Ein Satz statt einer Kennzahl.** Vorne steht „Dein Haus braucht an sehr
+   kalten Tagen etwa 9 bis 12 kW Heizleistung.“ Das einzige Fachwort, das
+   bleibt, ist „kW“, weil es in jedem Angebot steht. Direkt darunter steht,
+   was man damit macht: im Angebot nachsehen, bei großer Abweichung nachfragen.
+2. **Fragen statt Eingabefelder.** Niemand wird nach Nutzungsgrad oder
+   Norm-Außentemperatur gefragt. Die App fragt: Wie alt ist die Heizung? Heizt
+   ein Kaminofen mit? Gibt es Räume, die heute kalt bleiben? Jede Frage hat
+   große Knöpfe und „Weiß nicht“, wo es passt.
+3. **Was die App weiß, fragt sie nicht.** Den Ort kennt sie aus der
+   Postleitzahl (seit 1.10), daraus kommen Wetter und die Temperatur für sehr
+   kalte Tage.
+4. **Verlässlichkeit als Farbe und Wort**, nicht als Prozent oder
+   Bestimmtheitsmaß: „Ziemlich verlässlich“ (grün), „Noch unsicher“ (gelb),
+   „Eher zu niedrig“ (gelb, wenn ein Ofen mitheizt oder Räume kalt bleiben),
+   jeweils mit einem Satz Begründung.
+5. **Was alle wissen wollen, steht in Euro:** „Strom für die Wärmepumpe kostet
+   dich wahrscheinlich 1.500 bis 1.700 € im Jahr“, gerechnet mit dem eigenen
+   Strompreis aus Zählora und einer durchschnittlichen Wärmepumpe.
+6. **Antworten als „Passt“ oder „Frag nach“**, bei „Frag nach“ gleich die
+   Frage zum Vorlesen am Telefon. Kein rotes Kreuz, kein Urteil.
+7. **Der Hinweis auf die Grenzen steht in einfachen Worten vorn**, farbig
+   hinterlegt: „Das ist eine Schätzung, keine Planung. Wie groß die
+   Wärmepumpe am Ende wird, rechnet der Fachbetrieb aus. Für unsere Zahlen
+   übernehmen wir keine Gewähr.“ Der vollständige Text liegt unter „Mehr dazu“.
+
+**Drei Ebenen**
+
+| Ebene | Für wen | Was dort steht |
+| --- | --- | --- |
+| Vorne | alle | Satz mit Spanne, was man damit macht, Verlässlichkeit, Stromkosten in Euro |
+| „Wie kommt die Zahl zustande?“ | Neugierige | Fünf Sätze in Alltagssprache: Ablesungen, Wetter, Sommer gegen Winter, kältester Tag, warum eine Spanne |
+| „Für Fachleute“ (darin) | Technikkundige, Fachbetrieb | Diagramm, Formeln, Nutzungsgrad, Norm-Außentemperatur (änderbar), Bestimmtheitsmaß, Tabellenmethode, Quellen |
+
+**Übersetzungstabelle** (gilt für App, Mappe Seite 1 und die Website)
+
+| Fachlich | Vorne in der App |
+| --- | --- |
+| Heizlast | Heizleistung, die dein Haus an sehr kalten Tagen braucht |
+| Norm-Außentemperatur | sehr kalte Tage in deiner Gegend |
+| Nutzungsgrad η | Frage „Wie alt ist deine Heizung?“ |
+| Heizgradtage, Heizsignatur | „wie kalt es draußen war“, nur unter „Wie kommt die Zahl zustande?“ |
+| Bestimmtheitsmaß, Güte | Ziemlich verlässlich / Noch unsicher / Eher zu niedrig |
+| Jahresarbeitszahl (JAZ) | „wie sparsam die Wärmepumpe ist“; vorne nur als Stromkosten in Euro |
+| Jahreswärmebedarf | nur unter „Weitere Zahlen aus dem Angebot“ |
+| Teilbeheizung | „Räume, die du heute nicht heizt“ |
 
 ## Abgrenzung zu dem, was es schon gibt
 
@@ -130,7 +185,7 @@ G20/15 = 2.975 Kd, 227 Heiztage, HGT15 = 1.840 Kd. Verbrauch und θe sind
 | b | 18.000 / 1.840 = 9,78 kWh je Kd | Signatur |
 | η Brennwertkessel, auf den Brennwert bezogen | 0,90 (0,85 bis 0,95) | Annahme, änderbar |
 | H | 9,78 × 0,90 / 24 = 0,367 kW/K | Schritt 4 |
-| θe | −12 °C | Beispiel, im Paket Eingabe |
+| θe | −12 °C | Beispiel; im Paket aus der Postleitzahl, für Fachleute änderbar |
 | Heizlast unten | 0,367 × 27 = 9,9 kW | Schritt 5 |
 | Heizlast oben | 0,367 × 32 = 11,7 kW | Schritt 5 |
 | **Spanne mit η-Unsicherheit** | **9,4 bis 12,4 kW**, angezeigt **9,5 bis 12,5 kW** | auf 0,5 kW gerundet |
@@ -154,9 +209,9 @@ schon liest und verwirft. Kein ausgelieferter Wert ist betroffen.
 
 | Ursache | Wirkung auf die Heizlast | Was das Paket tut |
 | --- | --- | --- |
-| Nutzungsgrad η unbekannt | ± 5 bis 10 % | Spanne 0,85 bis 0,95 (Brennwert) bzw. 0,70 bis 0,85 (alter Kessel); änderbar bei gemessenem Wert |
+| Nutzungsgrad η unbekannt | ± 5 bis 10 % | Frage nach dem Alter der Heizung: jünger als 15 Jahre 0,90, älter 0,78, „Weiß nicht“ 0,85, jeweils ± 0,05 (bei „Weiß nicht“ ± 0,08); unter „Für Fachleute“ änderbar |
 | Bezug von η (Brennwert/Heizwert) vertauscht | bis 10 % | Gas immer auf den Brennwert, Heizöl auf den Heizwert; die Mappe nennt den Bezug |
-| Norm-Außentemperatur falsch | etwa 3 % je Kelvin | Eingabe mit Quelle (Fachbetrieb, Klimakarte des Bundesverbands Wärmepumpe); kein stiller Vorgabewert |
+| Norm-Außentemperatur falsch | etwa 3 % je Kelvin | Aus der Postleitzahl, als eigener Wert aus DWD-Tagesdaten (nicht die Normtabelle) und so beschriftet; unter „Für Fachleute“ durch den Wert des Fachbetriebs ersetzbar; die Mappe nennt Wert und Herkunft |
 | Zusatzheizung (Kaminofen, Heizlüfter, Klimagerät) | zu klein, oft deutlich | Frage beim Start; bei Ja Spanne nach oben offen markiert |
 | Teilbeheizung | zu klein | Frage beim Start, Hinweis in der Mappe |
 | Heizverhalten anders als später | beides möglich | Hinweis, keine Korrektur |
@@ -170,11 +225,11 @@ schon liest und verwirft. Kein ausgelieferter Wert ist betroffen.
 
 | Güte | Bedingung | Was gezeigt wird |
 | --- | --- | --- |
-| Gut | ≥ 12 Zeiträume, ≥ 3 im Sommer und ≥ 3 im Winter, Bestimmtheitsmaß ≥ 0,9 | Spanne aus der Signatur, Tabellenmethode als Kontrolle |
-| Brauchbar | 6 bis 11 Zeiträume mit Sommer und Winter, oder Bestimmtheitsmaß 0,75 bis 0,9 | Spanne breiter, „Mit jedem Monat wird es genauer“ |
-| Zu wenig | keine Signatur möglich (nur Winter, Öl nur mit Tankfüllungen) | nur Tabellenmethode, ausdrücklich als grobe Schätzung |
+| Gut („Ziemlich verlässlich“) | ≥ 12 Zeiträume, ≥ 3 im Sommer und ≥ 3 im Winter, Bestimmtheitsmaß ≥ 0,9 | Spanne aus der Signatur, Tabellenmethode als Kontrolle |
+| Brauchbar („Noch unsicher“) | 6 bis 11 Zeiträume mit Sommer und Winter, oder Bestimmtheitsmaß 0,75 bis 0,9 | Spanne breiter, „Mit jedem Monat wird es genauer“ |
+| Zu wenig („Noch zu wenig Ablesungen“) | keine Signatur möglich (nur Winter, Öl nur mit Tankfüllungen) | nur Tabellenmethode, ausdrücklich als grobe Schätzung |
 
-Die Güte steht als Wort, nicht als Prozent.
+Die Güte steht als Wort mit farbigem Punkt und einem Satz Begründung, nicht als Prozent. Heizt ein Kaminofen mit oder bleiben Räume kalt, steht dort „Eher zu niedrig“, unabhängig von der Güte.
 
 ### Was das Paket nie tut
 
@@ -252,20 +307,24 @@ Verkaufsstart sollen die Texte einmal anwaltlich (IT-Recht) geprüft werden.
    Ölverbrauch, wie viel Heizleistung dein Haus braucht, und hilft dir,
    Angebote zu verstehen. Es ersetzt nicht die Heizlastberechnung und Planung
    durch einen Fachbetrieb.“
-2. **Erstes Öffnen (Knopf „Verstanden“):**
+2. **Start, farbig hinterlegt (vorn, für alle):** „Das ist eine Schätzung,
+   keine Planung. Wie groß die Wärmepumpe am Ende wird, rechnet der
+   Fachbetrieb aus. Für unsere Zahlen übernehmen wir keine Gewähr.“
+   Darunter „Mehr dazu“ mit dem vollständigen Text:
    - *Was du hier bekommst:* „Eine Schätzung aus deinen eigenen Ablesungen
-     und dem Wetter an deinem Ort. Sie zeigt eine Spanne, weil der Verbrauch
-     der alten Heizung nicht alles über dein Haus verrät.“
-   - *Was du hier nicht bekommst:* „Keine Heizlastberechnung nach DIN EN
-     12831, keine Planung, keine Beratung und keine Empfehlung für ein Gerät.
-     Die Zahlen sind keine Zusage, wie groß deine Wärmepumpe sein muss oder
-     was sie im Betrieb kostet. Für die Auswahl, den Einbau und die Förderung
-     ist die Berechnung des Fachbetriebs maßgeblich.“
+     und dem Wetter an deinem Ort. Sie zeigt einen Bereich von bis, weil der
+     Verbrauch der alten Heizung nicht alles über dein Haus verrät.“
+   - *Was du hier nicht bekommst:* „Keine Heizlastberechnung, wie sie der
+     Fachbetrieb macht, keine Planung, keine Beratung und keine Empfehlung
+     für ein Gerät. Die Zahlen sind keine Zusage, wie groß deine Wärmepumpe
+     sein muss oder was sie im Betrieb kostet. Für Auswahl, Einbau und
+     Förderung zählt die Berechnung des Fachbetriebs.“
    - *Wie gut die Zahlen sind:* „So gut wie deine Ablesungen und Angaben.
      Fehlen Monate, heizt ein Kaminofen mit oder war das Haus zeitweise leer,
      liegt die Schätzung daneben. Die App sagt dir, wo sie unsicher ist.“
-3. **Unter jedem Ergebnis:** „Schätzung aus deinem Verbrauch, keine
-   Auslegung. So ist gerechnet ›“
+3. **Unter jedem Ergebnis:** „Geschätzt aus deinem Verbrauch. Die genaue
+   Größe rechnet der Fachbetrieb aus.“ Darunter „Wie kommt die Zahl
+   zustande?“
 4. **Mappe, Seite 1:** „Diese Mappe fasst gemessene Verbräuche und eine
    daraus abgeleitete Schätzung der Heizlast zusammen. Grundlage sind die
    Ablesungen und Angaben der Bewohner und Monatswerte des Deutschen
@@ -291,8 +350,11 @@ Verkaufsstart sollen die Texte einmal anwaltlich (IT-Recht) geprüft werden.
 | Nicht so | Sondern |
 | --- | --- |
 | „berechnet die Heizlast“ | „schätzt die Heizlast aus deinem Verbrauch“ |
-| „Deine Wärmepumpe braucht 11 kW“ | „Dein Haus braucht nach deinem Verbrauch etwa 9,5 bis 12,5 kW“ |
-| „Das Angebot ist zu groß“ | „Das Angebot rechnet mit 16 kW, 28 % über deiner Spanne. Frag nach, warum.“ |
+| „Deine Wärmepumpe braucht 11 kW“ | immer ein Bereich von bis, nie eine einzelne Zahl |
+| „Das Angebot ist zu groß“ | „Das Angebot rechnet mit 16 kW. Das ist deutlich mehr, als dein Verbrauch nahelegt.“ + „Frag nach“ mit fertiger Frage |
+| „Heizlast 9,5 bis 12,5 kW“ | „Dein Haus braucht an sehr kalten Tagen etwa 9,5 bis 12,5 kW Heizleistung.“ |
+| „Bestimmtheitsmaß 0,96“ | „Ziemlich verlässlich. Deine Ablesungen über 14 Monate passen gut zusammen.“ |
+| „JAZ 3,4, 5.400 kWh Strom“ | „Strom kostet dich wahrscheinlich 1.500 bis 1.700 € im Jahr“ |
 | „Spare 1.000 €“ | keine Ersparnis-Aussage |
 | „Förderfähig“, „BAFA-tauglich“ | keine Förder-Aussage |
 
@@ -300,10 +362,25 @@ Verkaufsstart sollen die Texte einmal anwaltlich (IT-Recht) geprüft werden.
 
 ## Bildschirme
 
-Sechs Bildschirme im Entwurf (`wechsel-paket-entwurf.html`): Einstieg mit
-Hinweis, Fragen zum Haus, Ergebnis als Spanne, Rechenweg mit Heizsignatur,
-Angebot prüfen, Mappe. Die Rechnung darin ist echt (14 Monate
-Beispielverbrauch gegen echte DWD-Gradtage Berlin-Tempelhof).
+Fünf Bildschirme im Entwurf (`wechsel-paket-entwurf.html`), Rechnung echt
+(14 Monate Beispielverbrauch gegen echte DWD-Gradtage Berlin-Tempelhof):
+
+1. **Start:** „Wie groß muss deine Wärmepumpe sein?“, zwei Sätze, was man
+   bekommt, der farbige Hinweis, „Mehr dazu“, „Los geht’s“.
+2. **Drei Fragen:** Alter der Heizung, Kaminofen, kalte Räume. Große Knöpfe,
+   der Ort steht schon da.
+3. **Ergebnis:** der Satz mit der Spanne, was man damit macht,
+   Verlässlichkeit, Stromkosten in Euro, „Wie kommt die Zahl zustande?“ mit
+   „Für Fachleute“ darin (Diagramm, Rechenweg, Normbezug).
+4. **Angebot prüfen:** vorne nur kW und Strom pro Jahr, jeweils mit „wo steht
+   das“; JAZ und Wärmebedarf unter „Weitere Zahlen aus dem Angebot“.
+   Antworten als „Passt“ oder „Frag nach“ mit fertiger Frage.
+5. **Mappe:** Vorschau, „Mappe teilen“. Seite 1 in Alltagssprache, der
+   Rechenweg für den Fachbetrieb auf den Seiten danach.
+
+Vorher waren es sechs Bildschirme mit Fachbegriffen vorn (Heizsignatur,
+Nutzungsgrad, Norm-Außentemperatur als Eingabe); der Rechenweg ist jetzt Teil
+des Ergebnisses zum Aufklappen.
 
 ## Technik
 
@@ -313,8 +390,9 @@ Beispielverbrauch gegen echte DWD-Gradtage Berlin-Tempelhof).
 | PulseCore `DegreeDayTable` | Heizgradtage über 15 °C je Zeitraum |
 | PulseCore `HeatingSignature` | Fit gegen HGT15, Bestimmtheitsmaß, Güte; `heatLoadKilowatts` ersetzt durch `HeatLoadEstimate` mit Spanne |
 | PulseCore neu `OfferCheck` | die fünf Prüfungen, rein rechnend |
-| App | Kauf `de.karjoth.pulsemeter.switchpackage` [VORSCHLAG], sechs Ansichten, PDF mit `UIGraphicsPDFRenderer` auf dem Gerät |
-| Daten | Norm-Außentemperatur und Angaben zum Haus am Haus (CloudKit-Schema nach Production wie bei 1.10); Angebote nur auf dem Gerät |
+| App | Kauf `de.karjoth.pulsemeter.switchpackage` [VORSCHLAG], fünf Ansichten, PDF mit `UIGraphicsPDFRenderer` auf dem Gerät |
+| Wetter | Kältester Wert je Station aus DWD-Tagesdaten (eigene Ableitung, beschriftet) in `gradtage-v1.json` |
+| Daten | Angaben zum Haus und ggf. eigene Norm-Außentemperatur am Haus (CloudKit-Schema nach Production wie bei 1.10); Angebote nur auf dem Gerät |
 | Klick-Dummy | Bildschirme in `docs/prototype/index.html`, sobald gebaut wird |
 
 ## Datenschutz
@@ -353,7 +431,7 @@ richtig.
 | --- | --- |
 | Einzeln oder im Bündel? | Einzeln, 14,99 €, mit „Heizung im Blick“ inklusive |
 | Eigene Nutzungsbedingungen, anwaltlich geprüft? | Ja, vor dem Verkaufsstart |
-| Norm-Außentemperatur: Eingabe oder selbst aus DWD abgeleitet? | Eingabe mit Verweis auf die BWP-Klimakarte; die Normtabelle zu bündeln ist lizenzrechtlich ungeklärt |
+| Temperatur für sehr kalte Tage: fragen oder aus der Postleitzahl? | Aus der Postleitzahl, eigener Wert aus DWD-Tagesdaten (die Normtabelle zu bündeln ist lizenzrechtlich ungeklärt), beschriftet und für Fachleute änderbar. Laien fragen wir nicht danach |
 | Schwellen für Güte und „weicht ab“ | nach dem Abgleich mit echten Häusern festlegen |
 
 ## Befunde nebenbei

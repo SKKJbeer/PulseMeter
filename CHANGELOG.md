@@ -9,6 +9,23 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.185.3 — 2026-12-06
+
+**Wechsel-Paket für alle verständlich.** Nur Dokumente, kein neuer Bau.
+
+- `docs/konzepte/wechsel-paket.md`: neuer Abschnitt „Bedienung für alle“ mit
+  sieben Grundsätzen, drei Ebenen (vorne, „Wie kommt die Zahl zustande?“,
+  „Für Fachleute“) und einer Übersetzungstabelle von Fachbegriff zu
+  Alltagssprache. Nutzungsgrad wird über das Alter der Heizung erfragt, die
+  Temperatur für sehr kalte Tage kommt aus der Postleitzahl (eigener Wert aus
+  DWD-Tagesdaten, für Fachleute änderbar). Verlässlichkeit als Wort und Farbe,
+  Stromkosten in Euro, Hinweis „Schätzung, keine Planung, keine Gewähr“ vorn
+  in einfachen Worten.
+- `docs/konzepte/wechsel-paket-entwurf.html`: fünf statt sechs Bildschirme,
+  vorne nur Sätze und die eine Zahl aus dem Angebot, Rechenweg und Diagramm
+  zum Aufklappen, Angebotsprüfung mit „Passt“ oder „Frag nach“ und fertiger
+  Frage.
+
 ## 0.185.2 — 2026-12-06
 
 **Konzept für das Wechsel-Paket.** Nur Dokumente, kein neuer Bau.

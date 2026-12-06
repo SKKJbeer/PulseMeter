@@ -8,12 +8,12 @@
 :root{
   --ground:#E8E4DC; --frame:#C4BEB2; --app-bg:#FBFAF8; --surface:#FFFFFF; --ink:#17150F;
   --ink-2:#4A463D; --ink-3:#6E695E; --hairline:#E7E3DA; --tint:#C77A0E; --tint-ink:#9B5F0B;
-  --good:#2F7F52; --good-ink:#2A7049; --warn-bg:#FBF0DA; --warn-ink:#8A5A08; --blue:#2A6FB8;
-  --red-ink:#B03A38; --r-card:18px; --r-sheet:26px;
+  --good:#2F7F52; --good-ink:#2A7049; --good-bg:#E4F1E9; --warn-bg:#FBF0DA; --warn-ink:#8A5A08;
+  --r-card:18px;
   --shadow-card:0 1px 2px rgba(23,21,15,.05),0 6px 18px rgba(23,21,15,.05);
   --shadow-dev:0 40px 80px -20px rgba(23,21,15,.45),0 0 0 1px rgba(23,21,15,.08);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--ground);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;}
 header.seite{max-width:1100px;margin:0 auto;padding:28px 20px 8px}
@@ -24,63 +24,66 @@ nav.schritte{max-width:1100px;margin:14px auto 0;padding:0 20px;display:flex;fle
 nav.schritte button{border:1px solid var(--frame);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
 nav.schritte button[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 main{max-width:1100px;margin:0 auto;padding:24px 20px 60px;display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
-.geraet{width:390px;height:800px;background:var(--app-bg);border-radius:48px;box-shadow:var(--shadow-dev);
+.geraet{width:390px;max-width:100%;height:800px;background:var(--app-bg);border-radius:48px;box-shadow:var(--shadow-dev);
   border:10px solid #1d1b17;overflow:hidden;display:flex;flex-direction:column;flex:none}
 .status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:600}
-.leiste{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 8px}
-.leiste a{color:var(--tint-ink);font-size:16px;cursor:pointer;text-decoration:none}
-.leiste strong{font-size:16px}
-.inhalt{flex:1;overflow-y:auto;padding:4px 16px 24px}
-h2.gross{font-size:30px;margin:6px 4px 12px;letter-spacing:-.01em}
-.karte{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:16px;margin-bottom:12px}
-.karte h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);margin:0 0 8px;font-weight:600}
-.wert{font-size:30px;font-weight:700;letter-spacing:-.01em}
-.wert small{font-size:16px;font-weight:600;color:var(--ink-2)}
-.sub{font-size:14px;color:var(--ink-2);line-height:1.45}
-.cap{font-size:12px;color:var(--ink-3);line-height:1.4}
-.zeile{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--hairline);font-size:15px}
-.zeile:first-of-type{border-top:0}
+.leiste{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 8px;min-height:32px}
+.leiste a{color:var(--tint-ink);font-size:17px;cursor:pointer}
+.leiste strong{font-size:17px}
+.inhalt{flex:1;overflow-y:auto;padding:4px 16px 28px}
+h2.gross{font-size:28px;line-height:1.15;margin:6px 4px 14px;letter-spacing:-.01em}
+.karte{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:18px;margin-bottom:12px}
+.satz{font-size:19px;line-height:1.4;margin:0}
+.satz b{font-size:30px;display:block;letter-spacing:-.01em;margin:2px 0}
+p.text{font-size:17px;line-height:1.5;color:var(--ink-2);margin:8px 0 0}
+.leise{font-size:15px;line-height:1.45;color:var(--ink-3);margin:8px 0 0}
+.knopf{display:block;width:100%;border:0;border-radius:14px;background:var(--tint);color:#fff;font-size:18px;font-weight:600;padding:16px;cursor:pointer;margin-top:10px;min-height:52px}
+.knopf.zweit{background:var(--surface);color:var(--tint-ink);border:1px solid var(--hairline)}
+.frage{font-size:19px;font-weight:600;margin:0 0 12px;line-height:1.3}
+.wahl{display:flex;gap:8px;flex-wrap:wrap}
+.wahl button{flex:1 1 30%;min-height:52px;border-radius:12px;border:1.5px solid var(--hairline);background:var(--app-bg);font-size:17px;cursor:pointer;color:var(--ink)}
+.wahl button[aria-pressed="true"]{border-color:var(--tint);background:#FBF0DA;font-weight:600}
+.sicher{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding-top:14px;border-top:1px solid var(--hairline)}
+.punkt{width:14px;height:14px;border-radius:50%;margin-top:5px;flex:none}
+details{background:var(--surface);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow-card)}
+summary{list-style:none;padding:15px 18px;font-size:17px;color:var(--tint-ink);cursor:pointer;min-height:52px;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";font-size:22px;transition:transform .15s}
+details[open] summary::after{transform:rotate(90deg)}
+details .koerper{padding:0 18px 16px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+details details{box-shadow:none;border:1px solid var(--hairline);margin-top:10px}
+details details summary{font-size:15px;color:var(--ink-3)}
+.zeile{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--hairline);font-size:14px}
+.zeile:first-child{border-top:0}
 .zeile span:last-child{font-weight:600;text-align:right}
-.knopf{display:block;width:100%;border:0;border-radius:14px;background:var(--tint);color:#fff;font-size:17px;font-weight:600;padding:15px;cursor:pointer;margin-top:8px}
-.knopf.zweit{background:transparent;color:var(--tint-ink);border:1px solid var(--hairline)}
-.hinweis{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin:8px 0}
-.fuss{font-size:13px;color:var(--ink-3);margin:6px 4px 14px;display:flex;justify-content:space-between;gap:8px}
-.fuss a{color:var(--tint-ink);cursor:pointer;white-space:nowrap}
-.guete{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;background:#E4F1E9;color:var(--good-ink)}
-.guete.mittel{background:var(--warn-bg);color:var(--warn-ink)}
-.band{position:relative;height:34px;margin:14px 0 4px}
-.band .achse{position:absolute;left:0;right:0;top:15px;height:4px;background:var(--hairline);border-radius:2px}
-.band .spanne{position:absolute;top:9px;height:16px;background:rgba(199,122,14,.28);border:2px solid var(--tint);border-radius:8px}
-.band .marke{position:absolute;top:0;width:2px;height:34px;background:var(--blue)}
-.band .marke b{position:absolute;top:-18px;left:-20px;width:44px;text-align:center;font-size:11px;color:var(--blue)}
-.skala{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3)}
-label.feld{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--hairline);font-size:15px}
+label.feld{display:block;padding:10px 0;border-top:1px solid var(--hairline)}
 label.feld:first-of-type{border-top:0}
-label.feld input,label.feld select{width:110px;font-size:15px;padding:6px 8px;border:1px solid var(--hairline);border-radius:8px;text-align:right;background:var(--app-bg)}
-.pruef{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--hairline)}
-.pruef:first-of-type{border-top:0}
-.pruef .z{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
-.z.ok{background:var(--good)} .z.frage{background:var(--tint)} .z.leer{background:var(--frame)}
-.pruef p{margin:0;font-size:14px;line-height:1.4}
-.pruef p b{display:block;font-size:15px;margin-bottom:2px}
-.liste{margin:0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+label.feld .was{font-size:17px;font-weight:600;display:block}
+label.feld .wo{font-size:14px;color:var(--ink-3);display:block;margin:2px 0 8px}
+label.feld .ein{display:flex;align-items:center;gap:8px;font-size:17px}
+label.feld input{width:140px;font-size:18px;padding:10px 12px;border:1px solid var(--frame);border-radius:10px;text-align:right;background:var(--app-bg)}
+.befund{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--hairline)}
+.befund:first-child{border-top:0;padding-top:0}
+.marke{flex:none;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;height:fit-content;white-space:nowrap}
+.marke.ok{background:var(--good-bg);color:var(--good-ink)} .marke.frag{background:var(--warn-bg);color:var(--warn-ink)}
+.befund p{margin:0;font-size:16px;line-height:1.45}
+.befund .zitat{margin-top:8px;padding:10px 12px;background:var(--app-bg);border-radius:10px;font-size:15px;color:var(--ink-2)}
 .erkl{max-width:560px;flex:1;min-width:280px}
 .erkl h2{font-size:20px;margin:6px 0 8px}
 .erkl p,.erkl li{font-size:15px;line-height:1.55;color:var(--ink-2)}
-.erkl code{font-size:13px;background:#fff;padding:1px 5px;border-radius:5px}
-.pdf{background:#fff;border:1px solid var(--hairline);border-radius:6px;padding:14px;font-size:11px;line-height:1.45;color:#222;margin-bottom:10px}
-.pdf h4{margin:0 0 6px;font-size:13px}
-.pdf .fz{border-top:1px solid #ddd;margin-top:8px;padding-top:5px;color:#777;font-size:9px}
+.pdf{background:#fff;border:1px solid var(--hairline);border-radius:6px;padding:14px;font-size:12px;line-height:1.5;color:#222;margin-bottom:10px}
+.pdf h4{margin:0 0 6px;font-size:14px}
+.pdf .fz{border-top:1px solid #ddd;margin-top:8px;padding-top:5px;color:#777;font-size:10px}
 svg text{font-family:inherit}
 </style>
 </head>
 <body>
 <header class="seite">
   <span class="entwurf">Entwurf zum Konzept, nicht in der App</span>
-  <h1>Wechsel-Paket: Bildschirm-Entwurf</h1>
-  <p>Sechs Bildschirme, die das Konzept anklickbar machen. Die Rechnung ist echt: Heizsignatur aus 14 Monatsablesungen
-  (Beispielverbrauch) gegen die Gradtage der DWD-Station Berlin-Tempelhof, Oktober 2024 bis November 2025.
-  Nutzungsgrad, Norm-Außentemperatur und Angebot lassen sich ändern.</p>
+  <h1>Wechsel-Paket: Bildschirm-Entwurf, für alle verständlich</h1>
+  <p>Fünf Bildschirme. Vorne stehen nur Sätze und eine Zahl, die man im Angebot wiederfindet. Alles Fachliche liegt
+  hinter „Wie kommt die Zahl zustande?“ und darunter „Für Fachleute“. Die Rechnung ist echt: 14 Monate Beispielverbrauch
+  gegen die echten Wetterdaten des Deutschen Wetterdienstes für Berlin-Tempelhof.</p>
 </header>
 <nav class="schritte" id="nav"></nav>
 <main>
@@ -93,228 +96,216 @@ svg text{font-family:inherit}
 </main>
 
 <script>
-// Monatswerte: [Monat, Tage, G20/15, Heiztage, Verbrauch kWh Gas].
-// G20/15 und Heiztage sind echte DWD-Werte (Station 00433, daten/wetter/dwd).
-// Der Verbrauch ist ein Beispiel: 5,5 kWh Sockel je Tag + 9,78 kWh je Kelvin-Tag, ±6 % Streuung.
+{
+// [Monat, Tage, G20/15, Heiztage, Verbrauch kWh Gas]. G20/15 und Heiztage: echte DWD-Werte, Station 00433.
+// Verbrauch: Beispiel aus 5,5 kWh je Tag Sockel + 9,78 kWh je Kelvin-Tag, ±6 % Streuung.
 const PROBEN = [["202410",31,236.9,27,1130],["202411",30,431.4,30,2778],["202412",31,490.9,31,3413],
 ["202501",31,524.7,31,3629],["202502",28,512.3,28,3598],["202503",31,399.7,31,2533],["202504",30,213.4,23,1184],
 ["202505",31,165.2,20,837],["202506",30,5.4,1,174],["202507",31,0,0,165],["202508",31,17,3,191],
 ["202509",30,72.5,9,422],["202510",31,290.9,31,1441],["202511",30,428.6,30,2753]];
 const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
-const S = { eta: 0.90, thetaE: -12, art: "brennwert",
-  angebot: { heizlast: 16, geraet: 14, jaz: 3.8, strom: 4200, waerme: 18000, quelle: "luft" } };
+const STROMPREIS = 0.30;   // aus dem Tarif, den der Nutzer in Zählora eingetragen hat (Beispiel)
+const JAZ_MITTEL = 3.4;    // Fraunhofer ISE, WP-QS im Bestand, Luft-Wärmepumpen
+const S = { kessel:"neu", ofen:"nein", kalt:"nein", thetaE:-12,
+  angebot:{ kw:16, strom:"", jaz:"", waerme:"" } };
 
-function fmt(x, d=1){ return x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−"); }
-function grad(x){ return x<0 ? `(${fmt(x)} °C)` : `${fmt(x)} °C`; }
-function halb(x){ return Math.round(x*2)/2; }
+const fmt=(x,d=0)=>x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−");
+const halb=x=>Math.round(x*2)/2, hundert=x=>Math.round(x/100)*100;
+const eta=()=>({neu:0.90,alt:0.78,weissnicht:0.85})[S.kessel];
 
-// Kleinste Quadrate ohne Achsenabschnitt: B = a·t + b·HGT15, beide ≥ 0. Wie HeatingSignature in PulseCore,
-// aber gegen Heizgradtage über 15 °C (G20/15 − 5 K × Heiztage), siehe Konzept, Abschnitt Methodik.
 function signatur(){
   let stt=0,sgg=0,stg=0,sty=0,sgy=0; const z=[];
-  for (const [m,t,g,h,y] of PROBEN){ const hgt=Math.max(g-5*h,0); z.push({m,t,hgt,y});
+  for(const [m,t,g,h,y] of PROBEN){ const hgt=Math.max(g-5*h,0); z.push({m,t,hgt,y});
     stt+=t*t; sgg+=hgt*hgt; stg+=t*hgt; sty+=t*y; sgy+=hgt*y; }
   const det=stt*sgg-stg*stg; let a=(sty*sgg-sgy*stg)/det, b=(sgy*stt-sty*stg)/det;
   if(a<0){a=0;b=sgy/sgg} if(b<0){b=0;a=sty/stt}
-  const mean=z.reduce((s,r)=>s+r.y,0)/z.length;
-  let ssr=0,sst=0; for(const r of z){ const f=a*r.t+b*r.hgt; ssr+=(r.y-f)**2; sst+=(r.y-mean)**2; }
-  const jahrHGT = z.slice(-12).reduce((s,r)=>s+r.hgt,0);
-  return {a,b,r2:1-ssr/sst,z,jahrHGT};
+  const mean=z.reduce((s,r)=>s+r.y,0)/z.length; let ssr=0,sst=0;
+  for(const r of z){ const f=a*r.t+b*r.hgt; ssr+=(r.y-f)**2; sst+=(r.y-mean)**2; }
+  return {a,b,r2:1-ssr/sst,z,jahrHGT:z.slice(-12).reduce((s,r)=>s+r.hgt,0)};
 }
 function rechne(){
-  const s=signatur(); const etaLo=S.eta-0.05, etaHi=Math.min(S.eta+0.05,0.99);
-  const H=e=>s.b*e/24;
-  const unten=H(etaLo)*(15-S.thetaE), oben=H(etaHi)*(20-S.thetaE);
-  const kern=[H(S.eta)*(15-S.thetaE), H(S.eta)*(20-S.thetaE)];
-  const brenn=s.a*365+s.b*s.jahrHGT; const waerme=brenn*S.eta;
-  const ww=s.a*365*S.eta/8760;
-  const vbh=[waerme/1800, waerme/1500];
-  return {s,unten,oben,kern,brenn,waerme,ww,vbh,H:H(S.eta)};
+  const s=signatur(), e=eta(), d=S.kessel==="weissnicht"?0.08:0.05;
+  const H=x=>s.b*x/24;
+  const unten=H(e-d)*(15-S.thetaE), oben=H(Math.min(e+d,0.99))*(20-S.thetaE);
+  const brenn=s.a*365+s.b*s.jahrHGT, waerme=brenn*e;
+  const kosten=[waerme*(1-d)/JAZ_MITTEL*STROMPREIS, waerme*(1+d)/JAZ_MITTEL*STROMPREIS];
+  return {s,e,unten,oben,brenn,waerme,kosten,H:H(e),vbh:[waerme/1800,waerme/1500]};
+}
+function sicherheit(r){
+  if(S.ofen==="ja") return {farbe:"#C98410",wort:"Eher zu niedrig",satz:"Weil ein Ofen mitheizt, braucht dein Haus wahrscheinlich mehr, als die Ablesungen zeigen."};
+  if(S.kalt==="ja") return {farbe:"#C98410",wort:"Eher zu niedrig",satz:"Räume, die du heute nicht heizt, brauchen später zusätzlich Wärme."};
+  if(r.s.z.length>=12 && r.s.r2>=0.9) return {farbe:"#2F8B57",wort:"Ziemlich verlässlich",satz:`Deine Ablesungen über ${r.s.z.length} Monate, mit Sommer und Winter, passen gut zusammen.`};
+  return {farbe:"#C98410",wort:"Noch unsicher",satz:"Mit jedem Monat, den du abliest, wird die Zahl genauer."};
 }
 
 const SCHIRME = [
- { id:"start", name:"1 Einstieg", titel:"Wechsel-Paket", zurueck:"Zähler",
-   html:()=>`
-   <h2 class="gross">Bevor du anfängst</h2>
-   <div class="karte"><h3>Was du hier bekommst</h3>
-     <p class="sub">Eine Schätzung aus deinen eigenen Ablesungen und dem Wetter an deinem Ort. Sie zeigt eine Spanne,
-     weil der Verbrauch der alten Heizung nicht alles über dein Haus verrät.</p></div>
-   <div class="karte"><h3>Was du hier nicht bekommst</h3>
-     <p class="sub">Keine Heizlastberechnung nach DIN EN 12831, keine Planung, keine Beratung und keine Empfehlung für ein Gerät.
-     Die Zahlen sind keine Zusage, wie groß deine Wärmepumpe sein muss oder was sie im Betrieb kostet. Für die Auswahl,
-     den Einbau und die Förderung ist die Berechnung des Fachbetriebs maßgeblich.</p></div>
-   <div class="karte"><h3>Wie gut die Zahlen sind</h3>
-     <p class="sub">So gut wie deine Ablesungen und Angaben. Fehlen Monate, heizt ein Kaminofen mit oder war das Haus zeitweise leer,
-     liegt die Schätzung daneben. Die App sagt dir, wo sie unsicher ist.</p></div>
-   <button class="knopf" onclick="zeige('haus')">Verstanden</button>`,
-   erkl:`<h2>Einstieg mit Hinweis</h2><p>Erscheint beim ersten Öffnen nach dem Kauf, danach unter „So ist gerechnet“ jederzeit erreichbar.
-   Der Text ist Hinweistext 2 aus dem Konzept. Kein Häkchen zum Abhaken: Ein Knopf „Verstanden“ reicht, weil der Schutz aus
-   der Beschreibung kommt, nicht aus einem Klick.</p>`},
- { id:"haus", name:"2 Fragen zum Haus", titel:"Dein Haus", zurueck:"Zurück",
-   html:()=>`
-   <h2 class="gross">Drei Fragen</h2>
+ { id:"start", name:"1 Start", titel:"Wechsel-Paket", zurueck:"Zähler", html:()=>`
+   <h2 class="gross">Wie groß muss deine Wärmepumpe sein?</h2>
    <div class="karte">
-     <label class="feld">Heizung bisher <select onchange="S.art=this.value;S.eta=this.value==='brennwert'?0.90:0.78;zeige('haus')">
-       <option value="brennwert" ${S.art==="brennwert"?"selected":""}>Gas, Brennwert</option>
-       <option value="alt" ${S.art==="alt"?"selected":""}>Gas, älterer Kessel</option></select></label>
-     <label class="feld">Nutzungsgrad <input type="number" step="0.01" min="0.6" max="0.99" value="${S.eta.toFixed(2)}" onchange="S.eta=+this.value"></label>
-     <p class="cap">Vorgabe für ${S.art==="brennwert"?"Brennwertkessel 0,90, auf den Brennwert bezogen":"ältere Kessel 0,78"}. Hast du einen gemessenen Wert, trag ihn ein.</p>
+     <p class="text" style="margin:0">Zählora schätzt das aus dem, was deine Heizung bisher verbraucht hat. Dazu nimmt die App
+     deine Ablesungen und das Wetter in deiner Gegend.</p>
+     <p class="text">Du bekommst eine Zahl, die du mit Angeboten vergleichen kannst, und eine Mappe für den Handwerker.</p>
+   </div>
+   <div class="karte" style="background:#FBF0DA;box-shadow:none">
+     <p class="text" style="margin:0;color:#6B4606"><b>Bitte beachten:</b> Das ist eine Schätzung, keine Planung.
+     Wie groß die Wärmepumpe am Ende wird, rechnet der Fachbetrieb aus. Für unsere Zahlen übernehmen wir keine Gewähr.</p>
+   </div>
+   <details><summary>Mehr dazu</summary><div class="koerper">
+     Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831, keine Beratung und keine Empfehlung für ein Gerät.
+     Sie ist so gut wie deine Ablesungen: Fehlen Monate, heizt ein Ofen mit oder stand das Haus zeitweise leer, liegt sie
+     daneben. Die App sagt dir, wie verlässlich sie gerade ist. Für Auswahl, Einbau und Förderung zählt die Rechnung des Fachbetriebs.
+   </div></details>
+   <button class="knopf" onclick="zeige('fragen')">Los geht’s</button>`,
+   erkl:`<h2>Start</h2><p>Drei kurze Absätze statt einer Hinweisseite. Der wichtigste Satz steht farbig hinterlegt und in
+   einfachen Worten: Schätzung, keine Planung, keine Gewähr. Der vollständige Hinweis liegt unter „Mehr dazu“, einen Tipp entfernt.</p>
+   <p>Kein Fachwort auf den ersten Blick: kein „Heizlast“, kein „Norm-Außentemperatur“, kein „Nutzungsgrad“.</p>`},
+ { id:"fragen", name:"2 Drei Fragen", titel:"Dein Haus", zurueck:"Zurück", html:()=>`
+   ${frage("Wie alt ist deine Heizung?","kessel",[["neu","Jünger als 15 Jahre"],["alt","Älter"],["weissnicht","Weiß nicht"]])}
+   ${frage("Heizt noch etwas mit, zum Beispiel ein Kaminofen?","ofen",[["nein","Nein"],["ja","Ja"]])}
+   ${frage("Gibt es Räume, die du heute nicht heizt, später aber warm haben willst?","kalt",[["nein","Nein"],["ja","Ja"]])}
+   <p class="leise" style="margin:4px 4px 0">Deinen Ort kennt Zählora schon: 12101 Berlin.</p>
+   <button class="knopf" onclick="zeige('ergebnis')">Ergebnis zeigen</button>`,
+   erkl:`<h2>Drei Fragen, große Knöpfe</h2><p>Statt „Nutzungsgrad 0,90“ fragt die App, wie alt die Heizung ist, und wählt daraus den
+   Wert (jünger als 15 Jahre: 0,90, älter: 0,78, „Weiß nicht“: 0,85 mit breiterem Bereich). „Weiß nicht“ ist immer erlaubt.</p>
+   <p>Nach der Norm-Außentemperatur fragt sie gar nicht: Die kommt aus der Postleitzahl, die seit 1.10 am Haus steht, und lässt sich unter
+   „Für Fachleute“ durch den Wert aus dem Angebot ersetzen. Probier „Ja“ beim Ofen: Das Ergebnis sagt dann ehrlich, dass es eher zu niedrig ist.</p>`},
+ { id:"ergebnis", name:"3 Ergebnis", titel:"Ergebnis", zurueck:"Zurück", html:()=>{ const r=rechne(), si=sicherheit(r); return `
+   <div class="karte">
+     <p class="satz">Dein Haus braucht an sehr kalten Tagen etwa
+       <b>${fmt(halb(r.unten),1)} bis ${fmt(halb(r.oben),1)} kW</b>Heizleistung.</p>
+     <p class="text">„kW“ steht in jedem Angebot für eine Wärmepumpe. Liegt die Zahl dort deutlich höher oder niedriger, frag nach.</p>
+     <div class="sicher"><span class="punkt" style="background:${si.farbe}"></span>
+       <div><b style="font-size:17px">${si.wort}</b><p class="leise" style="margin-top:2px">${si.satz}</p></div></div>
    </div>
    <div class="karte">
-     <label class="feld">Norm-Außentemperatur <input type="number" step="0.1" value="${S.thetaE}" onchange="S.thetaE=+this.value"> </label>
-     <p class="cap">Steht im Angebot oder in der Klimakarte des Bundesverbands Wärmepumpe für deine Postleitzahl.</p>
+     <p class="satz" style="font-size:17px">Strom für die Wärmepumpe kostet dich wahrscheinlich
+       <b style="font-size:24px">${fmt(hundert(r.kosten[0]))} bis ${fmt(hundert(r.kosten[1]))} € im Jahr</b></p>
+     <p class="leise">bei deinem heutigen Strompreis und einer durchschnittlichen Wärmepumpe.</p>
    </div>
+   <button class="knopf" onclick="zeige('angebot')">Ein Angebot prüfen</button>
+   <button class="knopf zweit" onclick="zeige('mappe')">Mappe für den Handwerker</button>
+   <div style="height:12px"></div>
+   ${nachlesen(r)}`},
+   erkl:`<h2>Ergebnis als Satz</h2><p>Oben ein ganzer Satz mit der einen Zahl, die man im Angebot wiederfindet, und darunter, was man damit macht.
+   Wie verlässlich die Zahl ist, steht als farbiger Punkt mit Wort und Begründung, nicht als Prozent.</p>
+   <p>Darunter die Stromkosten in Euro, weil das die Frage ist, die alle haben. Gerechnet mit dem Mittel aus dem Feldtest des
+   Fraunhofer ISE (Jahresarbeitszahl 3,4) und dem Strompreis aus Zählora.</p><p>Fachliches erst beim Aufklappen: „Wie kommt die Zahl zustande?“ in
+   Alltagssprache, darin „Für Fachleute“ mit Rechenweg, Diagramm und Normbezug.</p>`},
+ { id:"angebot", name:"4 Angebot prüfen", titel:"Angebot prüfen", zurueck:"Ergebnis", html:()=>{ const r=rechne(), A=S.angebot; return `
    <div class="karte">
-     <label class="feld">Heizt noch etwas mit? <select><option>Nein</option><option>Kaminofen</option><option>Anderes</option></select></label>
-     <label class="feld">Bleiben Räume kalt? <select><option>Nein</option><option>Ja, einige</option></select></label>
-     <label class="feld">Warmwasser über die Heizung? <select><option>Ja</option><option>Nein, elektrisch</option></select></label>
+     <label class="feld"><span class="was">Wie viel kW hat die Wärmepumpe im Angebot?</span>
+       <span class="wo">Steht meist bei „Heizleistung“ oder im Namen des Geräts.</span>
+       <span class="ein"><input inputmode="decimal" value="${A.kw}" oninput="S.angebot.kw=zahl(this.value);befunde()"> kW</span></label>
+     <label class="feld"><span class="was">Wie viel Strom soll sie im Jahr brauchen?</span>
+       <span class="wo">Wenn das Angebot es nennt. Sonst leer lassen.</span>
+       <span class="ein"><input inputmode="numeric" value="${A.strom}" placeholder="—" oninput="S.angebot.strom=zahl(this.value);befunde()"> kWh</span></label>
    </div>
-   <button class="knopf" onclick="zeige('ergebnis')">Schätzung zeigen</button>`,
-   erkl:`<h2>Angaben zum Haus</h2><p>Nur was die Rechnung wirklich braucht. Die Norm-Außentemperatur hat <b>keinen</b> stillen Vorgabewert:
-   Ein falscher Wert verschiebt die Spanne um etwa 3 % je Kelvin. Die drei Fragen unten ändern nicht die Zahl, sondern die
-   Hinweise und die Mappe (zum Beispiel „Spanne nach oben offen“ bei Kaminofen).</p>`},
- { id:"ergebnis", name:"3 Ergebnis", titel:"Heizlast", zurueck:"Zurück",
-   html:()=>{ const r=rechne(); const lo=0, hi=Math.max(20, Math.ceil(Math.max(r.oben,S.angebot.heizlast)/5)*5);
-     const p=x=>(x-lo)/(hi-lo)*100;
-     return `
-   <h2 class="gross">Dein Haus braucht etwa</h2>
-   <div class="karte">
-     <div class="wert">${fmt(halb(r.unten))} bis ${fmt(halb(r.oben))} <small>kW</small></div>
-     <div class="sub">am kältesten Auslegungstag (${fmt(S.thetaE)} °C)</div>
-     <div class="band"><div class="achse"></div>
-       <div class="spanne" style="left:${p(r.unten)}%;width:${p(r.oben)-p(r.unten)}%"></div></div>
-     <div class="skala"><span>0 kW</span><span>${hi/2} kW</span><span>${hi} kW</span></div>
-     <div style="margin-top:12px"><span class="guete ${r.s.r2<0.9?"mittel":""}">Messreihe: ${r.s.r2>=0.9?"gut":"brauchbar"}</span>
-       <span class="cap">&nbsp;14 Monate, Sommer und Winter</span></div>
-   </div>
-   <div class="fuss"><span>Schätzung aus deinem Verbrauch, keine Auslegung.</span><a onclick="zeige('rechenweg')">So ist gerechnet ›</a></div>
-   <div class="karte">
-     <div class="zeile"><span>Wärme im Jahr</span><span>≈ ${fmt(Math.round(r.waerme/100)*100,0)} kWh</span></div>
-     <div class="zeile"><span>davon Warmwasser, im Mittel</span><span>${fmt(r.ww)} kW</span></div>
-     <div class="zeile"><span>Kontrolle mit Tabellenwerten</span><span>${fmt(r.vbh[0])} bis ${fmt(r.vbh[1])} kW</span></div>
-   </div>
-   <button class="knopf" onclick="zeige('angebot')">Angebot prüfen</button>
-   <button class="knopf zweit" onclick="zeige('mappe')">Mappe für den Fachbetrieb</button>`},
-   erkl:`<h2>Ergebnis als Spanne</h2><p>Nie eine einzelne Zahl. Die untere Grenze ist, was das Haus nach den Messungen am Auslegungstag
-   braucht; die obere rechnet wie die Norm ohne innere und solare Gewinne. Dazu die Unsicherheit des Nutzungsgrads (± 0,05).
-   Angezeigt auf 0,5 kW gerundet.</p><p>Die Güte steht als Wort. Ein Prozentwert täte genauer, als die Methode ist.
-   „Kontrolle mit Tabellenwerten“ ist die Rechnung des Website-Rechners (Volllaststunden teilsaniert 1.500 bis 1.800 h);
-   weichen beide um mehr als 30 % ab, erscheint dort ein Hinweis mit den wahrscheinlichen Gründen.</p>`},
- { id:"rechenweg", name:"4 Rechenweg", titel:"So ist gerechnet", zurueck:"Heizlast",
-   html:()=>{ const r=rechne(); return `
-   <div class="karte"><h3>Deine Heizsignatur</h3>${streu(r)}
-     <p class="cap">Jeder Punkt ist ein Zeitraum zwischen zwei Ablesungen. Die Gerade: ${fmt(r.s.a)} kWh Sockel je Tag
-     plus ${fmt(r.s.b,2)} kWh je Kelvin-Tag. Bestimmtheitsmaß ${fmt(r.s.r2,2)}.</p></div>
-   <div class="karte"><h3>Rechenweg</h3>
-     <div class="zeile"><span>Gas je Kelvin-Tag</span><span>${fmt(r.s.b,2)} kWh</span></div>
-     <div class="zeile"><span>× Nutzungsgrad / 24 h</span><span>${fmt(r.H,3)} kW/K</span></div>
-     <div class="zeile"><span>× (15 °C − ${grad(S.thetaE)})</span><span>${fmt(r.kern[0])} kW</span></div>
-     <div class="zeile"><span>× (20 °C − ${grad(S.thetaE)})</span><span>${fmt(r.kern[1])} kW</span></div>
-     <div class="zeile"><span>mit Nutzungsgrad ± 0,05</span><span>${fmt(r.unten)} bis ${fmt(r.oben)} kW</span></div>
-   </div>
-   <div class="karte"><h3>Wetter</h3><p class="sub">Berlin-Tempelhof, 4 km entfernt. Gradtage des Deutschen Wetterdienstes (CC BY 4.0).</p></div>
-   <div class="karte"><h3>Was die Zahl nicht weiß</h3><ul class="liste">
-     <li>wie warm einzelne Räume werden sollen</li><li>ob du nach dem Wechsel anders heizt</li>
-     <li>welche Vorlauftemperatur deine Heizkörper brauchen</li></ul></div>`},
-   erkl:`<h2>Rechenweg offen</h2><p>Alles, was in die Zahl eingeht, ist hier zu sehen: die Punkte, die Gerade, jeder Schritt.
-   Die Punkte rechnet der Entwurf live aus den 14 Monaten oben. Bei Gas über denselben Zähler wie der Herd steckt der Herd im Sockel,
-   nicht in der Heizlast.</p>`},
- { id:"angebot", name:"5 Angebot prüfen", titel:"Angebot A", zurueck:"Heizlast",
-   html:()=>{ const r=rechne(), A=S.angebot; return `
-   <div class="karte"><h3>Aus dem Angebot</h3>
-     ${feld("Heizlast im Angebot","heizlast","kW")}${feld("Wärmepumpe bei A−10/W35","geraet","kW")}
-     ${feld("Jahresarbeitszahl","jaz","",0.1)}${feld("Strom im Jahr","strom","kWh",100)}${feld("Wärme im Jahr","waerme","kWh",100)}
-     <label class="feld">Wärmequelle <select onchange="S.angebot.quelle=this.value;zeige('angebot')">
-       <option value="luft" ${A.quelle==="luft"?"selected":""}>Luft</option><option value="erde" ${A.quelle==="erde"?"selected":""}>Erdreich</option></select></label>
-   </div>
-   <div class="karte"><h3>Gegenprobe</h3>${pruefungen(r).map(x=>`
-     <div class="pruef"><div class="z ${x.k}">${x.k==="ok"?"✓":x.k==="frage"?"?":"–"}</div><p><b>${x.t}</b>${x.d}</p></div>`).join("")}</div>
-   <div class="fuss"><span>Zeigt Abweichungen, bewertet kein Angebot.</span></div>
+   <div class="karte" id="befunde">${befundHtml(r)}</div>
+   <details><summary>Weitere Zahlen aus dem Angebot</summary><div class="koerper">
+     <label class="feld"><span class="was">Jahresarbeitszahl</span><span class="wo">Abgekürzt „JAZ“. Sagt, wie viel Wärme aus einer Kilowattstunde Strom wird.</span>
+       <span class="ein"><input inputmode="decimal" value="${A.jaz}" placeholder="—" oninput="S.angebot.jaz=zahl(this.value);befunde()"></span></label>
+     <label class="feld"><span class="was">Wärme im Jahr</span><span class="wo">Manchmal „Wärmebedarf“ genannt.</span>
+       <span class="ein"><input inputmode="numeric" value="${A.waerme}" placeholder="—" oninput="S.angebot.waerme=zahl(this.value);befunde()"> kWh</span></label>
+   </div></details>
+   <p class="leise" style="margin:10px 4px">Zählora vergleicht nur Zahlen. Ob ein Angebot gut ist, sagt es nicht.</p>
    <button class="knopf" onclick="zeige('mappe')">Fragen in die Mappe</button>`},
-   erkl:`<h2>Gegenprobe</h2><p>Fünf Prüfungen, nur aus Zahlen, die im Angebot stehen. Ändere die Werte links: Die Prüfungen rechnen neu.
-   Eine Abweichung ist ein Fragezeichen, kein rotes Kreuz, und wird zu einer Frage in der Mappe. Der Preis wird bewusst
-   nicht abgefragt.</p><p>JAZ-Vergleich: Fraunhofer ISE, „WP-QS im Bestand“, 77 Anlagen, Luft im Mittel 3,4 (2,6 bis 4,9),
-   Erdreich 4,3 (3,6 bis 5,4).</p>`},
- { id:"mappe", name:"6 Mappe", titel:"Mappe", zurueck:"Heizlast",
-   html:()=>{ const r=rechne(); const fr=pruefungen(r).filter(x=>x.k==="frage"); return `
+   erkl:`<h2>Angebot prüfen: zwei Fragen</h2><p>Vorne nur die zwei Zahlen, die in fast jedem Angebot stehen, jeweils mit „wo steht das“.
+   Alles Weitere liegt unter „Weitere Zahlen aus dem Angebot“. Ändere die kW: Die Antworten rechnen sofort neu.</p>
+   <p>Jede Antwort ist ein Satz mit „Passt“ oder „Frag nach“, und bei „Frag nach“ steht die Frage gleich daneben, fertig zum
+   Vorlesen am Telefon. Kein rotes Kreuz, kein Urteil über den Betrieb.</p>`},
+ { id:"mappe", name:"5 Mappe", titel:"Mappe", zurueck:"Ergebnis", html:()=>{ const r=rechne(); const fr=pruefungen(r).filter(x=>x.k==="frag"); return `
+   <p class="text" style="margin:0 4px 12px">Diese Mappe kannst du dem Handwerker schicken oder ausdrucken. Darin stehen deine Ablesungen,
+   die Schätzung und wie sie zustande kommt.</p>
    <div class="pdf"><h4>Auf einen Blick</h4>
-     PLZ 12101 · Gas, Brennwertkessel · Messung Okt. 2024 bis Nov. 2025 (14 Zeiträume)<br>
-     Wärme im Jahr ≈ ${fmt(Math.round(r.waerme/100)*100,0)} kWh · Heizlast geschätzt ${fmt(halb(r.unten))} bis ${fmt(halb(r.oben))} kW bei ${fmt(S.thetaE)} °C<br>
-     Warmwasser im Mittel ${fmt(r.ww)} kW · Messreihe: ${r.s.r2>=0.9?"gut":"brauchbar"}
+     PLZ 12101 · Gas · gemessen Okt. 2024 bis Nov. 2025<br>
+     Wärme im Jahr ≈ ${fmt(hundert(r.waerme))} kWh · geschätzte Heizlast ${fmt(halb(r.unten),1)} bis ${fmt(halb(r.oben),1)} kW bei ${fmt(S.thetaE)} °C
      <p style="margin:8px 0 0">Diese Mappe fasst gemessene Verbräuche und eine daraus abgeleitete Schätzung der Heizlast zusammen.
-     Grundlage sind die Ablesungen und Angaben der Bewohner und Monatswerte des Deutschen Wetterdienstes (CC BY 4.0).
-     Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Sie soll die Berechnung des
-     Fachbetriebs ergänzen, nicht ersetzen. Alle Angaben ohne Gewähr.</p>
-     <div class="fz">Schätzung aus gemessenem Verbrauch, erstellt mit Zählora am 06.12.2026. Keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Ohne Gewähr. · Seite 1 von 4</div></div>
+     Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Sie soll die Berechnung des Fachbetriebs
+     ergänzen, nicht ersetzen. Alle Angaben ohne Gewähr.</p>
+     <div class="fz">Erstellt mit Zählora am 06.12.2026 · Seite 1 von 4</div></div>
    <div class="pdf"><h4>Fragen an Sie</h4><ol style="margin:0;padding-left:16px">
-     ${(fr.length?fr.map(x=>`<li>${x.f}</li>`):["Haben Sie die Heizlast raumweise berechnet?","Welche Vorlauftemperatur planen Sie am Auslegungstag?","Wie viele Stunden im Jahr läuft der Heizstab voraussichtlich?"].map(x=>`<li>${x}</li>`)).join("")}</ol>
+     ${(fr.length?fr.map(x=>x.f):["Haben Sie die Heizlast Raum für Raum berechnet?","Welche Vorlauftemperatur planen Sie an kalten Tagen?","Wie oft wird der Heizstab voraussichtlich laufen?"]).map(x=>`<li>${x}</li>`).join("")}</ol>
      <div class="fz">Seite 4 von 4</div></div>
-   <button class="knopf">Teilen …</button>
-   <p class="cap" style="margin:8px 4px">Die Mappe entsteht auf deinem iPhone. Zählora schickt sie nirgendwohin; du gibst sie weiter, wohin du willst.</p>`},
-   erkl:`<h2>Mappe als PDF</h2><p>Vier Seiten: Auf einen Blick, Messreihe, Rechenweg und Annahmen, Fragen an den Betrieb. Gezeigt sind Seite 1
-   und 4. Kein Name, keine Adresse außer der PLZ, keine Gerätekennung. Weitergabe nur über das Teilen-Blatt von iOS.</p>`}
+   <button class="knopf">Mappe teilen</button>
+   <p class="leise" style="margin:8px 4px">Die Mappe entsteht auf deinem iPhone. Zählora schickt sie nirgendwohin.</p>`},
+   erkl:`<h2>Mappe</h2><p>Für den Handwerker darf sie fachlich sein: Er liest Heizlast, Norm-Außentemperatur und Rechenweg. Für den Nutzer
+   ein Satz, wofür sie gut ist, und ein Knopf. Seite 1 und 4 sind gezeigt; die Fragen kommen aus „Angebot prüfen“.</p>`}
 ];
 
-function feld(label,key,einheit,step=0.5){
-  return `<label class="feld">${label}<span><input type="number" step="${step}" value="${S.angebot[key]}"
-    onchange="S.angebot['${key}']=+this.value;zeige('angebot')"> ${einheit}</span></label>`;
+function frage(text,key,opts){
+  return `<div class="karte"><p class="frage">${text}</p><div class="wahl">${opts.map(([v,l])=>
+    `<button aria-pressed="${S[key]===v}" onclick="S['${key}']='${v}';zeige('fragen')">${l}</button>`).join("")}</div></div>`;
 }
+function nachlesen(r){ return `
+  <details><summary>Wie kommt die Zahl zustande?</summary><div class="koerper">
+    <p style="margin-top:0">Je kälter es draußen war, desto mehr Gas hat dein Haus verbraucht. Zählora hat für jeden Monat geschaut,
+    wie kalt es in deiner Gegend war, und daraus abgelesen, wie viel dein Haus pro Grad Kälte braucht.</p>
+    <p>Damit rechnet die App aus, wie viel Wärme an einem sehr kalten Tag in deiner Gegend nötig ist (bei dir: ${fmt(S.thetaE)} °C).
+    Weil nicht alles genau bekannt ist, zeigt sie einen Bereich statt einer einzigen Zahl.</p>
+    <p>Zur Kontrolle rechnet sie noch auf eine zweite, einfachere Art. Beide liegen nah beieinander.</p>
+    <details><summary>Für Fachleute</summary><div class="koerper" style="padding:0 12px 12px">
+      ${streu(r)}
+      <div class="zeile"><span>Brennstoff je Kelvin-Tag (HGT15)</span><span>${fmt(r.s.b,2)} kWh</span></div>
+      <div class="zeile"><span>Sockel je Tag</span><span>${fmt(r.s.a,1)} kWh</span></div>
+      <div class="zeile"><span>Nutzungsgrad (Brennwert)</span><span>${fmt(r.e,2)}</span></div>
+      <div class="zeile"><span>H = b × η / 24 h</span><span>${fmt(r.H,3)} kW/K</span></div>
+      <div class="zeile"><span>Norm-Außentemperatur</span><span>${fmt(S.thetaE)} °C</span></div>
+      <div class="zeile"><span>H × (15 °C − θe) bis H × (20 °C − θe), η ± Spanne</span><span>${fmt(r.unten,1)} bis ${fmt(r.oben,1)} kW</span></div>
+      <div class="zeile"><span>Tabellenmethode (1.500 bis 1.800 h)</span><span>${fmt(r.vbh[0],1)} bis ${fmt(r.vbh[1],1)} kW</span></div>
+      <div class="zeile"><span>Bestimmtheitsmaß</span><span>${fmt(r.s.r2,2)}</span></div>
+      <p class="leise">Wetter: DWD, Station Berlin-Tempelhof, Monatsgradtage nach VDI 3807 (CC BY 4.0). Keine Heizlastberechnung nach DIN EN 12831.</p>
+    </div></details>
+  </div></details>`; }
+const zahl=v=>{ const n=parseFloat(String(v).replace(",",".")); return isFinite(n)?n:""; };
 function pruefungen(r){
-  const A=S.angebot, out=[]; const lo=halb(r.unten), hi=halb(r.oben);
-  // 1 Heizlast
-  if(A.heizlast>hi*1.15) out.push({k:"frage",t:"Heizlast",d:`Das Angebot rechnet mit ${fmt(A.heizlast)} kW, ${Math.round((A.heizlast/hi-1)*100)} % über deiner Spanne.`,
-    f:`Mein Verbrauch ergibt ${fmt(lo)} bis ${fmt(hi)} kW. Mit welcher Heizlast rechnen Sie (${fmt(A.heizlast)} kW), und woraus ergibt sie sich?`});
-  else if(A.heizlast<lo*0.85) out.push({k:"frage",t:"Heizlast",d:`Das Angebot rechnet mit ${fmt(A.heizlast)} kW, ${Math.round((1-A.heizlast/lo)*100)} % unter deiner Spanne.`,
-    f:`Mein Verbrauch ergibt ${fmt(lo)} bis ${fmt(hi)} kW. Woraus ergibt sich Ihre Heizlast von ${fmt(A.heizlast)} kW?`});
-  else out.push({k:"ok",t:"Heizlast",d:`${fmt(A.heizlast)} kW liegt in oder nahe deiner Spanne.`});
-  // 2 Gerät
-  if(A.geraet && A.geraet<A.heizlast) out.push({k:"frage",t:"Geräteleistung",d:`Bei A−10/W35 liefert die Wärmepumpe ${fmt(A.geraet)} kW, ${fmt(A.heizlast-A.geraet)} kW weniger als die Heizlast im Angebot.`,
-    f:`Wie werden die fehlenden ${fmt(A.heizlast-A.geraet)} kW gedeckt, und wie viele Stunden im Jahr läuft der Heizstab voraussichtlich?`});
-  else out.push({k:"ok",t:"Geräteleistung",d:"Deckt die Heizlast im Angebot ab."});
-  // 3 Strom stimmig
-  const soll=A.waerme/A.jaz, abw=A.strom/soll-1;
-  if(Math.abs(abw)>0.10) out.push({k:"frage",t:"Strom passt nicht zur JAZ",d:`${fmt(A.waerme,0)} kWh Wärme / ${fmt(A.jaz)} = ${fmt(Math.round(soll/100)*100,0)} kWh, im Angebot stehen ${fmt(A.strom,0)} kWh.`,
-    f:`Die Prognose nennt ${fmt(A.strom,0)} kWh Strom bei JAZ ${fmt(A.jaz)} und ${fmt(A.waerme,0)} kWh Wärme. Wie passt das zusammen?`});
-  else out.push({k:"ok",t:"Strom passt zur JAZ",d:"Wärme, Jahresarbeitszahl und Strom sind rechnerisch stimmig."});
-  // 4 Wärme
-  const w=r.waerme, dw=A.waerme/w-1;
-  if(Math.abs(dw)>0.15) out.push({k:"frage",t:"Wärme im Jahr",d:`Das Angebot geht von ${fmt(A.waerme,0)} kWh aus, gemessen sind etwa ${fmt(Math.round(w/100)*100,0)} kWh.`,
-    f:`Mein gemessener Wärmebedarf liegt bei etwa ${fmt(Math.round(w/100)*100,0)} kWh. Von welchem Wert gehen Sie aus?`});
-  else out.push({k:"ok",t:"Wärme im Jahr",d:`Passt zu den gemessenen ${fmt(Math.round(w/100)*100,0)} kWh.`});
-  // 5 JAZ gegen Feldtest
-  const F=A.quelle==="luft"?{m:3.4,lo:2.6,hi:4.9,n:"Luft"}:{m:4.3,lo:3.6,hi:5.4,n:"Erdreich"};
-  if(A.jaz>F.hi||A.jaz<F.lo) out.push({k:"frage",t:"Jahresarbeitszahl",d:`${fmt(A.jaz)} liegt außerhalb dessen, was ${F.n}-Wärmepumpen im Feldtest erreicht haben (${fmt(F.lo)} bis ${fmt(F.hi)}).`,
-    f:`Unter welchen Annahmen ist die JAZ von ${fmt(A.jaz)} gerechnet, insbesondere welche Vorlauftemperatur?`});
-  else if(A.jaz>F.m) out.push({k:"frage",t:"Jahresarbeitszahl",d:`${fmt(A.jaz)} liegt über dem Mittel im Feldtest (${fmt(F.m)}), aber in der gemessenen Spanne.`,
-    f:`Unter welchen Annahmen ist die JAZ von ${fmt(A.jaz)} gerechnet, insbesondere welche Vorlauftemperatur?`});
-  else out.push({k:"ok",t:"Jahresarbeitszahl",d:`${fmt(A.jaz)} liegt im Feldüblichen.`});
+  const A=S.angebot, out=[], lo=halb(r.unten), hi=halb(r.oben), w=hundert(r.waerme);
+  if(A.kw!==""){
+    if(A.kw>hi*1.15) out.push({k:"frag",t:`Das Angebot rechnet mit ${fmt(A.kw,1)} kW. Das ist deutlich mehr, als dein Verbrauch nahelegt (${fmt(lo,1)} bis ${fmt(hi,1)} kW). Eine zu große Wärmepumpe schaltet oft an und aus und braucht dann mehr Strom.`,
+      f:`Mein Verbrauch ergibt etwa ${fmt(lo,1)} bis ${fmt(hi,1)} kW. Wie kommen Sie auf ${fmt(A.kw,1)} kW?`});
+    else if(A.kw<lo*0.85) out.push({k:"frag",t:`Das Angebot rechnet mit ${fmt(A.kw,1)} kW. Das ist weniger, als dein Verbrauch nahelegt (${fmt(lo,1)} bis ${fmt(hi,1)} kW). An sehr kalten Tagen müsste dann öfter der elektrische Heizstab helfen.`,
+      f:`Mein Verbrauch ergibt etwa ${fmt(lo,1)} bis ${fmt(hi,1)} kW. Reichen ${fmt(A.kw,1)} kW an sehr kalten Tagen, und wie oft läuft dann der Heizstab?`});
+    else out.push({k:"ok",t:`${fmt(A.kw,1)} kW passen zu deinem Verbrauch.`});
+  }
+  if(A.strom!==""){
+    const soll=(A.waerme!==""?A.waerme:w)/(A.jaz!==""?A.jaz:JAZ_MITTEL);
+    if(A.strom<soll*0.8) out.push({k:"frag",t:`${fmt(A.strom)} kWh Strom im Jahr sind wenig für dein Haus. Mit einer durchschnittlichen Wärmepumpe wären es eher ${fmt(hundert(soll))} kWh.`,
+      f:`Sie rechnen mit ${fmt(A.strom)} kWh Strom im Jahr. Mein Haus braucht etwa ${fmt(w)} kWh Wärme. Mit welchen Annahmen kommen Sie auf den Stromverbrauch?`});
+    else out.push({k:"ok",t:`${fmt(A.strom)} kWh Strom im Jahr sind für dein Haus realistisch.`});
+  }
+  if(A.waerme!=="" && Math.abs(A.waerme/w-1)>0.15) out.push({k:"frag",t:`Das Angebot geht von ${fmt(A.waerme)} kWh Wärme im Jahr aus, gemessen sind bei dir etwa ${fmt(w)} kWh.`,
+    f:`Mein gemessener Wärmebedarf liegt bei etwa ${fmt(w)} kWh im Jahr. Von welchem Wert gehen Sie aus?`});
+  if(A.jaz!=="" && A.jaz>JAZ_MITTEL+0.5) out.push({k:"frag",t:`Die versprochene Jahresarbeitszahl ${fmt(A.jaz,1)} liegt über dem, was Wärmepumpen in Bestandshäusern im Schnitt erreichen (${fmt(JAZ_MITTEL,1)}).`,
+    f:`Unter welchen Annahmen erreicht die Anlage eine JAZ von ${fmt(A.jaz,1)}, insbesondere bei welcher Vorlauftemperatur?`});
   return out;
 }
+function befundHtml(r){ const p=pruefungen(r); if(!p.length) return `<p class="text" style="margin:0">Trag oben eine Zahl aus dem Angebot ein.</p>`;
+  return p.map(x=>`<div class="befund"><span class="marke ${x.k}">${x.k==="ok"?"Passt":"Frag nach"}</span><div><p>${x.t}</p>${x.f?`<div class="zitat">„${x.f}“</div>`:""}</div></div>`).join(""); }
+window.befunde=()=>{ document.getElementById("befunde").innerHTML=befundHtml(rechne()); };
 function streu(r){
-  const W=330,Hh=200,pl=36,pb=26; const pts=r.s.z.map(z=>({x:z.hgt/z.t,y:z.y/z.t,m:z.m}));
+  const W=300,Hh=180,pl=34,pb=24; const pts=r.s.z.map(z=>({x:z.hgt/z.t,y:z.y/z.t,m:z.m}));
   const xm=Math.ceil(Math.max(...pts.map(p=>p.x))/4)*4, ym=Math.ceil(Math.max(r.s.a+r.s.b*xm,...pts.map(p=>p.y))/40)*40;
-  const X=x=>pl+x/xm*(W-pl-8), Y=y=>Hh-pb-y/ym*(Hh-pb-8);
-  let s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Heizsignatur">`;
+  const X=x=>pl+x/xm*(W-pl-8), Y=y=>Hh-pb-y/ym*(Hh-pb-14);
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Verbrauch je Tag über Kälte je Tag">`;
   for(let y=0;y<=ym;y+=40) s+=`<line x1="${pl}" x2="${W-8}" y1="${Y(y)}" y2="${Y(y)}" stroke="#E7E3DA"/><text x="${pl-5}" y="${Y(y)+4}" font-size="10" text-anchor="end" fill="#6E695E">${y}</text>`;
-  for(let x=0;x<=xm;x+=4) s+=`<text x="${X(x)}" y="${Hh-8}" font-size="10" text-anchor="middle" fill="#6E695E">${x}</text>`;
+  for(let x=0;x<=xm;x+=4) s+=`<text x="${X(x)}" y="${Hh-6}" font-size="10" text-anchor="middle" fill="#6E695E">${x}</text>`;
   s+=`<line x1="${X(0)}" y1="${Y(r.s.a)}" x2="${X(xm)}" y2="${Y(r.s.a+r.s.b*xm)}" stroke="#C77A0E" stroke-width="2"/>`;
   for(const p of pts) s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="#2A6FB8"><title>${MON[+p.m.slice(4)-1]} ${p.m.slice(0,4)}</title></circle>`;
-  s+=`<text x="${W-8}" y="${Hh-pb-4}" font-size="10" text-anchor="end" fill="#6E695E">Kelvin-Tage je Tag</text>`;
-  s+=`<text x="${pl+4}" y="10" font-size="10" fill="#6E695E">kWh Gas je Tag</text></svg>`;
+  s+=`<text x="${pl}" y="9" font-size="10" fill="#6E695E">kWh Gas je Tag</text><text x="${W-8}" y="${Hh-pb-4}" font-size="10" text-anchor="end" fill="#6E695E">Kelvin-Tage je Tag</text></svg>`;
   return s;
 }
-function zeige(id){
+window.zeige=id=>{
   const sc=SCHIRME.find(s=>s.id===id);
   document.getElementById("leiste").innerHTML=`<a onclick="zurueck('${id}')">‹ ${sc.zurueck}</a><strong>${sc.titel}</strong><span style="width:50px"></span>`;
-  document.getElementById("inhalt").innerHTML=sc.html(); document.getElementById("inhalt").scrollTop=0;
+  const el=document.getElementById("inhalt"); el.innerHTML=sc.html(); el.scrollTop=0;
   document.getElementById("erkl").innerHTML=sc.erkl;
   document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current", b.dataset.id===id));
-  location.hash=id;
-}
-function zurueck(id){ const i=SCHIRME.findIndex(s=>s.id===id); const z={rechenweg:"ergebnis",angebot:"ergebnis",mappe:"ergebnis"}[id];
-  zeige(z||SCHIRME[Math.max(i-1,0)].id); }
+  try{ history.replaceState(null,"","#"+id); }catch(e){}
+};
+window.zurueck=id=>{ const z={angebot:"ergebnis",mappe:"ergebnis"}[id]; const i=SCHIRME.findIndex(s=>s.id===id); zeige(z||SCHIRME[Math.max(i-1,0)].id); };
+window.zahl=zahl; window.S=S;
 document.getElementById("nav").innerHTML=SCHIRME.map(s=>`<button data-id="${s.id}" onclick="zeige('${s.id}')">${s.name}</button>`).join("");
 zeige(SCHIRME.some(s=>"#"+s.id===location.hash)?location.hash.slice(1):"start");
+}
 </script>
 </body>
 </html>
