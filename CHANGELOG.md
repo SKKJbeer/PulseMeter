@@ -9,6 +9,16 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.185.1 — 2026-12-06
+
+### Geändert
+
+- Zählora hat ein neues Zeichen: Drei bernsteinfarbene Verbrauchsbalken
+  lassen einen Blitz frei. Du siehst es als App-Symbol, auf der Website
+  und im Klick-Dummy.
+
+_Website und Klick-Dummy in Chromium geprüft. Die iOS-Bauprüfung läuft auf GitHub._
+
 ## 0.185.0 — 2026-12-01
 
 **1.10 ist bereit zum Einreichen.** Was noch fehlte, damit App, Laden und

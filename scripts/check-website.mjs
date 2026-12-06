@@ -267,7 +267,9 @@ for (const datei of seiten) {
   const eintraege = (roh.match(/<li class="weg-laden">/g) || []).length;
   note(zahl === eintraege, `entwicklung.html: ${zahl} Fassungen oben, ${eintraege} Einträge im Weg`);
   const geplant = [...roh.matchAll(/<li class="weg-(?:spaeter|danach|naechstes)"[^>]*>([\s\S]*?)<\/li>\s*(?=<li class="weg-)/g)].map(m => m[1]);
-  note(geplant.length === 3 && geplant.every(g => !/<time/.test(g)),
+  // Sobald eine Fassung live geht, verschiebt der Auslieferungsablauf ihren
+  // Schritt aus der Planung. Die verbleibende Anzahl ist daher veränderlich.
+  note(geplant.length > 0 && geplant.every(g => !/<time/.test(g)),
        `entwicklung.html: ${geplant.length} geplante Schritte, keiner mit Datum`);
 }
 

@@ -1,0 +1,15 @@
+{
+  "fassung": "1.10.1",
+  "plan": [],
+  "app": {
+    "titel": "Ein neues Zeichen für Zählora",
+    "punkte": [
+      "Du erkennst Zählora auf dem Home-Bildschirm jetzt am bernsteinfarbenen Verbrauchsblitz."
+    ]
+  },
+  "weg": {
+    "titel": "Ein neues Zeichen für Zählora",
+    "text": "Zählora hat ein neues App-Symbol. Der bernsteinfarbene Blitz entsteht zwischen drei Balken für den Verbrauch."
+  },
+  "start": null
+}
