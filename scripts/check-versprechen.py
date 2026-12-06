@@ -102,7 +102,7 @@ einzeln_im_quelltext = re.findall(r"\.(\w+)", block.group(1)) if block else []
 # Von 0.162.0 bis zur Freigabe von 1.8 (17. November) stand hier „heatPump“; seitdem leer.
 # Seit 0.183.0 wieder belegt: „Heizung im Blick“ (1.10) steht im Quelltext, im Laden erst
 # mit 1.10. Beim Einreichen von 1.10 kommt der Eintrag hier heraus.
-NOCH_NICHT_IM_LADEN: set[str] = {"heatingInsight"}
+NOCH_NICHT_IM_LADEN: set[str] = set()
 # Für die Zeit, in der das Bündel im Laden anders kostet als im Quelltext
 # (zuletzt 4,99 statt 7,99 bis zur Freigabe von 1.8). `None` = wie im Quelltext.
 BUENDEL_IM_LADEN: str | None = None
