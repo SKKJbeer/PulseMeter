@@ -144,20 +144,20 @@ const SCHIRME = [
    <div class="karte">
      <p class="text" style="margin:0">Zählora schätzt das aus dem, was deine Heizung bisher verbraucht hat. Dazu nimmt die App
      deine Ablesungen und das Wetter in deiner Gegend.</p>
-     <p class="text">Du bekommst eine Zahl, die du mit Angeboten vergleichen kannst, und eine Mappe für den Handwerker.</p>
+     <p class="text">Du bekommst einen geschätzten Bereich, mit dem du Angebote besser verstehst, und eine Mappe für den Handwerker. Beides ist eine Hilfe für das Gespräch mit dem Fachbetrieb.</p>
    </div>
    <div class="karte" style="background:#FBF0DA;box-shadow:none">
-     <p class="text" style="margin:0;color:#6B4606"><b>Bitte beachten:</b> Das ist eine Schätzung, keine Planung.
-     Wie groß die Wärmepumpe am Ende wird, rechnet der Fachbetrieb aus. Für unsere Zahlen übernehmen wir keine Gewähr.</p>
+     <p class="text" style="margin:0;color:#6B4606"><b>Bitte beachten:</b> Alle Zahlen hier sind geschätzt. Sie sind eine Hilfe, keine Planung.
+     Wie groß deine Wärmepumpe sein muss, berechnet und legt der Fachbetrieb fest. Für unsere Schätzungen übernehmen wir keine Gewähr.</p>
    </div>
    <details><summary>Mehr dazu</summary><div class="koerper">
      Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831, keine Beratung und keine Empfehlung für ein Gerät.
      Sie ist so gut wie deine Ablesungen: Fehlen Monate, heizt ein Ofen mit oder stand das Haus zeitweise leer, liegt sie
-     daneben. Die App sagt dir, wie verlässlich sie gerade ist. Für Auswahl, Einbau und Förderung zählt die Rechnung des Fachbetriebs.
+     daneben. Die App sagt dir, wie verlässlich sie gerade ist. Für Auswahl, Einbau und Förderung zählt allein die Berechnung des Fachbetriebs.
    </div></details>
    <button class="knopf" onclick="zeige('fragen')">Los geht’s</button>`,
    erkl:`<h2>Start</h2><p>Drei kurze Absätze statt einer Hinweisseite. Der wichtigste Satz steht farbig hinterlegt und in
-   einfachen Worten: Schätzung, keine Planung, keine Gewähr. Der vollständige Hinweis liegt unter „Mehr dazu“, einen Tipp entfernt.</p>
+   einfachen Worten: geschätzt, eine Hilfe, der Fachbetrieb legt fest, keine Gewähr. Der vollständige Hinweis liegt unter „Mehr dazu“, einen Tipp entfernt.</p>
    <p>Kein Fachwort auf den ersten Blick: kein „Heizlast“, kein „Norm-Außentemperatur“, kein „Nutzungsgrad“.</p>`},
  { id:"fragen", name:"2 Drei Fragen", titel:"Dein Haus", zurueck:"Zurück", html:()=>`
    ${frage("Wie alt ist deine Heizung?","kessel",[["neu","Jünger als 15 Jahre"],["alt","Älter"],["weissnicht","Weiß nicht"]])}
@@ -171,16 +171,16 @@ const SCHIRME = [
    „Für Fachleute“ durch den Wert aus dem Angebot ersetzen. Probier „Ja“ beim Ofen: Das Ergebnis sagt dann ehrlich, dass es eher zu niedrig ist.</p>`},
  { id:"ergebnis", name:"3 Ergebnis", titel:"Ergebnis", zurueck:"Zurück", html:()=>{ const r=rechne(), si=sicherheit(r); return `
    <div class="karte">
-     <p class="satz">Dein Haus braucht an sehr kalten Tagen etwa
+     <p class="satz">Geschätzt braucht dein Haus an sehr kalten Tagen etwa
        <b>${fmt(halb(r.unten),1)} bis ${fmt(halb(r.oben),1)} kW</b>Heizleistung.</p>
-     <p class="text">„kW“ steht in jedem Angebot für eine Wärmepumpe. Liegt die Zahl dort deutlich höher oder niedriger, frag nach.</p>
+     <p class="text">„kW“ steht in jedem Angebot für eine Wärmepumpe. Liegt die Zahl dort deutlich höher oder niedriger, frag nach. Die genaue Größe berechnet und legt der Fachbetrieb fest.</p>
      <div class="sicher"><span class="punkt" style="background:${si.farbe}"></span>
        <div><b style="font-size:17px">${si.wort}</b><p class="leise" style="margin-top:2px">${si.satz}</p></div></div>
    </div>
    <div class="karte">
-     <p class="satz" style="font-size:17px">Strom für die Wärmepumpe kostet dich wahrscheinlich
+     <p class="satz" style="font-size:17px">Strom für die Wärmepumpe kostet dich geschätzt
        <b style="font-size:24px">${fmt(hundert(r.kosten[0]))} bis ${fmt(hundert(r.kosten[1]))} € im Jahr</b></p>
-     <p class="leise">bei deinem heutigen Strompreis und einer durchschnittlichen Wärmepumpe.</p>
+     <p class="leise">bei deinem heutigen Strompreis und einer durchschnittlichen Wärmepumpe. Was es wirklich kostet, hängt vom Gerät, vom Einbau und vom Winter ab.</p>
    </div>
    <button class="knopf" onclick="zeige('angebot')">Ein Angebot prüfen</button>
    <button class="knopf zweit" onclick="zeige('mappe')">Mappe für den Handwerker</button>
@@ -207,7 +207,7 @@ const SCHIRME = [
      <label class="feld"><span class="was">Wärme im Jahr</span><span class="wo">Manchmal „Wärmebedarf“ genannt.</span>
        <span class="ein"><input inputmode="numeric" value="${A.waerme}" placeholder="—" oninput="S.angebot.waerme=zahl(this.value);befunde()"> kWh</span></label>
    </div></details>
-   <p class="leise" style="margin:10px 4px">Zählora vergleicht nur Zahlen. Ob ein Angebot gut ist, sagt es nicht.</p>
+   <p class="leise" style="margin:10px 4px">Zählora vergleicht das Angebot nur mit seiner Schätzung. Ob ein Angebot gut ist, sagt es nicht. Berechnen und festlegen muss das der Fachbetrieb.</p>
    <button class="knopf" onclick="zeige('mappe')">Fragen in die Mappe</button>`},
    erkl:`<h2>Angebot prüfen: zwei Fragen</h2><p>Vorne nur die zwei Zahlen, die in fast jedem Angebot stehen, jeweils mit „wo steht das“.
    Alles Weitere liegt unter „Weitere Zahlen aus dem Angebot“. Ändere die kW: Die Antworten rechnen sofort neu.</p>
@@ -215,13 +215,13 @@ const SCHIRME = [
    Vorlesen am Telefon. Kein rotes Kreuz, kein Urteil über den Betrieb.</p>`},
  { id:"mappe", name:"5 Mappe", titel:"Mappe", zurueck:"Ergebnis", html:()=>{ const r=rechne(); const fr=pruefungen(r).filter(x=>x.k==="frag"); return `
    <p class="text" style="margin:0 4px 12px">Diese Mappe kannst du dem Handwerker schicken oder ausdrucken. Darin stehen deine Ablesungen,
-   die Schätzung und wie sie zustande kommt.</p>
+   die Schätzung und wie sie zustande kommt. Sie ist eine Hilfe für das Gespräch, keine Berechnung.</p>
    <div class="pdf"><h4>Auf einen Blick</h4>
      PLZ 12101 · Gas · gemessen Okt. 2024 bis Nov. 2025<br>
      Wärme im Jahr ≈ ${fmt(hundert(r.waerme))} kWh · geschätzte Heizlast ${fmt(halb(r.unten),1)} bis ${fmt(halb(r.oben),1)} kW bei ${fmt(S.thetaE)} °C
      <p style="margin:8px 0 0">Diese Mappe fasst gemessene Verbräuche und eine daraus abgeleitete Schätzung der Heizlast zusammen.
-     Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Sie soll die Berechnung des Fachbetriebs
-     ergänzen, nicht ersetzen. Alle Angaben ohne Gewähr.</p>
+     Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Sie dient nur als Hilfe für das Gespräch.
+     Heizlast und Größe der Wärmepumpe berechnet und legt der Fachbetrieb fest. Alle Angaben sind Schätzwerte, ohne Gewähr.</p>
      <div class="fz">Erstellt mit Zählora am 06.12.2026 · Seite 1 von 4</div></div>
    <div class="pdf"><h4>Fragen an Sie</h4><ol style="margin:0;padding-left:16px">
      ${(fr.length?fr.map(x=>x.f):["Haben Sie die Heizlast Raum für Raum berechnet?","Welche Vorlauftemperatur planen Sie an kalten Tagen?","Wie oft wird der Heizstab voraussichtlich laufen?"]).map(x=>`<li>${x}</li>`).join("")}</ol>
@@ -240,9 +240,10 @@ function nachlesen(r){ return `
   <details><summary>Wie kommt die Zahl zustande?</summary><div class="koerper">
     <p style="margin-top:0">Je kälter es draußen war, desto mehr Gas hat dein Haus verbraucht. Zählora hat für jeden Monat geschaut,
     wie kalt es in deiner Gegend war, und daraus abgelesen, wie viel dein Haus pro Grad Kälte braucht.</p>
-    <p>Damit rechnet die App aus, wie viel Wärme an einem sehr kalten Tag in deiner Gegend nötig ist (bei dir: ${fmt(S.thetaE)} °C).
+    <p>Damit schätzt die App, wie viel Wärme an einem sehr kalten Tag in deiner Gegend nötig ist (bei dir: ${fmt(S.thetaE)} °C).
     Weil nicht alles genau bekannt ist, zeigt sie einen Bereich statt einer einzigen Zahl.</p>
-    <p>Zur Kontrolle rechnet sie noch auf eine zweite, einfachere Art. Beide liegen nah beieinander.</p>
+    <p>Zur Kontrolle schätzt sie noch auf eine zweite, einfachere Art. Beide liegen nah beieinander.</p>
+    <p>Das bleibt eine Schätzung von außen. Der Fachbetrieb rechnet Raum für Raum und legt die Größe fest.</p>
     <details><summary>Für Fachleute</summary><div class="koerper" style="padding:0 12px 12px">
       ${streu(r)}
       <div class="zeile"><span>Brennstoff je Kelvin-Tag (HGT15)</span><span>${fmt(r.s.b,2)} kWh</span></div>
@@ -260,20 +261,20 @@ const zahl=v=>{ const n=parseFloat(String(v).replace(",",".")); return isFinite(
 function pruefungen(r){
   const A=S.angebot, out=[], lo=halb(r.unten), hi=halb(r.oben), w=hundert(r.waerme);
   if(A.kw!==""){
-    if(A.kw>hi*1.15) out.push({k:"frag",t:`Das Angebot rechnet mit ${fmt(A.kw,1)} kW. Das ist deutlich mehr, als dein Verbrauch nahelegt (${fmt(lo,1)} bis ${fmt(hi,1)} kW). Eine zu große Wärmepumpe schaltet oft an und aus und braucht dann mehr Strom.`,
-      f:`Mein Verbrauch ergibt etwa ${fmt(lo,1)} bis ${fmt(hi,1)} kW. Wie kommen Sie auf ${fmt(A.kw,1)} kW?`});
-    else if(A.kw<lo*0.85) out.push({k:"frag",t:`Das Angebot rechnet mit ${fmt(A.kw,1)} kW. Das ist weniger, als dein Verbrauch nahelegt (${fmt(lo,1)} bis ${fmt(hi,1)} kW). An sehr kalten Tagen müsste dann öfter der elektrische Heizstab helfen.`,
-      f:`Mein Verbrauch ergibt etwa ${fmt(lo,1)} bis ${fmt(hi,1)} kW. Reichen ${fmt(A.kw,1)} kW an sehr kalten Tagen, und wie oft läuft dann der Heizstab?`});
-    else out.push({k:"ok",t:`${fmt(A.kw,1)} kW passen zu deinem Verbrauch.`});
+    if(A.kw>hi*1.15) out.push({k:"frag",t:`Das Angebot rechnet mit ${fmt(A.kw,1)} kW. Das ist deutlich mehr, als unsere Schätzung aus deinem Verbrauch (${fmt(lo,1)} bis ${fmt(hi,1)} kW). Eine zu große Wärmepumpe schaltet oft an und aus und braucht dann mehr Strom.`,
+      f:`Aus meinem Verbrauch geschätzt komme ich auf etwa ${fmt(lo,1)} bis ${fmt(hi,1)} kW. Wie kommen Sie auf ${fmt(A.kw,1)} kW?`});
+    else if(A.kw<lo*0.85) out.push({k:"frag",t:`Das Angebot rechnet mit ${fmt(A.kw,1)} kW. Das ist weniger, als unsere Schätzung aus deinem Verbrauch (${fmt(lo,1)} bis ${fmt(hi,1)} kW). An sehr kalten Tagen müsste dann öfter der elektrische Heizstab helfen.`,
+      f:`Aus meinem Verbrauch geschätzt komme ich auf etwa ${fmt(lo,1)} bis ${fmt(hi,1)} kW. Reichen ${fmt(A.kw,1)} kW an sehr kalten Tagen, und wie oft läuft dann der Heizstab?`});
+    else out.push({k:"ok",t:`${fmt(A.kw,1)} kW passen zu unserer Schätzung.`});
   }
   if(A.strom!==""){
     const soll=(A.waerme!==""?A.waerme:w)/(A.jaz!==""?A.jaz:JAZ_MITTEL);
-    if(A.strom<soll*0.8) out.push({k:"frag",t:`${fmt(A.strom)} kWh Strom im Jahr sind wenig für dein Haus. Mit einer durchschnittlichen Wärmepumpe wären es eher ${fmt(hundert(soll))} kWh.`,
-      f:`Sie rechnen mit ${fmt(A.strom)} kWh Strom im Jahr. Mein Haus braucht etwa ${fmt(w)} kWh Wärme. Mit welchen Annahmen kommen Sie auf den Stromverbrauch?`});
-    else out.push({k:"ok",t:`${fmt(A.strom)} kWh Strom im Jahr sind für dein Haus realistisch.`});
+    if(A.strom<soll*0.8) out.push({k:"frag",t:`${fmt(A.strom)} kWh Strom im Jahr sind wenig für dein Haus. Mit einer durchschnittlichen Wärmepumpe wären es nach unserer Schätzung eher ${fmt(hundert(soll))} kWh.`,
+      f:`Sie rechnen mit ${fmt(A.strom)} kWh Strom im Jahr. Mein Haus braucht geschätzt etwa ${fmt(w)} kWh Wärme. Mit welchen Annahmen kommen Sie auf den Stromverbrauch?`});
+    else out.push({k:"ok",t:`${fmt(A.strom)} kWh Strom im Jahr passen zu unserer Schätzung.`});
   }
-  if(A.waerme!=="" && Math.abs(A.waerme/w-1)>0.15) out.push({k:"frag",t:`Das Angebot geht von ${fmt(A.waerme)} kWh Wärme im Jahr aus, gemessen sind bei dir etwa ${fmt(w)} kWh.`,
-    f:`Mein gemessener Wärmebedarf liegt bei etwa ${fmt(w)} kWh im Jahr. Von welchem Wert gehen Sie aus?`});
+  if(A.waerme!=="" && Math.abs(A.waerme/w-1)>0.15) out.push({k:"frag",t:`Das Angebot geht von ${fmt(A.waerme)} kWh Wärme im Jahr aus, aus deinem Verbrauch geschätzt sind es etwa ${fmt(w)} kWh.`,
+    f:`Aus meinem gemessenen Verbrauch geschätzt brauche ich etwa ${fmt(w)} kWh Wärme im Jahr. Von welchem Wert gehen Sie aus?`});
   if(A.jaz!=="" && A.jaz>JAZ_MITTEL+0.5) out.push({k:"frag",t:`Die versprochene Jahresarbeitszahl ${fmt(A.jaz,1)} liegt über dem, was Wärmepumpen in Bestandshäusern im Schnitt erreichen (${fmt(JAZ_MITTEL,1)}).`,
     f:`Unter welchen Annahmen erreicht die Anlage eine JAZ von ${fmt(A.jaz,1)}, insbesondere bei welcher Vorlauftemperatur?`});
   return out;

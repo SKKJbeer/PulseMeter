@@ -9,6 +9,25 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.185.5 — 2026-12-06
+
+**Wechsel-Paket: jede Zahl als Schätzung erkennbar.** Wunsch des Gründers:
+überall klar, dass es berechnete Schätzwerte sind, der Fachbetrieb berechnet
+und festlegt und das Paket nur eine Hilfe ist. Kein neuer Bau.
+
+- `docs/konzepte/wechsel-paket-entwurf.html`: Start („Alle Zahlen hier sind
+  geschätzt … berechnet und legt der Fachbetrieb fest“), Ergebnis
+  („Geschätzt braucht dein Haus …“, Stromkosten „geschätzt“ mit dem Satz,
+  wovon sie abhängen), Angebotsprüfung („passen zu unserer Schätzung“,
+  Fragen an den Betrieb mit „geschätzt“, Schlusszeile), „Wie kommt die Zahl
+  zustande?“ und Mappe Seite 1.
+- `docs/konzepte/wechsel-paket.md`: Grundsatz 8, Kaufblatt, Starthinweis,
+  Zeilen unter den Ergebnissen, Mappe Seite 1 und Fußzeile, Wortwahl.
+- Website: Der Wärmebedarfsrechner (`waermebedarf.js`, auch in der
+  einbettbaren Fassung) zeigt unter dem Ergebnis „Alles geschätzt, nur als
+  Hilfe. Die Größe der Wärmepumpe legt der Fachbetrieb fest.“; `waermebedarf-berechnen.html` sagt, dass die
+  Berechnung des Fachbetriebs gilt.
+
 ## 0.185.4 — 2026-12-06
 
 **Wechsel-Paket kostet 4,99 € statt 14,99 €.** Nur Dokumente, kein neuer Bau.
