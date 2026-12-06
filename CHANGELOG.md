@@ -21,6 +21,10 @@ APPROVED). Die Website zieht nach:
   seit 1.10 auch zaehlora.de fragt.
 - `check-versprechen.py`: `heatingInsight` ist nicht mehr „noch nicht im Laden“.
   Damit hat die Prüfung die drei veralteten Stellen gefunden.
+- `entwicklung.html`: Mit 1.10 im Laden fehlte „Als Nächstes“ (die Prüfung
+  verlangt drei geplante Schritte, auch `main` war rot). Jetzt in der
+  entschiedenen Reihenfolge: „Bevor die Wärmepumpe kommt“ als Nächstes,
+  „Läuft die Wärmepumpe gut?“ (2.0, Sommer 2027) danach.
 
 ## 0.185.0 — 2026-12-01
 
