@@ -9,6 +9,56 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.185.4 — 2026-12-06
+
+**Wechsel-Paket kostet 4,99 € statt 14,99 €.** Nur Dokumente, kein neuer Bau.
+
+- Entscheidung des Gründers vom 6. Dezember: eigenständiger Kauf außerhalb
+  des Bündels, als Extra, das nicht abschreckt; „Heizung im Blick“ bleibt
+  inklusive. Nachgezogen in `docs/konzepte/wechsel-paket.md`,
+  `04-monetarisierung.md`, `05-roadmap.md`, `06-uebergabe.md` und
+  `docs/konzepte/1.10-wetter-heizmonate.md`.
+
+## 0.185.3 — 2026-12-06
+
+**Wechsel-Paket für alle verständlich.** Nur Dokumente, kein neuer Bau.
+
+- `docs/konzepte/wechsel-paket.md`: neuer Abschnitt „Bedienung für alle“ mit
+  sieben Grundsätzen, drei Ebenen (vorne, „Wie kommt die Zahl zustande?“,
+  „Für Fachleute“) und einer Übersetzungstabelle von Fachbegriff zu
+  Alltagssprache. Nutzungsgrad wird über das Alter der Heizung erfragt, die
+  Temperatur für sehr kalte Tage kommt aus der Postleitzahl (eigener Wert aus
+  DWD-Tagesdaten, für Fachleute änderbar). Verlässlichkeit als Wort und Farbe,
+  Stromkosten in Euro, Hinweis „Schätzung, keine Planung, keine Gewähr“ vorn
+  in einfachen Worten.
+- `docs/konzepte/wechsel-paket-entwurf.html`: fünf statt sechs Bildschirme,
+  vorne nur Sätze und die eine Zahl aus dem Angebot, Rechenweg und Diagramm
+  zum Aufklappen, Angebotsprüfung mit „Passt“ oder „Frag nach“ und fertiger
+  Frage.
+
+## 0.185.2 — 2026-12-06
+
+**Konzept für das Wechsel-Paket.** Nur Dokumente, kein neuer Bau.
+
+- `docs/konzepte/wechsel-paket.md`: Was der Kauf für 14,99 € kann und was er
+  ausdrücklich nicht ist. Heizlast als Spanne aus der Heizsignatur des Hauses
+  (eigene Ablesungen gegen Heizgradtage über 15 °C des DWD), Einordnung in
+  DIN EN 12831, VDI 4645/4650 und SIA 384/1 ohne Normkonformität zu
+  behaupten, Rechenbeispiel mit echten Gradtagen von Berlin-Tempelhof,
+  Unsicherheiten und Güte der Messreihe, Gegenprobe für Angebote mit fünf
+  Prüfungen, Mappe als PDF, Hinweistexte für Kaufblatt, App und PDF,
+  Entwurf einer Haftungsklausel zur anwaltlichen Prüfung.
+- `docs/konzepte/wechsel-paket-entwurf.html`: sechs Bildschirme zum Anklicken,
+  die Rechnung darin ist echt.
+- Befund: `HeatingSignature.heatLoadKilowatts` (1.10, nur in Tests benutzt)
+  unterschätzt die Heizlast um rund ein Drittel, weil es die Steigung gegen
+  G20/15 mit (20 °C − θe) multipliziert. Wird mit dem Paket korrigiert;
+  ausgeliefert ist davon nichts.
+- Befund: Die Quelle der Volllaststunden auf `waermebedarf-berechnen.html`
+  (Praxisleitfaden BürgerNetzwerkSolar Worms) liefert HTTP 404.
+
+---
+
 ## 0.185.1 — 2026-12-06
 
 ### Geändert
