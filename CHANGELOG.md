@@ -9,6 +9,38 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.186.0 — 2026-12-07
+
+**Januar-Ereignis im App Store vorbereitet, Website-Bericht zählt den
+deutschsprachigen Raum zuerst.** Der Winter-Check läuft am 31. Dezember aus;
+Apple lässt ein Ereignis höchstens 31 Tage laufen. Kein neuer Bau: Die App
+ändert sich nur in einer Vorlage für Bildschirmfotos.
+
+- `scripts/asc-schaufenster.py`: zwei Ereignisse in einem Ablauf, gewählt mit
+  `--ereignis=winter|januar` (Vorgabe `winter`). Das Januar-Ereignis
+  „Wie kalt war dein Winter?“ läuft vom 1. bis 31. Januar 2027 in DE/AT/CH,
+  angekündigt ab 27. Dezember, ohne die Produktseite. `--pruefen` prüft die
+  Texte beider Ereignisse und die Laufzeit (höchstens 31 Tage).
+- `docs/09-appstore.md`: Name, Kurzbeschreibung und Beschreibung des
+  Januar-Ereignisses.
+- `scripts/ereignis-bilder.mjs`: Quelle als drittes Argument;
+  `schaufenster.yml` hat die Eingabe `ereignis` (Vorgabe `januar`).
+- `App/LaunchFixture.swift` (`-pulse-wetter`): Postleitzahl 34117 im
+  Schaufenster-Haushalt, damit das Wetter aus der mitgelieferten Tabelle
+  erscheint. `run.sh` nimmt `store-wetter-vergleich` und
+  `store-wetter-verlauf` auf, `LaunchTests` prüft, dass die Wetterzeile im
+  Vergleich steht.
+- `scripts/website-zahlen.py`: Der Bericht beginnt mit Deutschland,
+  Österreich und der Schweiz und zählt die Seiten zu Wärmepumpe und Heizung
+  zusammen. Grund: Gemessen am 7. Dezember kamen von 3.138 Aufrufen in 30
+  Tagen nur 297 aus diesen drei Ländern, der Rest größtenteils von
+  Programmen aus den USA und anderswo.
+
+Geprüft: `asc-schaufenster.py --pruefen` für beide Ereignisse,
+`check-store-texte.py`, `pruefen.sh schnell`.
+
+---
+
 ## 0.185.5 — 2026-12-06
 
 **Wechsel-Paket: jede Zahl als Schätzung erkennbar.** Wunsch des Gründers:

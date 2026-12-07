@@ -2010,6 +2010,21 @@ final class LaunchTests: XCTestCase {
                       "Der Satz zum Wetter sagt nichts übers Wetter: „\(wetter.label)“")
     }
 
+    /// Das Bild fürs Ereignis im Januar zeigt den Vergleich MIT Wetter:
+    /// `-pulse-wetter` gibt dem Haus eine Postleitzahl, und dann steht unter
+    /// dem Vergleich, wie kalt es nach dem Wechsel war, nicht der Satz für
+    /// ein Haus ohne Ort.
+    func testTheWeatherShowcaseKnowsHowColdItWas() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-pulse-reset", "-pulse-pro", "-pulse-schaufenster",
+                               "-pulse-waermepumpe", "-pulse-wetter", "-pulse-heizungsvergleich"]
+        app.launch()
+        let wetter = app.descendants(matching: .any)["heizung-wetter"].firstMatch
+        XCTAssertTrue(scroll(to: wetter, in: app), "Unter dem Vergleich fehlt der Satz zum Wetter")
+        XCTAssertTrue(wetter.label.hasPrefix("Nach dem Wechsel war es"),
+                      "Mit Postleitzahl soll dastehen, wie kalt es war: „\(wetter.label)“")
+    }
+
     /// Ohne den Kauf führt der Knopf zum Kaufblatt „Wärmepumpe“, statt zu
     /// fehlen (Produktprinzip 4).
     func testTheHeatingChangeLeadsToItsPurchaseWithoutIt() {

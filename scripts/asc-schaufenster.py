@@ -15,6 +15,9 @@ Drei Arten, das Skript zu rufen:
                                       Entwurf auf den Stand des Repositorys
     asc-schaufenster.py einreichen    reicht beides zur Prüfung ein
 
+Mit `--ereignis=januar` gilt dasselbe für das zweite Ereignis („Wie kalt war
+dein Winter?“, 1. bis 31. Januar), ohne die Produktseite. Vorgabe ist `winter`.
+
 **Ein Entwurf ist unsichtbar**, er lässt sich ändern und löschen. Sichtbar wird
 erst, was eingereicht und freigegeben ist. Deshalb ist `anlegen` jederzeit
 erlaubt und `einreichen` eine eigene Stufe, die der Ablauf nur mit einem
@@ -33,6 +36,7 @@ import pathlib
 import re
 import sys
 import time
+from datetime import datetime, timedelta
 
 import requests
 
@@ -53,40 +57,75 @@ BUNDLE = einreichung.BUNDLE
 
 # ---------------------------------------------------------------- Ereignis
 
-REFERENZ = "Winter-Check Heizung Dezember 2026"
+# **Zwei Ereignisse, ein Ablauf.** Apple lässt ein Ereignis höchstens 31 Tage
+# laufen. Der Winter-Check deckt den Dezember ab, für den Januar braucht es ein
+# zweites; das ist das Wetter aus 1.10. Gewählt wird mit `--ereignis`
+# (Vorgabe `winter`, damit ein alter Aufruf dasselbe tut wie vorher). Die
+# Produktseite „Wärmepumpe“ gehört nur zum Winter-Check: Sie ist seit
+# 30. November freigegeben und wird mit dem Januar nicht angefasst.
 
-# **Höchstens 31 Tage** lässt Apple ein Ereignis laufen. Vom 1. bis 31. Dezember,
-# deutsche Zeit, also in UTC eine Stunde früher. Angekündigt („Bald verfügbar“)
-# ab 30. November mittags: Eingereicht wurde erst am 29. November, und ein
-# Ankündigungstag in der Vergangenheit ist für Apple kein gültiger Zeitplan.
-# Kommt die Freigabe später, erscheint es mit ihr.
-ZEITPLAN = {
-    "territories": ["DEU", "AUT", "CHE"],
-    "publishStart": "2026-11-30T11:00:00Z",
-    "eventStart": "2026-11-30T23:00:00Z",
-    "eventEnd": "2026-12-31T22:59:00Z",
-}
-
-# „Großes Update“: Der Vergleich vorher und nachher kam mit 1.8 und ist das,
-# worum es geht. „Kauf nötig“, weil er am Kauf „Wärmepumpe“ hängt
-# (`Entitlement.canCompareHeating`); ein Ereignis, das „kostenlos“ sagt und
-# dann ein Kaufblatt zeigt, wäre genau die Enttäuschung, die Bewertungen kostet.
-EREIGNIS = {
-    "referenceName": REFERENZ,
-    "badge": "MAJOR_UPDATE",
-    "purchaseRequirement": "IN_APP_PURCHASE",
-    "primaryLocale": SPRACHE,
-    "priority": "NORMAL",
-    "purpose": "ATTRACT_NEW_USERS",
-    # **Apple verlangt einen Link in die App**, sonst nimmt die Prüfung das
-    # Ereignis nicht an (409, am 29. November). Die App kennt bisher nur
-    # `zaehlora://erfassen`; eine Adresse, die sie nicht kennt, öffnet sie ohne
-    # Sprung auf der Übersicht (`AppAddress`). Für den Winter-Check reicht das,
-    # dort steht der Zähler der Wärmepumpe. Ein eigener Sprung in den Vergleich
-    # käme mit der nächsten Fassung, dann zeigt diese Adresse dorthin.
+# Vom 1. bis 31. Dezember, deutsche Zeit, also in UTC eine Stunde früher.
+# Angekündigt („Bald verfügbar“) ab 30. November mittags: Eingereicht wurde erst
+# am 29. November, und ein Ankündigungstag in der Vergangenheit ist für Apple
+# kein gültiger Zeitplan. Kommt die Freigabe später, erscheint es mit ihr.
+WINTER = {
+    "referenz": "Winter-Check Heizung Dezember 2026",
+    "zeitplan": {
+        "territories": ["DEU", "AUT", "CHE"],
+        "publishStart": "2026-11-30T11:00:00Z",
+        "eventStart": "2026-11-30T23:00:00Z",
+        "eventEnd": "2026-12-31T22:59:00Z",
+    },
+    # „Kauf nötig“, weil der Vergleich am Kauf „Wärmepumpe“ hängt
+    # (`Entitlement.canCompareHeating`); ein Ereignis, das „kostenlos“ sagt und
+    # dann ein Kaufblatt zeigt, wäre genau die Enttäuschung, die Bewertungen kostet.
+    "kauf": "IN_APP_PURCHASE",
     "deepLink": "zaehlora://heizungsvergleich",
-    "territorySchedules": [ZEITPLAN],
+    "abschnitt": "Ereignis",
+    "quelle": "store-wp-vergleich",
+    "mit_seite": True,
 }
+
+# Der Januar schließt nahtlos an: Start, wo der Winter-Check endet, Ende
+# 31 Tage später. Angekündigt ab 27. Dezember, damit es über die Feiertage
+# schon als „Bald verfügbar“ in der Suche steht. „Kauf nötig“ aus demselben
+# Grund wie oben: Die Zeile „x % kälter“ ist frei, aber das, was die
+# Beschreibung verspricht (das Wetter herausrechnen), ist „Heizung im Blick“.
+JANUAR = {
+    "referenz": "Wetter-Check Heizung Januar 2027",
+    "zeitplan": {
+        "territories": ["DEU", "AUT", "CHE"],
+        "publishStart": "2026-12-27T11:00:00Z",
+        "eventStart": "2026-12-31T23:00:00Z",
+        "eventEnd": "2027-01-31T22:59:00Z",
+    },
+    "kauf": "IN_APP_PURCHASE",
+    "deepLink": "zaehlora://heizung",
+    "abschnitt": "Januar-Ereignis",
+    "quelle": "store-wetter-vergleich",
+    "mit_seite": False,
+}
+
+EREIGNISSE = {"winter": WINTER, "januar": JANUAR}
+WAHL = WINTER
+
+
+def ereignis_attribute(w: dict) -> dict:
+    return {
+        "referenceName": w["referenz"],
+        # „Großes Update“: Der Vergleich kam mit 1.8, das Wetter mit 1.10.
+        "badge": "MAJOR_UPDATE",
+        "purchaseRequirement": w["kauf"],
+        "primaryLocale": SPRACHE,
+        "priority": "NORMAL",
+        "purpose": "ATTRACT_NEW_USERS",
+        # **Apple verlangt einen Link in die App**, sonst nimmt die Prüfung das
+        # Ereignis nicht an (409, am 29. November). Eine Adresse, die die App
+        # nicht kennt, öffnet sie ohne Sprung auf der Übersicht (`AppAddress`).
+        "deepLink": w["deepLink"],
+        "territorySchedules": [w["zeitplan"]],
+    }
+
 
 # Apples Grenzen, nachgeschlagen in App Store Connect beim Anlegen von Hand.
 GRENZEN = {"name": 30, "shortDescription": 50, "longDescription": 120,
@@ -121,9 +160,9 @@ def block(ueberschrift: str) -> str:
 
 def texte() -> dict[str, str]:
     return {
-        "name": block("Ereignis: Name"),
-        "shortDescription": block("Ereignis: Kurzbeschreibung"),
-        "longDescription": block("Ereignis: Beschreibung"),
+        "name": block(f"{WAHL['abschnitt']}: Name"),
+        "shortDescription": block(f"{WAHL['abschnitt']}: Kurzbeschreibung"),
+        "longDescription": block(f"{WAHL['abschnitt']}: Beschreibung"),
         "promotionalText": block("Produktseite Wärmepumpe: Werbetext"),
     }
 
@@ -154,12 +193,24 @@ def bildmass(pfad: pathlib.Path) -> tuple[int, int]:
 
 
 def pruefen(bilder: pathlib.Path, ereignis: pathlib.Path) -> int:
+    global WAHL
     fehler = []
-    for feld, text in texte().items():
-        if not text:
-            fehler.append(f"{feld} ist leer")
-        elif len(text) > GRENZEN[feld]:
-            fehler.append(f"{feld} hat {len(text)} Zeichen, Apple nimmt {GRENZEN[feld]}: {text}")
+    # Die Texte beider Ereignisse, nicht nur des gewählten: Sonst fiele ein zu
+    # langer Januar-Name erst beim Anlegen auf.
+    gewaehlt = WAHL
+    for name, w in EREIGNISSE.items():
+        WAHL = w
+        for feld, text in texte().items():
+            if not text:
+                fehler.append(f"{name}: {feld} ist leer")
+            elif len(text) > GRENZEN[feld]:
+                fehler.append(f"{name}: {feld} hat {len(text)} Zeichen, "
+                              f"Apple nimmt {GRENZEN[feld]}: {text}")
+        von, bis = (datetime.fromisoformat(w["zeitplan"][k].replace("Z", "+00:00"))
+                    for k in ("eventStart", "eventEnd"))
+        if not timedelta(0) < bis - von <= timedelta(days=31):
+            fehler.append(f"{name}: läuft {bis - von}, Apple nimmt höchstens 31 Tage")
+    WAHL = gewaehlt
     zeilen = block(ABSCHNITT_BILDER).splitlines()
     if not 1 <= len(zeilen) <= 10:
         fehler.append(f"Produktseite: {len(zeilen)} Bilder, Apple nimmt 1 bis 10")
@@ -207,7 +258,7 @@ def app_kennung(apple: Apple) -> str:
 
 def unser_ereignis(apple: Apple, app_id: str) -> dict | None:
     for e in alle(apple, f"v1/apps/{app_id}/appEvents", limit=50):
-        if e["attributes"].get("referenceName") == REFERENZ:
+        if e["attributes"].get("referenceName") == WAHL["referenz"]:
             return e
     return None
 
@@ -238,7 +289,7 @@ def stand(apple: Apple) -> int:
             print(f"  {','.join(s.get('territories', []))}: sichtbar ab {s.get('publishStart')}, "
                   f"{s.get('eventStart')} bis {s.get('eventEnd')}")
     else:
-        print(f"Ereignis „{REFERENZ}“: noch nicht angelegt")
+        print(f"Ereignis „{WAHL['referenz']}“: noch nicht angelegt")
     s = unsere_seite(apple, app_id)
     if s:
         f = seiten_fassung(apple, s["id"])
@@ -267,14 +318,15 @@ def ereignis_anlegen(apple: Apple, app_id: str, t: dict, ordner: pathlib.Path) -
     e = unser_ereignis(apple, app_id)
     if e is None:
         e = pflicht(*apple.anlegen("v1/appEvents", {"data": {
-            "type": "appEvents", "attributes": EREIGNIS,
+            "type": "appEvents", "attributes": ereignis_attribute(WAHL),
             "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}}),
             "Ereignis anlegen")
         print(f"  ✓ Ereignis angelegt ({e['id']})")
     elif e["attributes"].get("eventState") in ("DRAFT", "REJECTED"):
         pflicht(*apple.aendern(f"v1/appEvents/{e['id']}", {"data": {
             "type": "appEvents", "id": e["id"],
-            "attributes": {k: v for k, v in EREIGNIS.items() if k != "primaryLocale"}}}),
+            "attributes": {k: v for k, v in ereignis_attribute(WAHL).items()
+                           if k != "primaryLocale"}}}),
             "Ereignis ändern")
         print("  ✓ Ereignis auf dem Stand des Repositorys")
     else:
@@ -408,9 +460,9 @@ def nur_unsere(apple: Apple, einreichung_id: str, unsere: set[str]) -> bool:
 def einreichen(apple: Apple, erneut: bool = False) -> int:
     app_id = app_kennung(apple)
     e = unser_ereignis(apple, app_id)
-    s = unsere_seite(apple, app_id)
+    s = unsere_seite(apple, app_id) if WAHL["mit_seite"] else None
     fassung = seiten_fassung(apple, s["id"]) if s else None
-    if not e or not fassung:
+    if not e or (WAHL["mit_seite"] and not fassung):
         sys.exit("Erst `anlegen`: Ereignis oder Produktseite fehlen.")
     # Eine offene Einreichung je Plattform. Liegt schon eine, wird sie benutzt.
     offen = [r for r in alle(apple, "v1/reviewSubmissions", **{
@@ -425,7 +477,9 @@ def einreichen(apple: Apple, erneut: bool = False) -> int:
         teile.append(("appEvent", "appEvents", e["id"]))
     else:
         print(f"  · Ereignis steht auf {e['attributes'].get('eventState')}")
-    if fassung["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED", None):
+    if fassung is None:
+        pass
+    elif fassung["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED", None):
         teile.append(("appCustomProductPageVersion", "appCustomProductPageVersions", fassung["id"]))
     else:
         print(f"  · Produktseite steht auf {fassung['attributes'].get('state')}")
@@ -469,7 +523,7 @@ def einreichen(apple: Apple, erneut: bool = False) -> int:
         # die Produktseite schon allein in einer, wird die zurückgezogen und
         # mit dem Ereignis zusammen neu eingereicht: Freigegeben ist beides,
         # und eine fremde Einreichung (eine App-Fassung) bleibt unberührt.
-        unsere = {e["id"], fassung["id"]}
+        unsere = {e["id"]} | ({fassung["id"]} if fassung else set())
         for r in alle(apple, "v1/reviewSubmissions", **{
                 "filter[app]": app_id, "filter[platform]": "IOS", "limit": 20}):
             if (r["attributes"].get("state") == "WAITING_FOR_REVIEW"
@@ -480,6 +534,11 @@ def einreichen(apple: Apple, erneut: bool = False) -> int:
                 print(f"  ✓ eigene Einreichung {r['id']} zurückgezogen, wird zusammengelegt")
                 for _ in range(24):
                     time.sleep(10)
+                    if fassung is None:
+                        neu_ = unser_ereignis(apple, app_id)
+                        if neu_ and neu_["attributes"].get("eventState") in ("DRAFT", "REJECTED"):
+                            break
+                        continue
                     neu_ = seiten_fassung(apple, unsere_seite(apple, app_id)["id"])
                     if neu_ and neu_["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED"):
                         break
@@ -493,14 +552,23 @@ def einreichen(apple: Apple, erneut: bool = False) -> int:
         except ValueError:
             print(antwort.text[:4000])
         return 1
-    print("::notice::Ereignis und Produktseite sind bei Apple zur Prüfung.")
+    print(f"::notice::„{WAHL['referenz']}“ ist bei Apple zur Prüfung"
+          f"{' (mit der Produktseite)' if fassung else ''}.")
     return 0
 
 
 def main() -> int:
+    global WAHL
+    argumente = [a for a in sys.argv[1:] if not a.startswith("--ereignis=")]
+    for a in sys.argv[1:]:
+        if a.startswith("--ereignis="):
+            name = a.split("=", 1)[1]
+            if name not in EREIGNISSE:
+                sys.exit(f"Unbekanntes Ereignis: {name} ({', '.join(EREIGNISSE)})")
+            WAHL = EREIGNISSE[name]
     bilder = WURZEL / "build" / "wp-gesetzt"
     ereignis = WURZEL / "build" / "ereignis"
-    art = sys.argv[1] if len(sys.argv) > 1 else "--pruefen"
+    art = argumente[0] if argumente else "--pruefen"
     if art == "--pruefen":
         return pruefen(bilder, ereignis)
     if pruefen(bilder, ereignis):
@@ -512,7 +580,8 @@ def main() -> int:
         app_id = app_kennung(apple)
         t = texte()
         ereignis_anlegen(apple, app_id, t, ereignis)
-        seite_anlegen(apple, app_id, t, bilder)
+        if WAHL["mit_seite"]:
+            seite_anlegen(apple, app_id, t, bilder)
         return stand(apple)
     if art == "einreichen":
         return einreichen(apple)

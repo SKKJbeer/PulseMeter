@@ -749,6 +749,31 @@ Gas oder Wärmepumpe, was war billiger?
 Trag ein, wann die Wärmepumpe kam. Zählora stellt dieselben Monate vorher und nachher gegenüber, in kWh und Euro.
 ```
 
+**Das Ereignis im Januar** schließt nahtlos an den Winter-Check an, vom 1. bis
+31. Januar 2027, angekündigt ab 27. Dezember. Es zeigt das Wetter aus 1.10:
+Wie kalt der Monat war, steht frei im Verlauf; das Wetter herausrechnen kann
+erst „Heizung im Blick“, deshalb auch hier „Kauf nötig“. Angelegt und
+eingereicht wird es mit `--ereignis=januar` (Ablauf `schaufenster.yml`,
+Eingabe `ereignis`). Das Bild kommt aus `store-wetter-vergleich` (`run.sh`).
+
+### Januar-Ereignis: Name
+
+```
+Wie kalt war dein Winter?
+```
+
+### Januar-Ereignis: Kurzbeschreibung
+
+```
+War es kälter, oder heizt du mehr?
+```
+
+### Januar-Ereignis: Beschreibung
+
+```
+Mit deiner Postleitzahl holt Zählora das Wetter vom Wetterdienst und zeigt, was am Winter lag und was an der Heizung.
+```
+
 **Die eigene Produktseite** heißt bei Apple „Wärmepumpe“ und hat eine eigene
 Adresse mit `?ppid=…`. Auf sie zeigen die Wärmepumpen-Seiten der Website,
 sobald Apple sie freigegeben hat. Werbetext höchstens 170 Zeichen.

@@ -122,6 +122,10 @@ PULSE_WARTEN=15 shoot light store-bericht -pulse-schaufenster -pulse-bericht
 shoot light store-wp-vergleich   -pulse-schaufenster -pulse-waermepumpe -pulse-heizungsvergleich
 shoot light store-wp-uebersicht  -pulse-schaufenster -pulse-waermepumpe
 shoot light store-wp-wechsel     -pulse-schaufenster -pulse-waermepumpe -pulse-heizungswechsel
+# Für das Ereignis im Januar: derselbe Vergleich und derselbe Verlauf, mit
+# Postleitzahl, also mit dem Wetter dazu (`asc-schaufenster.py`, Januar).
+shoot light store-wetter-vergleich -pulse-schaufenster -pulse-waermepumpe -pulse-wetter -pulse-heizungsvergleich
+shoot light store-wetter-verlauf   -pulse-schaufenster -pulse-waermepumpe -pulse-wetter -pulse-verlauf
 
 # Einlesen aus einer Tabelle, mit dem Beispiel und ohne Zähler vorher.
 shoot light screenshot-import-light -pulse-empty -pulse-import

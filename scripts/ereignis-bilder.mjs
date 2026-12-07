@@ -13,7 +13,9 @@
  * oder nachgerechnet.
  *
  * Aufruf:
- *     node scripts/ereignis-bilder.mjs [eingang] [ausgang]
+ *     node scripts/ereignis-bilder.mjs [eingang] [ausgang] [quelle]
+ * `quelle` ist der Name der Aufnahme ohne Endung: `store-wp-vergleich` für den
+ * Winter-Check (Vorgabe), `store-wetter-vergleich` für den Januar.
  * Vorgabe: build/store → build/ereignis. Eingang wie bei `store-shots.mjs`,
  * die Bilder in voller Größe aus dem Zweig `screenshots`.
  */
@@ -23,7 +25,7 @@ import { join } from "node:path";
 
 const IN = process.argv[2] || "build/store";
 const OUT = process.argv[3] || "build/ereignis";
-const QUELLE = join(IN, "store-wp-vergleich.jpg");
+const QUELLE = join(IN, `${process.argv[4] || "store-wp-vergleich"}.jpg`);
 const SYMBOL = "Assets.xcassets/AppIcon.appiconset/icon-1024.png";
 
 /* Die Maße stehen bei Apple fest; ein anderes Maß nimmt die Schnittstelle

@@ -378,6 +378,16 @@ enum LaunchFixture {
                     day: tag, oldMeterID: gas.id, newMeterID: wp.id,
                     boilerEfficiency: HeatingChange.defaultEfficiency(for: .gas)))
             }
+            // **`-pulse-wetter`: dasselbe Haus mit Postleitzahl**, für das
+            // Ereignis im Januar („Wie kalt war dein Winter?“). Kassel liegt
+            // in der Mitte des Landes und hat eine Station mit lückenlosen
+            // Werten; gelesen wird aus der Tabelle im Bündel, geladen wird im
+            // Schaufenster nichts.
+            if Startschalter.gesetzt("-pulse-wetter") {
+                var haus = property
+                haus.postalCode = "34117"
+                try repository.save(haus)
+            }
         }
     }
 }

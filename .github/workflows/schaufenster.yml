@@ -1,6 +1,7 @@
 name: Ereignis und Produktseite im App Store
 
-# **Das Ereignis „Winter-Check“ und die eigene Produktseite „Wärmepumpe“.**
+# **Das Ereignis „Winter-Check“ und die eigene Produktseite „Wärmepumpe“,
+# dazu das Januar-Ereignis „Wie kalt war dein Winter?“ (Eingabe `ereignis`).**
 #
 # Drei Stufen, damit nichts Sichtbares versehentlich passiert:
 #   stand       fragt Apple und ändert nichts
@@ -23,6 +24,11 @@ on:
         type: choice
         options: [stand, anlegen, einreichen]
         default: stand
+      ereignis:
+        description: "winter (Dezember, mit Produktseite) oder januar (Wetter)"
+        type: choice
+        options: [winter, januar]
+        default: januar
       bestaetigung:
         description: "Nur für einreichen: EINREICHEN"
         type: string
@@ -54,7 +60,7 @@ jobs:
           mkdir -p build
           git fetch --depth 1 origin screenshots
           git archive origin/screenshots store | tar -x -C build
-          for f in store-wp-vergleich store-wp-uebersicht store-wp-wechsel ipad-store-wp-vergleich; do
+          for f in store-wp-vergleich store-wp-uebersicht store-wp-wechsel ipad-store-wp-vergleich store-wetter-vergleich; do
             [ -f "build/store/$f.jpg" ] || { echo "::error::$f.jpg fehlt im Zweig screenshots (entsteht in run.sh auf dem Mac)"; exit 1; }
           done
 
@@ -66,7 +72,8 @@ jobs:
         if: inputs.art == 'anlegen'
         run: |
           node scripts/store-shots.mjs build/store build/wp-gesetzt "Überschriften der Produktseite Wärmepumpe"
-          node scripts/ereignis-bilder.mjs build/store build/ereignis
+          if [ "${{ inputs.ereignis }}" = januar ]; then QUELLE=store-wetter-vergleich; else QUELLE=store-wp-vergleich; fi
+          node scripts/ereignis-bilder.mjs build/store build/ereignis "$QUELLE"
 
       # Zum Ansehen, bevor jemand einreicht: genau die Dateien, die bei Apple
       # liegen.
@@ -85,4 +92,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 scripts/asc-schaufenster.py ${{ inputs.art }}
+        run: python3 scripts/asc-schaufenster.py ${{ inputs.art }} --ereignis=${{ inputs.ereignis }}
