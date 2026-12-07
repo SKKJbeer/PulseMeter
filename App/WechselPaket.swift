@@ -640,8 +640,16 @@ struct WechselPaketSheet: View {
         // Strompreis: der jüngste Preis eines Stromzählers, der in kWh
         // abrechnet. Einspeisung zählt nicht, die Wärmepumpe bezieht.
         let strom = ((try? repository.meteringPoints()) ?? []).filter { $0.kind == .electricity }
-        let preise = strom.flatMap { (try? repository.tariffs(for: $0.id)) ?? [] }
-            .filter { $0.billingUnit == .kilowattHour && $0.pricePerUnit > 0 && $0.pricePerUnit < 2 }
+        // In Schritten mit festen Typen: Als eine Kette mit Decimal-Literalen
+        // brach der Compiler ab („unable to type-check … in reasonable time“).
+        var preise: [Tariff] = []
+        for zaehler in strom {
+            let tarife: [Tariff] = (try? repository.tariffs(for: zaehler.id)) ?? []
+            for t in tarife where t.billingUnit == .kilowattHour {
+                let p: Decimal = t.pricePerUnit
+                if p > Decimal(0) && p < Decimal(2) { preise.append(t) }
+            }
+        }
         if let p = preise.max(by: { $0.validFrom < $1.validFrom }) {
             strompreis = p.pricePerUnit; strompreisAngenommen = false
         } else {
