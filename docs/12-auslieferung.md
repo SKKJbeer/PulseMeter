@@ -333,6 +333,7 @@ Store Connect deshalb nie gesehen.
 | 55 | 0.180.0 | 24.11. 07:2x | ✓ | **1.9: Kamera mit zwei Zählwerken und „Neu in Zählora“** (0.178.0 bis 0.180.0): Ablesen von Doppeltarif-Zählern mit der Kamera samt Korrekturen für das iPad, dazu das Blatt mit den Neuigkeiten einmal nach einem Update aus `docs/fassungen/1.9.json`. Gebaut von 790ab0d (PR #33) nach grüner CI auf iPhone und iPad. VALID, Testhinweise eingetragen |
 | 56 | 0.183.0 | 01.12. 08:0x | ✓ | **1.10 „Heizung im Blick“** (0.182.x bis 0.183.0): Wetterzeile unter dem Monatsvergleich im Verlauf, Ort nur als Postleitzahl auf dem Gerät, Gradtage von zaehlora.de mit eigenem Archiv, Ersatzstation und ehrlichem Satz bei fehlendem Monat; Kauf „Heizung im Blick“ (1,99 €, im Bündel). Gebaut von 03df6f9 (PR #44) nach grüner CI auf iPhone und iPad. VALID, Testhinweise eingetragen |
 | 57 | 0.185.0 | 01.12. 10:2x | ✓ | **1.10 bereit zum Einreichen** (0.184.0, 0.185.0): Wetter auf der Vorher-Nachher-Karte (wie kalt es nach dem Wechsel war, mit „Heizung im Blick“ der Strom bei gleichem Wetter), „Neu in Zählora“ für 1.10 aus `docs/fassungen/1.10.json`. Gebaut von 7f66e76 (PR #49) nach grüner CI auf iPhone und iPad. VALID, Testhinweise eingetragen. Diesen Bau an 1.10 hängen |
+| 58 | 0.185.1 | 06.12. 17:07 | ✓ | **Verbrauchsblitz für 1.10.1**: neues App-Symbol in Hell, Dunkel und getönt. Gebaut von 4b5a33d (PR #52) nach grüner iPhone-, iPad- und Prototyp-CI. VALID, Testhinweise eingetragen |
 
 Zeitangaben in UTC. Ein ✗ heißt: hochgeladen wurde nichts, die Nummer ist
 trotzdem verbraucht.
