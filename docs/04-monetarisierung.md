@@ -118,6 +118,14 @@ eigenständiger Kauf außerhalb des Bündels, „Heizung im Blick“ inklusive. 
 soll als Extra wirken und nicht abschrecken. Gleiche Preisstufe wie
 „Wärmepumpe“. Konzept: `docs/konzepte/wechsel-paket.md`.
 
+**Gebaut in 0.186.0 (7. Dezember 2026, Gründer: „machen wir jetzt schon
+alles“).** Kennung `de.karjoth.pulsemeter.switchpackage`, 4,99 €. Steht nicht
+in `ProductID.individually` und nicht in `.everything`: Das Bündel schaltet es
+nicht frei, das Kaufblatt bietet beim Paket kein Bündel an, die Kaufübersicht
+zeigt es unter „Extra, nicht im Bündel“. Wer es kauft, hat „Heizung im Blick“
+mit (`Entitlement.owns`). Bei Apple angelegt über `asc-kaeufe.py` (Eintrag
+`switchpackage`); der Bündeltext bleibt „acht“.
+
 **Vermittlung, entschieden am 11. November:** gekennzeichnete Vermittlung an
 Fachbetriebe mit Provision, nur auf der Website und nie in der App, und erst
 ab 5.000 Besuchen im Monat auf den Wärmepumpen-Seiten.

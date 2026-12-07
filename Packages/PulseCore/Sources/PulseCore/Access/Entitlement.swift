@@ -90,6 +90,18 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
     /// ändert sich nie.
     case heatingInsight
 
+    /// Wechsel-Paket: geschätzte Größe der Wärmepumpe, Angebot gegenprüfen,
+    /// Mappe für den Fachbetrieb (0.186.0).
+    ///
+    /// **Ein Extra, nicht im Bündel, 4,99 €.** Vom Gründer am 6. Dezember 2026:
+    /// „nicht so teuer sein und überall was verlangen … als extra feature
+    /// gelten und nicht abschrecken“, eigenständig. „Heizung im Blick“ ist
+    /// darin enthalten, damit niemand für die Wetterdaten zweimal zahlt.
+    /// Wer das Bündel hat, bekommt das Paket nicht mit: Es kam nach dem
+    /// Bündel und wird für sich verkauft. Die Kennung
+    /// `de.karjoth.pulsemeter.switchpackage` ändert sich nie.
+    case switchPackage
+
     /// Alles auf einmal, günstiger als die Summe.
     case everything
 
@@ -113,6 +125,7 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
         case .camera:            return "Mit Kamera ablesen"
         case .heatPump:          return "Wärmepumpe"
         case .heatingInsight:    return "Heizung im Blick"
+        case .switchPackage:     return "Wechsel-Paket"
         case .everything:        return "Alles freischalten"
         }
     }
@@ -136,6 +149,8 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
             return "Seit wann die Wärmepumpe heizt, und was sie gegenüber Gas oder Öl kostet. Dieselben Monate, ein Jahr früher, in kWh und in Euro."
         case .heatingInsight:
             return "War der Winter kälter, oder hast du mehr geheizt? Zählora rechnet das Wetter heraus und zeigt, was bei gleichem Wetter übrig bleibt."
+        case .switchPackage:
+            return "Wie groß muss deine Wärmepumpe ungefähr sein? Zählora schätzt es aus deinem Verbrauch, als Hilfe für das Gespräch. Berechnen und festlegen muss es der Fachbetrieb."
         case .everything:
             return "Alle \(ProductID.individuallyCountWord) Freischaltungen zusammen, dauerhaft. Günstiger als einzeln."
         }
@@ -184,6 +199,11 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
             return ["Verbrauch bei gleichem Wetter wie im Vorjahr",
                     "Vorher und nachher ohne den Einfluss des Winters",
                     "Wetter vom Deutschen Wetterdienst, je Monat"]
+        case .switchPackage:
+            return ["Geschätzte Größe der Wärmepumpe aus deinem Verbrauch",
+                    "Angebot gegenprüfen, mit fertigen Fragen",
+                    "Mappe für den Fachbetrieb",
+                    "„Heizung im Blick“ inklusive"]
         case .everything:
             return ProductID.individually.map(\.title)
         }
@@ -216,6 +236,8 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
         // Bündel so viel gekostet wie „Wärmepumpe" allein.
         case .everything: return Decimal(string: "7.99")!
         case .heatPump:   return Decimal(string: "4.99")!
+        // Gleiche Preisstufe wie „Wärmepumpe“ (Gründer, 6. Dezember 2026: 5 €).
+        case .switchPackage: return Decimal(string: "4.99")!
         // **Erinnerungen liegen darunter, seit 0.100.0.** Sie sind der Kauf,
         // vor dem niemand steht, weil ihm etwas fehlt — sondern weil er weiß,
         // dass er es sonst vergisst. Ein Euro ist dafür keine Entscheidung.
@@ -279,7 +301,14 @@ public struct Entitlement: Hashable, Codable, Sendable {
 
     /// Ob ein Produkt offensteht — direkt gekauft oder über das Bündel.
     public func owns(_ product: ProductID) -> Bool {
-        owned.contains(product) || owned.contains(.everything)
+        switch product {
+        // Ein Extra außerhalb des Bündels: nur, wer es selbst gekauft hat.
+        case .switchPackage: return owned.contains(.switchPackage)
+        // Im Wechsel-Paket enthalten.
+        case .heatingInsight:
+            return owned.contains(product) || owned.contains(.everything) || owned.contains(.switchPackage)
+        default: return owned.contains(product) || owned.contains(.everything)
+        }
     }
 
     public var ownsAnything: Bool { !owned.isEmpty }
@@ -399,4 +428,8 @@ public struct AccessPolicy: Hashable, Sendable {
     /// Ob die Zahl „bei gleichem Wetter“ erscheint (1.10). Die Zeile, wie kalt
     /// es war, steht auch ohne Kauf da; ohne ihn führt die zweite aufs Kaufblatt.
     public var canSeeWeatherAdjusted: Bool { allows(.heatingInsight) }
+
+    /// Ob das Wechsel-Paket rechnet. Den Start mit dem Hinweis sieht jeder;
+    /// ohne Kauf führt „Los geht’s“ aufs Kaufblatt.
+    public var canEstimateHeatLoad: Bool { allows(.switchPackage) }
 }

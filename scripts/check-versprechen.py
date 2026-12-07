@@ -102,7 +102,10 @@ einzeln_im_quelltext = re.findall(r"\.(\w+)", block.group(1)) if block else []
 # Von 0.162.0 bis zur Freigabe von 1.8 (17. November) stand hier „heatPump“; seitdem leer.
 # Seit 0.183.0 wieder belegt: „Heizung im Blick“ (1.10) steht im Quelltext, im Laden erst
 # mit 1.10. Beim Einreichen von 1.10 kommt der Eintrag hier heraus.
-NOCH_NICHT_IM_LADEN: set[str] = {"heatingInsight"}
+# Seit 0.186.0 leer: 1.10 ist seit 2. Dezember im Laden. Das Wechsel-Paket steht
+# nicht in `individually` (Extra außerhalb des Bündels) und braucht hier keinen
+# Eintrag; auf die Website kommt es erst, wenn es im Laden ist.
+NOCH_NICHT_IM_LADEN: set[str] = set()
 # Für die Zeit, in der das Bündel im Laden anders kostet als im Quelltext
 # (zuletzt 4,99 statt 7,99 bis zur Freigabe von 1.8). `None` = wie im Quelltext.
 BUENDEL_IM_LADEN: str | None = None
@@ -216,7 +219,8 @@ else:
 wetter_quelle = (WURZEL / "App/Wetter.swift")
 if wetter_quelle.exists() and "zaehlora.de/wetter" in wetter_quelle.read_text(encoding="utf-8") \
         and "heatingInsight" not in NOCH_NICHT_IM_LADEN:
-    if "redet nur mit dem App Store" in START.read_text(encoding="utf-8"):
+    start_text = START.read_text(encoding="utf-8")
+    if "redet nur mit dem App Store" in start_text and "zaehlora.de. Von dort" not in start_text:
         funde.append("docs/website/index.html: „Die App redet nur mit dem App Store …“ stimmt "
                      "seit 1.10 nicht mehr (Wetter von zaehlora.de)")
     if "Gradtage" not in (WURZEL / "docs/website/datenschutz.html").read_text(encoding="utf-8"):

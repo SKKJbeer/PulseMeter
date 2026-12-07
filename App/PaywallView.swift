@@ -25,7 +25,10 @@ struct UnlockSheet: View {
     /// Wer schon alles hat, bekommt es nicht angeboten — und wer das Bündel
     /// kauft, sieht es danach nicht mehr.
     private var showsBundle: Bool {
-        !purchase.allows(.everything)
+        // Das Wechsel-Paket ist nicht im Bündel. Das Bündel darunter
+        // anzubieten hieße, es enthalte das Paket.
+        product != .switchPackage
+            && !purchase.allows(.everything)
             && ProductID.individually.contains { !purchase.allows($0) && $0 != product }
     }
 

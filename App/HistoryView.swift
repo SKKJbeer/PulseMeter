@@ -58,6 +58,7 @@ struct HistoryView: View {
     /// 1.10: Ganze Sommermonate, für den Verbrauch ohne Heizen.
     @State private var sommerMonate: [(range: DayRange, amount: Decimal)] = []
     @State private var ortBlatt = false
+    @State private var wechselPaket = false
     @State private var selectedMeterID: MeteringPoint.ID?
     @State private var granularity: PeriodEngine.Granularity = .month
     @State private var buckets: [PeriodEngine.Bucket] = []
@@ -224,6 +225,9 @@ struct HistoryView: View {
                         WetterOrtBlatt(property: haus, onSaved: { datenstand.geaendert() })
                     }
                 }
+                .sheet(isPresented: $wechselPaket) {
+                    if let meter { WechselPaketSheet(meter: meter) }
+                }
             }
         }
     }
@@ -276,6 +280,12 @@ struct HistoryView: View {
         if !buckets.isEmpty { exportRow }
         kostenSperre
         reportRow
+        // 0.186.0: Wechsel-Paket. Nur bei Gas und Heizöl, und dort, wo
+        // jemand seinen Verbrauch ansieht: Aus genau diesem Verbrauch
+        // entsteht die Schätzung.
+        if let meter, WechselPaketZeile.passt(meter) {
+            WechselPaketZeile { wechselPaket = true }
+        }
         readingsRow
     }
 

@@ -39,6 +39,14 @@ struct StoreView: View {
                         card(for: produkt)
                     }
 
+                    // 0.186.0: Das Wechsel-Paket steht außerhalb des Bündels
+                    // (Gründer, 6. Dezember 2026: ein Extra für 4,99 €, das
+                    // nicht abschreckt). Eigene Überschrift, damit niemand
+                    // glaubt, „Alles freischalten“ enthalte es.
+                    Text("Extra, nicht im Bündel")
+                        .pulseSectionLabel()
+                    card(for: .switchPackage)
+
                     freeCard
 
                     if !purchase.gateway.isAvailable {

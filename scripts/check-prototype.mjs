@@ -1371,7 +1371,8 @@ for (const scheme of ["light", "dark"]) {
     // **Die Zahl kommt aus dem Modell, nicht aus dieser Datei.** Sie stand
     // hier als 4 und musste beim fünften Kauf von Hand nachgezogen werden —
     // die Prüfung schlug an, aber sie prüfte den Zähler statt die Sache.
-    erwartet: PRODUCTS.length,
+    // + 1: das Wechsel-Paket, ein Extra außerhalb des Bündels (0.186.0).
+    erwartet: PRODUCTS.length + 1,
     punkte: document.querySelectorAll("#store-body ul.includes li").length,
     absatz: document.getElementById("store-body").innerText.split("\n")
               .filter(z => z.trim().length > 120).length,
@@ -2694,6 +2695,98 @@ for (const scheme of ["light", "dark"]) {
   note(regel.zeigt && !regel.danach, "Daneben tippen zählt wie „Weiter“");
   note(!regel.neu && regel.gemerkt !== null && !regel.zweiter,
        "Nach einer Neuinstallation kommt es nicht, auch nicht beim zweiten Start");
+  await page.close();
+}
+
+// --- 0.186.0 Wechsel-Paket: Einstieg bei Gas, Kauf, drei Fragen, Ergebnis mit
+// „geschätzt“, Angebot prüfen, Mappe. Rechnet mit echten DWD-Werten (Regel 2).
+{
+  console.log("\n0.186.0: Wechsel-Paket");
+  const page = await browser.newPage({ viewport: { width: 440, height: 1300 } });
+  const fehler = [];
+  page.on("pageerror", e => fehler.push(e.message));
+  await page.goto(url);
+  await page.waitForTimeout(300);
+  const zeile = await page.evaluate(() => {
+    OWNED = new Set(); WETTER_ORT = { plz: "10115", station: "00433" };
+    histMeter = "strom"; renderAll();
+    const beiStrom = document.getElementById("wp-row-box").style.display !== "none";
+    histMeter = "gas"; renderAll();
+    return { beiStrom, beiGas: document.getElementById("wp-row-box").style.display !== "none",
+             preis: document.getElementById("wp-badge").textContent };
+  });
+  note(!zeile.beiStrom && zeile.beiGas, "Die Zeile steht bei Gas, nicht bei Strom");
+  note(/4,99/.test(zeile.preis), `Ungekauft mit Preis („${zeile.preis}“)`);
+
+  const kauf = await page.evaluate(() => {
+    openWechselPaket();
+    const hinweis = document.querySelector("#wp-body [data-wp-hinweis]")?.textContent || "";
+    document.querySelector('#wp-body [data-wp="fragen"]').click();
+    const blatt = document.getElementById("sheet-pro").classList.contains("on");
+    const buendel = !!document.getElementById("pro-bundle");
+    document.getElementById("pro-buy").click();
+    return { hinweis, blatt, buendel, zurueck: document.getElementById("sheet-wp").classList.contains("on"),
+             blick: owns("heatingInsight"), alles: (() => { const v = OWNED; OWNED = new Set(["everything"]); const r = owns("switchPackage"); OWNED = v; return r; })() };
+  });
+  note(/geschätzt/.test(kauf.hinweis) && /Fachbetrieb fest/.test(kauf.hinweis), "Vorn steht farbig: geschätzt, der Fachbetrieb legt fest");
+  note(kauf.blatt && !kauf.buendel, "„Los geht’s“ führt aufs Kaufblatt, ohne das Bündel anzubieten");
+  note(kauf.zurueck, "Nach dem Kauf geht es im Paket weiter");
+  note(kauf.blick && !kauf.alles, "Das Paket bringt „Heizung im Blick“ mit und ist nicht im Bündel");
+
+  const erg = await page.evaluate(() => {
+    document.querySelector('#wp-body [data-wp="fragen"]').click();
+    const fragen = document.querySelectorAll("#wp-body .wp-frage").length;
+    document.querySelector('#wp-body [data-wp-feld="alter"][data-wp-wert="younger15"]').click();
+    document.querySelector('#wp-body [data-wp="ergebnis"]').click();
+    const r = wpRechnen();
+    return { fragen, satz: document.querySelector("#wp-body [data-wp-satz]")?.textContent || "",
+             sicher: document.querySelector("#wp-body [data-wp-sicher]")?.textContent.replace(/\s+/g, " ").trim() || "",
+             kosten: document.querySelector("#wp-body [data-wp-kosten]")?.textContent.replace(/\s+/g, " ").trim() || "",
+             lo: r.lo, hi: r.hi, n: r.s && r.s.n, r2: r.s && r.s.r2, theta: r.theta, tab: r.tabelle,
+             vorn: [...document.querySelectorAll("#wp-body > .card")].map(c => c.textContent).join(" ") };
+  });
+  note(erg.fragen === 3, `Drei Fragen (${erg.fragen})`);
+  note(/^Geschätzt braucht dein Haus an sehr kalten Tagen etwa [\d,]+ bis [\d,]+ kW Heizleistung\.$/.test(erg.satz),
+       `Ergebnis als ein Satz mit „Geschätzt“ („${erg.satz}“)`);
+  note(erg.lo >= 3 && erg.hi <= 30 && erg.hi > erg.lo,
+       `Spanne plausibel für ein Haus mit Gasheizung: ${erg.lo} bis ${erg.hi} kW aus ${erg.n} Zeiträumen, R² ${erg.r2 && erg.r2.toFixed(2)}, sehr kalt ${erg.theta} °C`);
+  note(erg.tab[0] <= erg.hi * 1.6 && erg.tab[1] >= erg.lo * 0.6,
+       `Gegenprobe Tabellenmethode liegt in der Nähe (${erg.tab[0]} bis ${erg.tab[1]} kW)`);
+  note(/Ziemlich verlässlich|Noch unsicher|Eher zu niedrig/.test(erg.sicher), `Verlässlichkeit als Wort („${erg.sicher.slice(0, 40)}“)`);
+  note(/geschätzt [\d.]+ bis [\d.]+ € im Jahr/.test(erg.kosten), `Stromkosten in Euro, geschätzt („${erg.kosten.slice(0, 80)}“)`);
+  note(!/Bestimmtheitsmaß|Nutzungsgrad|Norm-Außentemperatur|Heizsignatur|Gradtag/.test(erg.vorn),
+       "Vorn kein Fachwort; die stehen erst unter „Für Fachleute“");
+
+  const ofen = await page.evaluate(() => { WP.ofen = true; const r = wpRechnen(); WP.ofen = false; return r.wort; });
+  note(ofen === "Eher zu niedrig", `Mit Kaminofen: „${ofen}“`);
+
+  const angebot = await page.evaluate(() => {
+    document.querySelector('#wp-body [data-wp="angebot"]').click();
+    const r = wpRechnen();
+    const f = document.querySelector('#wp-body [data-wp-angebot="kw"]');
+    f.value = String(Math.round(r.hi * 1.6)); f.dispatchEvent(new Event("input", { bubbles: true }));
+    const zuGross = [...document.querySelectorAll("#wp-befunde [data-wp-befund]")].map(x => x.textContent.replace(/\s+/g, " ").trim());
+    f.value = String(r.lo).replace(".", ","); f.dispatchEvent(new Event("input", { bubbles: true }));
+    const passt = [...document.querySelectorAll("#wp-befunde [data-wp-befund]")].map(x => x.dataset.wpBefund);
+    return { zuGross, passt, fuss: document.getElementById("wp-befunde").textContent };
+  });
+  note(angebot.zuGross.length === 1 && /^Frag nach/.test(angebot.zuGross[0]) && /„Aus meinem Verbrauch geschätzt/.test(angebot.zuGross[0]),
+       `Zu große Wärmepumpe: „Frag nach“ mit fertiger Frage („${(angebot.zuGross[0] || "").slice(0, 70)}“)`);
+  note(angebot.passt.join() === "passt", "Im Bereich: „Passt“");
+  note(/Berechnen und festlegen muss das der Fachbetrieb/.test(angebot.fuss), "Unter der Prüfung: Ob ein Angebot gut ist, sagt Zählora nicht");
+
+  const mappe = await page.evaluate(() => {
+    document.getElementById("wp-title").textContent = "";
+    WP.schritt = "mappe"; wpZeichnen();
+    return document.querySelector("#wp-body [data-wp-papier]")?.textContent.replace(/\s+/g, " ") || "";
+  });
+  note(/keine Heizlastberechnung nach DIN EN 12831/.test(mappe) && /ohne Gewähr/.test(mappe) && /Fragen an Sie/.test(mappe),
+       "Mappe: Hinweis in voller Länge und die Fragen");
+  note(!/@|Telefon:|Straße/.test(mappe), "Mappe ohne Name, E-Mail oder Telefon");
+
+  const laden = await page.evaluate(() => { openStore(); return !!document.querySelector('#store-body [data-karte="switchPackage"]'); });
+  note(laden, "In der Kaufübersicht unter „Extra, nicht im Bündel“");
+  note(!fehler.length, `Keine JavaScript-Fehler${fehler.length ? ": " + fehler.join("; ") : ""}`);
   await page.close();
 }
 

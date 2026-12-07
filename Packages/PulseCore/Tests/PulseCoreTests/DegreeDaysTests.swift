@@ -228,8 +228,7 @@ final class DegreeDaysTests: XCTestCase {
         assertClose(s.basePerDay, 8, accuracy: 0.01)
         assertClose(s.perDegreeDay, 3.5, accuracy: 0.001)
         XCTAssertEqual(s.sampleCount, 14)
-        // 3,5 kWh/Gradtag × 0,9 / 24 × (20 − (−14)) ≈ 4,5 kW
-        assertClose(s.heatLoadKilowatts(efficiency: dec("0.9"), designOutdoorCelsius: -14), 3.5 * 0.9 / 24 * 34, accuracy: 0.01)
+        assertClose(s.rSquared, 1, accuracy: 0.001)
     }
 
     func testSignatureNeedsSummerAndWinter() throws {
