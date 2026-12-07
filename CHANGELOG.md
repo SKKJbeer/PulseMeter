@@ -25,9 +25,12 @@ Apple lässt ein Ereignis höchstens 31 Tage laufen. Kein neuer Bau: Die App
   Januar-Ereignisses.
 - `scripts/ereignis-bilder.mjs`: Quelle als drittes Argument;
   `schaufenster.yml` hat die Eingabe `ereignis` (Vorgabe `januar`).
-- `App/LaunchFixture.swift` (`-pulse-wetter`): Postleitzahl 34117 im
+- `App/LaunchFixture.swift` (`-pulse-wetter`): Postleitzahl 99084 (Erfurt) im
   Schaufenster-Haushalt, damit das Wetter aus der mitgelieferten Tabelle
-  erscheint. `run.sh` nimmt `store-wetter-vergleich` und
+  erscheint. Zuerst stand dort Kassel (34117): Allen drei Stationen fehlt
+  ein Monat im Jahr nach dem Wechsel, und der Vergleich zeigte kein Wetter.
+  Das trifft etwa 1 % der Postleitzahlen (gezählt über `plz-v1.json` und
+  `gradtage-v1.json`). `run.sh` nimmt `store-wetter-vergleich` und
   `store-wetter-verlauf` auf, `LaunchTests` prüft, dass die Wetterzeile im
   Vergleich steht.
 - `scripts/website-zahlen.py`: Der Bericht beginnt mit Deutschland,
