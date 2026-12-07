@@ -378,6 +378,18 @@ enum LaunchFixture {
                     day: tag, oldMeterID: gas.id, newMeterID: wp.id,
                     boilerEfficiency: HeatingChange.defaultEfficiency(for: .gas)))
             }
+            // **`-pulse-wetter`: dasselbe Haus mit Postleitzahl**, für das
+            // Ereignis im Januar („Wie kalt war dein Winter?“). Erfurt, weil
+            // alle drei Stationen dort seit 2024 lückenlos sind. Kassel stand
+            // hier zuerst und zeigte nichts: Allen drei Stationen fehlt ein
+            // Monat im Jahr nach dem Wechsel (gemessen am 7. Dezember, etwa
+            // 1 % der Postleitzahlen geht es so). Gelesen wird aus der Tabelle
+            // im Bündel, geladen wird im Schaufenster nichts.
+            if Startschalter.gesetzt("-pulse-wetter") {
+                var haus = property
+                haus.postalCode = "99084"
+                try repository.save(haus)
+            }
         }
     }
 }
