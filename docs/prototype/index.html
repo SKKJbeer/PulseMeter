@@ -958,6 +958,37 @@ table.doc-t td.dim { color: #9A9384; }
 .field:disabled { color: var(--ink-3); }
 select.field { cursor: pointer; }
 
+/* 0.186.0 Wechsel-Paket */
+.wp-gross { font-size: 22px; font-weight: 700; margin: 4px 2px 10px; }
+.wp-text { margin: 0 2px 12px; line-height: 1.45; }
+.wp-hinweis { background: var(--notice-bg, #FBF0DA); color: var(--notice-ink, #6B4606); border-radius: 12px;
+  padding: 12px; font-size: 14px; line-height: 1.45; margin: 0 0 12px; }
+.wp-mehr { margin: 6px 2px 10px; }
+.wp-mehr summary { color: var(--tint-ink); font-weight: 600; cursor: pointer; padding: 6px 0; }
+.wp-mehr p { font-size: 14px; line-height: 1.45; color: var(--ink-2, inherit); }
+.wp-frage { margin: 0 0 18px; }
+.wp-frage-t { font-weight: 640; font-size: 16px; margin: 0 2px 8px; }
+.wp-wahl { display: flex; gap: 8px; }
+.wp-wahl button { flex: 1; min-height: 48px; border-radius: 12px; border: 1px solid var(--hairline-strong, #ccc);
+  background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; padding: 6px; }
+.wp-wahl button.an { background: var(--tint); color: var(--on-accent, #fff); border-color: transparent; }
+.wp-karte { padding: 14px 15px; margin-bottom: 10px; }
+.wp-satz { font-size: 19px; font-weight: 650; line-height: 1.35; margin: 0 0 8px; }
+.wp-satz.klein { font-size: 16px; }
+.wp-leise { font-size: 13px; color: var(--ink-3, #777); line-height: 1.4; margin: 4px 0 0; }
+.wp-sicher { display: flex; gap: 10px; align-items: flex-start; }
+.wp-punkt { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 6px; }
+.wp-fach { display: grid; grid-template-columns: 1fr; gap: 2px; font-size: 13.5px; }
+.wp-fach dt { color: var(--ink-3, #777); font-size: 12px; margin-top: 6px; }
+.wp-fach dd { margin: 0; }
+.wp-feld { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 2px; }
+.wp-feld small { display: block; color: var(--ink-3, #777); font-size: 12px; }
+.wp-feld input { width: 90px; text-align: right; }
+.wp-leer p { margin: 6px 0 12px; }
+.wp-papier { background: #fff; color: #111; border: 1px solid #ddd; border-radius: 6px; padding: 16px; font-size: 12px;
+  line-height: 1.4; margin: 0 0 12px; }
+.wp-papier small { float: right; color: #777; }
+.wp-papier .wp-klein { background: #f0f0f0; padding: 8px; font-size: 11px; }
 .section-label {
   font-size: var(--fs-cap); font-weight: 640; letter-spacing: .06em;
   text-transform: uppercase; color: var(--ink-3);
@@ -1035,7 +1066,7 @@ select.field { cursor: pointer; }
   </g></g>
   </svg>
   <h1>Zählora</h1>
-  <p>Klickbarer Entwurf · v0.185.5</p>
+  <p>Klickbarer Entwurf · v0.186.0</p>
 </div>
 
 <div class="device" id="device">
@@ -1200,6 +1231,14 @@ select.field { cursor: pointer; }
         <button type="button" class="rowbtn" data-open="report" id="report-row">
           <div class="rl">Verbrauchsbericht<small>Gestaltetes Dokument zum Prüfen der Jahresabrechnung</small></div>
           <span class="freebadge pro" id="report-badge"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <!-- 0.186.0: Wechsel-Paket, nur bei Gas und Heizöl. `WechselPaketZeile`. -->
+      <div class="list" id="wp-row-box" style="margin-top:12px;display:none">
+        <button type="button" class="rowbtn" id="wp-row">
+          <div class="rl">Wie groß muss die Wärmepumpe sein?<small>Geschätzt aus deinem Verbrauch, als Hilfe fürs Gespräch mit dem Fachbetrieb</small></div>
+          <span class="freebadge pro" id="wp-badge"></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
         </button>
       </div>
@@ -1406,6 +1445,16 @@ select.field { cursor: pointer; }
       <button type="button" class="sheet-close" style="visibility:hidden">Abbrechen</button>
     </div>
     <div class="sheet-body" id="hwx-body"></div>
+  </div>
+  <!-- 0.186.0: Wechsel-Paket, fünf Schritte in einem Blatt. -->
+  <div class="sheet" id="sheet-wp" role="dialog" aria-modal="true" aria-label="Wechsel-Paket">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <button type="button" class="sheet-close" data-close>Fertig</button>
+      <div class="sheet-title" id="wp-title">Wechsel-Paket</div>
+      <button type="button" class="sheet-close" style="visibility:hidden">Fertig</button>
+    </div>
+    <div class="sheet-body" id="wp-body"></div>
   </div>
   <!-- 1.10: Wetter dazunehmen (Postleitzahl, Station). -->
   <div class="sheet" id="sheet-wetter" role="dialog" aria-modal="true" aria-label="Wetter dazunehmen">
@@ -3167,7 +3216,7 @@ document.addEventListener("change", e => {
    er in sich geschlossen bleiben soll. Die Zahlen darin sind echte Werte des
    Deutschen Wetterdienstes aus `docs/website/wetter/`.
    ============================================================ */
-const WETTER = {"erster":"2024-01","stand":"2026-07","quelle":"Deutscher Wetterdienst (DWD), Monatsgradtage nach VDI 3807, CC BY 4.0","plz":{"10115":[["00433",7],["00403",11],["00420",12]],"80331":[["03379",4],["07431",14],["06346",29]],"20095":[["01975",9],["01981",10],["00760",22]],"50667":[["02667",17],["03623",24],["01327",28]],"60311":[["01424",2],["07341",8],["01420",15]],"01067":[["01048",9],["01050",9],["00991",16]],"70173":[["04928",7],["04931",10],["04160",19]],"04109":[["02928",6],["02932",14],["02878",35]]},"stationen":{"00403":{"name":"Berlin-Dahlem (FU)","werte":[567.3,379.4,368.7,234.4,27.7,38.6,5.3,0.0,74.4,257.4,439.0,497.4,532.5,519.7,null,232.3,178.0,17.2,0.0,18.5,95.3,302.7,441.7,514.8,677.2,528.7,398.4,324.6,137.7,27.8,0.0],"mittel":[553.0,471.0,null,291.9,139.1,14.5,3.7,9.2,96.4,271.7,422.7,504.1]},"00420":{"name":"Berlin-Marzahn","werte":[null,null,null,null,null,null,null,null,null,null,null,null,528.8,516.3,396.1,null,165.3,11.1,0.0,16.7,81.4,293.3,432.1,510.5,675.9,530.5,374.7,303.2,115.5,16.4,0.0],"mittel":[null,null,null,null,null,null,null,null,null,null,null,null]},"00433":{"name":"Berlin-Tempelhof","werte":[560.5,369.1,357.8,226.4,32.6,28.8,0.0,0.0,59.8,236.9,431.4,490.9,524.7,512.3,399.7,213.4,165.2,5.4,0.0,17.0,72.5,290.9,428.6,507.9,671.6,525.2,381.5,315.8,121.4,11.1,0.0],"mittel":[544.9,462.0,427.7,280.2,127.7,9.8,1.1,5.5,70.1,249.0,411.3,495.0]},"00760":{"name":"Rosengarten-Klecken","werte":[555.3,399.1,391.8,276.9,71.9,81.5,29.8,0.0,99.4,285.6,426.7,480.3,560.7,507.9,422.3,272.7,201.1,45.4,5.5,26.3,112.0,299.6,424.0,483.6,646.6,536.1,393.5,327.8,164.5,64.3,5.7],"mittel":[null,null,null,null,null,null,null,null,null,null,null,null]},"00991":{"name":"Dippoldiswalde-Reinberg","werte":[602.6,400.1,399.6,281.7,146.1,54.4,12.0,0.0,135.4,300.9,486.8,555.2,551.2,564.1,475.1,308.4,268.9,33.3,22.1,47.6,153.0,348.0,469.7,568.6,680.7,501.7,456.7,382.9,171.9,43.3,17.8],"mittel":[599.6,510.9,485.1,357.2,226.6,39.9,29.3,35.6,149.8,305.2,464.7,536.7]},"01048":{"name":"Dresden-Klotzsche","werte":[581.6,376.2,356.6,233.9,57.5,26.0,10.9,0.0,86.1,259.5,460.0,533.9,535.0,529.6,421.7,246.1,203.4,18.1,5.4,19.6,86.2,316.3,449.8,539.3,657.3,493.8,398.5,334.5,131.0,32.7,6.1],"mittel":[570.0,479.7,442.7,299.1,156.6,14.2,8.7,15.3,94.7,258.6,427.7,510.1]},"01050":{"name":"Dresden-Hosterwitz","werte":[558.7,357.5,339.3,216.6,38.7,22.9,0.0,0.0,79.4,233.9,443.9,510.3,513.8,508.1,420.5,236.4,176.5,10.9,0.0,13.2,76.9,295.3,429.5,522.8,628.5,468.7,402.9,326.3,112.8,29.0,5.2],"mittel":[546.2,458.8,426.3,285.6,139.3,9.6,3.2,10.1,81.2,240.9,406.2,488.8]},"01327":{"name":"Weilerswist-Lommersum","werte":[527.8,337.2,333.6,250.7,95.2,66.3,12.0,0.0,75.4,219.6,395.5,478.9,531.1,460.0,387.5,263.4,143.0,13.1,5.3,0.0,78.8,251.3,364.2,457.6,547.8,387.0,372.6,288.9,147.7,31.6,0.0],"mittel":[510.6,421.3,399.0,297.1,155.8,26.1,null,9.2,78.0,225.8,381.2,451.1]},"01420":{"name":"Frankfurt/Main","werte":[544.7,343.1,344.7,242.1,43.3,18.1,5.5,0.0,82.9,233.5,408.5,511.6,519.7,471.6,368.9,196.1,97.2,5.9,0.0,0.0,83.1,263.3,428.7,493.4,589.9,403.2,366.6,223.2,103.6,22.9,0.0],"mittel":[523.0,434.7,389.3,258.3,112.2,10.5,1.1,4.0,72.4,246.3,401.8,485.1]},"01424":{"name":"Frankfurt/Main-Westend","werte":[530.7,334.7,329.7,227.1,47.9,12.1,5.6,0.0,75.8,231.6,404.4,504.9,509.8,461.9,354.3,191.1,105.0,10.5,0.0,0.0,67.5,260.1,411.8,478.2,581.2,400.4,350.3,219.4,108.0,16.5,0.0],"mittel":[509.5,419.4,373.4,242.3,106.1,5.4,1.1,2.7,63.5,226.9,388.4,470.4]},"01975":{"name":"Hamburg-Fuhlsbüttel","werte":[540.4,389.5,380.7,274.0,65.0,74.1,23.2,0.0,93.8,281.8,416.5,465.2,549.0,500.9,433.0,283.9,203.3,44.0,0.0,29.8,107.5,293.0,416.2,472.4,636.7,528.2,391.3,329.8,171.5,56.6,0.0],"mittel":[530.1,461.1,444.2,328.8,181.9,34.7,17.8,16.0,104.7,264.5,406.9,478.1]},"01981":{"name":"Hamburg-Neuwiedenthal","werte":[531.9,379.2,365.0,256.4,44.7,64.3,16.1,0.0,83.2,260.8,405.4,457.2,539.1,487.5,412.4,264.1,177.2,31.2,0.0,null,87.5,280.8,399.1,462.2,622.8,514.3,380.9,312.7,153.4,41.5,0.0],"mittel":[522.3,451.3,431.1,312.0,160.7,26.6,13.8,null,88.0,250.7,399.9,470.1]},"02667":{"name":"Köln/Bonn","werte":[521.4,337.6,329.9,251.2,71.3,65.4,11.7,0.0,89.4,217.7,392.2,478.1,522.0,454.7,374.0,226.2,135.7,13.3,0.0,23.2,84.4,261.6,372.6,458.2,544.5,384.0,361.8,274.1,142.5,30.8,0.0],"mittel":[508.5,417.7,390.0,276.7,139.0,20.4,6.2,11.9,87.5,229.2,380.9,452.8]},"02878":{"name":"Lauchstädt, Bad","werte":[564.3,366.3,389.5,233.3,51.7,37.3,11.1,0.0,73.4,245.1,431.1,509.5,537.5,519.9,429.4,255.9,180.2,22.3,0.0,11.7,82.0,296.9,431.1,512.9,652.4,488.1,410.3,327.5,136.8,29.1,0.0],"mittel":[null,null,null,null,null,null,null,null,null,null,null,null]},"02928":{"name":"Leipzig-Holzhausen","werte":[562.4,362.2,377.3,228.5,51.1,24.5,5.4,0.0,74.4,242.3,433.2,506.6,523.9,521.3,431.7,256.1,183.4,16.5,0.0,11.9,78.0,299.6,427.4,514.7,643.6,479.9,407.5,333.9,139.5,28.2,0.0],"mittel":[548.6,463.2,434.6,297.4,146.2,13.3,3.2,9.5,81.8,248.0,415.2,491.6]},"02932":{"name":"Leipzig/Halle","werte":[571.7,370.4,381.7,242.2,50.6,31.7,11.0,0.0,75.8,248.3,439.9,516.8,536.4,523.8,423.0,250.8,185.4,22.5,0.0,12.0,82.1,302.1,432.8,518.3,654.9,489.1,402.9,330.9,142.6,30.6,0.0],"mittel":[556.9,470.8,441.5,306.6,151.7,15.1,3.8,8.9,83.0,254.8,423.4,503.4]},"03379":{"name":"München-Stadt","werte":[562.8,354.1,340.5,251.3,113.8,39.5,6.1,5.4,122.1,243.5,449.3,557.8,549.3,493.2,410.7,227.6,188.0,5.2,6.9,11.2,103.0,321.8,455.2,556.3,631.4,432.8,425.0,267.7,120.7,33.6,0.0],"mittel":[566.7,453.4,416.4,277.0,160.2,19.3,6.4,18.6,101.5,260.3,430.1,522.6]},"03623":{"name":"Nörvenich-Niederbolheim","werte":[527.7,335.7,333.5,245.4,78.2,58.8,11.5,0.0,76.2,226.7,393.5,473.1,528.8,460.5,381.6,256.5,119.9,12.6,0.0,0.0,87.1,256.9,368.5,461.8,544.3,384.5,369.1,283.5,146.3,30.7,0.0],"mittel":[507.3,419.4,null,287.3,142.7,null,4.6,9.8,79.1,229.2,379.5,null]},"04160":{"name":"Renningen-Ihinger Hof","werte":[578.8,390.3,393.7,293.6,187.3,60.5,18.8,0.0,153.3,275.8,456.3,565.8,564.7,507.2,433.0,289.2,211.1,15.0,18.1,16.2,144.9,325.5,457.8,546.2,616.4,432.8,442.2,313.0,172.3,52.1,0.0],"mittel":[582.5,473.7,450.7,330.8,204.1,37.4,16.7,27.7,128.2,290.5,451.9,533.9]},"04928":{"name":"Stuttgart (Schnarrenberg)","werte":[534.3,341.2,341.5,247.3,91.9,30.3,6.4,0.0,87.5,223.5,413.0,529.2,526.7,473.1,381.0,232.6,116.0,5.3,5.7,0.0,87.8,282.6,422.5,507.3,578.9,399.5,384.3,241.8,117.3,13.1,0.0],"mittel":[536.2,429.4,395.0,264.3,136.9,14.2,3.4,11.0,78.2,233.0,407.2,490.6]},"04931":{"name":"Stuttgart-Echterdingen","werte":[561.1,365.0,367.7,267.5,121.5,32.1,6.5,0.0,109.2,258.0,435.0,553.7,547.9,494.4,418.2,265.5,163.7,12.1,6.0,0.0,118.5,null,455.0,550.2,610.5,424.1,421.9,284.0,136.2,19.5,0.0],"mittel":[561.1,455.3,424.1,296.9,162.6,18.9,null,null,null,null,433.8,519.3]},"06346":{"name":"Maisach-Galgen","werte":[596.5,388.3,382.2,282.5,144.5,54.8,12.4,5.6,158.4,279.8,474.6,580.6,585.6,520.9,446.3,284.0,218.9,12.1,29.7,28.3,143.4,350.2,484.6,578.9,666.1,459.4,460.2,308.1,157.0,42.2,0.0],"mittel":[598.1,485.7,456.0,322.1,192.2,32.0,17.2,26.3,133.5,300.6,462.6,556.2]},"07341":{"name":"Offenbach-Wetterpark","werte":[548.4,345.8,351.2,236.2,60.1,17.7,5.3,null,78.9,240.9,413.4,512.4,519.5,478.6,390.9,232.6,null,6.1,0.0,5.4,80.1,271.8,427.0,496.3,597.6,407.0,383.5,255.7,117.1,18.5,0.0],"mittel":[526.3,438.8,400.6,271.0,null,8.8,1.6,5.7,78.5,250.7,405.3,487.3]},"07431":{"name":"Oberhaching-Laufzorn","werte":[620.0,397.1,404.5,300.3,178.7,66.0,17.9,11.6,184.6,282.7,487.3,607.8,609.4,541.6,460.4,298.7,246.2,24.4,33.5,43.2,158.3,369.6,508.3,605.7,684.4,469.7,483.2,323.5,172.6,47.5,0.0],"mittel":[618.0,501.7,473.3,339.4,221.4,42.7,24.3,39.7,150.9,316.6,475.6,574.0]}}};
+const WETTER = {"erster":"2024-01","stand":"2026-07","quelle":"Deutscher Wetterdienst (DWD), Monatsgradtage nach VDI 3807, CC BY 4.0; Heiztage und Wert für sehr kalte Tage (Zählora, aus Tagesmitteln 1995–2012)","plz":{"10115":[["00433",7],["00403",11],["00420",12]],"80331":[["03379",4],["07431",14],["06346",29]],"20095":[["01975",9],["01981",10],["00760",22]],"50667":[["02667",17],["03623",24],["01327",28]],"60311":[["01424",2],["07341",8],["01420",15]],"01067":[["01048",9],["01050",9],["00991",16]],"70173":[["04928",7],["04931",10],["04160",19]],"04109":[["02928",6],["02932",14],["02878",35]]},"stationen":{"00403":{"name":"Berlin-Dahlem (FU)","werte":[567.3,379.4,368.7,234.4,27.7,38.6,5.3,0.0,74.4,257.4,439.0,497.4,532.5,519.7,null,232.3,178.0,17.2,0.0,18.5,95.3,302.7,441.7,514.8,677.2,528.7,398.4,324.6,137.7,27.8,0.0],"mittel":[553.0,471.0,null,291.9,139.1,14.5,3.7,9.2,96.4,271.7,422.7,504.1],"heiztage":[31.0,29.0,31.0,21.0,4.0,6.0,1.0,0.0,10.0,28.0,30.0,31.0,31.0,28.0,null,26.0,21.0,3.0,0.0,3.0,13.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,16.0,5.0,0.0],"auslegung":-11.0},"00420":{"name":"Berlin-Marzahn","werte":[null,null,null,null,null,null,null,null,null,null,null,null,528.8,516.3,396.1,null,165.3,11.1,0.0,16.7,81.4,293.3,432.1,510.5,675.9,530.5,374.7,303.2,115.5,16.4,0.0],"mittel":[null,null,null,null,null,null,null,null,null,null,null,null],"heiztage":[null,null,null,null,null,null,null,null,null,null,null,null,31.0,28.0,31.0,null,20.0,2.0,0.0,3.0,11.0,31.0,30.0,31.0,31.0,28.0,31.0,29.0,13.0,3.0,0.0],"auslegung":null},"00433":{"name":"Berlin-Tempelhof","werte":[560.5,369.1,357.8,226.4,32.6,28.8,0.0,0.0,59.8,236.9,431.4,490.9,524.7,512.3,399.7,213.4,165.2,5.4,0.0,17.0,72.5,290.9,428.6,507.9,671.6,525.2,381.5,315.8,121.4,11.1,0.0],"mittel":[544.9,462.0,427.7,280.2,127.7,9.8,1.1,5.5,70.1,249.0,411.3,495.0],"heiztage":[31.0,29.0,31.0,21.0,5.0,5.0,0.0,0.0,8.0,27.0,30.0,31.0,31.0,28.0,31.0,23.0,20.0,1.0,0.0,3.0,9.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,14.0,2.0,0.0],"auslegung":-10.8},"00760":{"name":"Rosengarten-Klecken","werte":[555.3,399.1,391.8,276.9,71.9,81.5,29.8,0.0,99.4,285.6,426.7,480.3,560.7,507.9,422.3,272.7,201.1,45.4,5.5,26.3,112.0,299.6,424.0,483.6,646.6,536.1,393.5,327.8,164.5,64.3,5.7],"mittel":[null,null,null,null,null,null,null,null,null,null,null,null],"heiztage":[31.0,29.0,31.0,24.0,11.0,11.0,5.0,0.0,12.0,31.0,30.0,31.0,31.0,28.0,31.0,27.0,25.0,7.0,1.0,4.0,15.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,18.0,10.0,1.0],"auslegung":null},"00991":{"name":"Dippoldiswalde-Reinberg","werte":[602.6,400.1,399.6,281.7,146.1,54.4,12.0,0.0,135.4,300.9,486.8,555.2,551.2,564.1,475.1,308.4,268.9,33.3,22.1,47.6,153.0,348.0,469.7,568.6,680.7,501.7,456.7,382.9,171.9,43.3,17.8],"mittel":[599.6,510.9,485.1,357.2,226.6,39.9,29.3,35.6,149.8,305.2,464.7,536.7],"heiztage":[31.0,29.0,30.0,24.0,22.0,8.0,2.0,0.0,16.0,30.0,30.0,31.0,31.0,28.0,31.0,28.0,28.0,5.0,4.0,7.0,18.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,18.0,6.0,3.0],"auslegung":-13.9},"01048":{"name":"Dresden-Klotzsche","werte":[581.6,376.2,356.6,233.9,57.5,26.0,10.9,0.0,86.1,259.5,460.0,533.9,535.0,529.6,421.7,246.1,203.4,18.1,5.4,19.6,86.2,316.3,449.8,539.3,657.3,493.8,398.5,334.5,131.0,32.7,6.1],"mittel":[570.0,479.7,442.7,299.1,156.6,14.2,8.7,15.3,94.7,258.6,427.7,510.1],"heiztage":[31.0,29.0,29.0,20.0,9.0,4.0,2.0,0.0,10.0,30.0,30.0,31.0,31.0,28.0,31.0,25.0,23.0,3.0,1.0,3.0,10.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,15.0,5.0,1.0],"auslegung":-11.4},"01050":{"name":"Dresden-Hosterwitz","werte":[558.7,357.5,339.3,216.6,38.7,22.9,0.0,0.0,79.4,233.9,443.9,510.3,513.8,508.1,420.5,236.4,176.5,10.9,0.0,13.2,76.9,295.3,429.5,522.8,628.5,468.7,402.9,326.3,112.8,29.0,5.2],"mittel":[546.2,458.8,426.3,285.6,139.3,9.6,3.2,10.1,81.2,240.9,406.2,488.8],"heiztage":[31.0,29.0,29.0,19.0,6.0,4.0,0.0,0.0,10.0,28.0,30.0,31.0,31.0,28.0,31.0,24.0,20.0,2.0,0.0,2.0,9.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,13.0,5.0,1.0],"auslegung":null},"01327":{"name":"Weilerswist-Lommersum","werte":[527.8,337.2,333.6,250.7,95.2,66.3,12.0,0.0,75.4,219.6,395.5,478.9,531.1,460.0,387.5,263.4,143.0,13.1,5.3,0.0,78.8,251.3,364.2,457.6,547.8,387.0,372.6,288.9,147.7,31.6,0.0],"mittel":[510.6,421.3,399.0,297.1,155.8,26.1,null,9.2,78.0,225.8,381.2,451.1],"heiztage":[31.0,29.0,31.0,23.0,15.0,10.0,2.0,0.0,9.0,27.0,30.0,31.0,31.0,28.0,31.0,29.0,18.0,2.0,1.0,0.0,10.0,30.0,29.0,31.0,31.0,28.0,31.0,30.0,16.0,5.0,0.0],"auslegung":-6.8},"01420":{"name":"Frankfurt/Main","werte":[544.7,343.1,344.7,242.1,43.3,18.1,5.5,0.0,82.9,233.5,408.5,511.6,519.7,471.6,368.9,196.1,97.2,5.9,0.0,0.0,83.1,263.3,428.7,493.4,589.9,403.2,366.6,223.2,103.6,22.9,0.0],"mittel":[523.0,434.7,389.3,258.3,112.2,10.5,1.1,4.0,72.4,246.3,401.8,485.1],"heiztage":[31.0,29.0,31.0,23.0,7.0,3.0,1.0,0.0,11.0,29.0,30.0,31.0,31.0,28.0,31.0,23.0,14.0,1.0,0.0,0.0,12.0,31.0,30.0,31.0,31.0,28.0,31.0,27.0,12.0,4.0,0.0],"auslegung":-8.2},"01424":{"name":"Frankfurt/Main-Westend","werte":[530.7,334.7,329.7,227.1,47.9,12.1,5.6,0.0,75.8,231.6,404.4,504.9,509.8,461.9,354.3,191.1,105.0,10.5,0.0,0.0,67.5,260.1,411.8,478.2,581.2,400.4,350.3,219.4,108.0,16.5,0.0],"mittel":[509.5,419.4,373.4,242.3,106.1,5.4,1.1,2.7,63.5,226.9,388.4,470.4],"heiztage":[31.0,29.0,31.0,22.0,8.0,2.0,1.0,0.0,10.0,29.0,30.0,31.0,31.0,28.0,31.0,23.0,15.0,2.0,0.0,0.0,9.0,31.0,30.0,31.0,31.0,28.0,31.0,27.0,13.0,3.0,0.0],"auslegung":-7.3},"01975":{"name":"Hamburg-Fuhlsbüttel","werte":[540.4,389.5,380.7,274.0,65.0,74.1,23.2,0.0,93.8,281.8,416.5,465.2,549.0,500.9,433.0,283.9,203.3,44.0,0.0,29.8,107.5,293.0,416.2,472.4,636.7,528.2,391.3,329.8,171.5,56.6,0.0],"mittel":[530.1,461.1,444.2,328.8,181.9,34.7,17.8,16.0,104.7,264.5,406.9,478.1],"heiztage":[31.0,29.0,31.0,24.0,10.0,10.0,4.0,0.0,11.0,31.0,30.0,31.0,31.0,28.0,31.0,28.0,25.0,7.0,0.0,5.0,15.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,20.0,9.0,0.0],"auslegung":-8.6},"01981":{"name":"Hamburg-Neuwiedenthal","werte":[531.9,379.2,365.0,256.4,44.7,64.3,16.1,0.0,83.2,260.8,405.4,457.2,539.1,487.5,412.4,264.1,177.2,31.2,0.0,null,87.5,280.8,399.1,462.2,622.8,514.3,380.9,312.7,153.4,41.5,0.0],"mittel":[522.3,451.3,431.1,312.0,160.7,26.6,13.8,null,88.0,250.7,399.9,470.1],"heiztage":[31.0,29.0,31.0,23.0,7.0,9.0,3.0,0.0,10.0,29.0,30.0,31.0,31.0,28.0,31.0,28.0,23.0,5.0,0.0,null,13.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,18.0,7.0,0.0],"auslegung":-8.2},"02667":{"name":"Köln/Bonn","werte":[521.4,337.6,329.9,251.2,71.3,65.4,11.7,0.0,89.4,217.7,392.2,478.1,522.0,454.7,374.0,226.2,135.7,13.3,0.0,23.2,84.4,261.6,372.6,458.2,544.5,384.0,361.8,274.1,142.5,30.8,0.0],"mittel":[508.5,417.7,390.0,276.7,139.0,20.4,6.2,11.9,87.5,229.2,380.9,452.8],"heiztage":[31.0,29.0,31.0,24.0,11.0,10.0,2.0,0.0,11.0,26.0,30.0,31.0,31.0,28.0,30.0,25.0,18.0,2.0,0.0,4.0,11.0,31.0,29.0,31.0,31.0,28.0,31.0,29.0,16.0,5.0,0.0],"auslegung":-6.8},"02878":{"name":"Lauchstädt, Bad","werte":[564.3,366.3,389.5,233.3,51.7,37.3,11.1,0.0,73.4,245.1,431.1,509.5,537.5,519.9,429.4,255.9,180.2,22.3,0.0,11.7,82.0,296.9,431.1,512.9,652.4,488.1,410.3,327.5,136.8,29.1,0.0],"mittel":[null,null,null,null,null,null,null,null,null,null,null,null],"heiztage":[31.0,29.0,31.0,20.0,8.0,6.0,2.0,0.0,9.0,27.0,30.0,31.0,31.0,28.0,31.0,27.0,22.0,4.0,0.0,2.0,10.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,15.0,5.0,0.0],"auslegung":null},"02928":{"name":"Leipzig-Holzhausen","werte":[562.4,362.2,377.3,228.5,51.1,24.5,5.4,0.0,74.4,242.3,433.2,506.6,523.9,521.3,431.7,256.1,183.4,16.5,0.0,11.9,78.0,299.6,427.4,514.7,643.6,479.9,407.5,333.9,139.5,28.2,0.0],"mittel":[548.6,463.2,434.6,297.4,146.2,13.3,3.2,9.5,81.8,248.0,415.2,491.6],"heiztage":[31.0,29.0,30.0,20.0,8.0,4.0,1.0,0.0,9.0,27.0,30.0,31.0,31.0,28.0,31.0,27.0,22.0,3.0,0.0,2.0,9.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,16.0,5.0,0.0],"auslegung":-10.7},"02932":{"name":"Leipzig/Halle","werte":[571.7,370.4,381.7,242.2,50.6,31.7,11.0,0.0,75.8,248.3,439.9,516.8,536.4,523.8,423.0,250.8,185.4,22.5,0.0,12.0,82.1,302.1,432.8,518.3,654.9,489.1,402.9,330.9,142.6,30.6,0.0],"mittel":[556.9,470.8,441.5,306.6,151.7,15.1,3.8,8.9,83.0,254.8,423.4,503.4],"heiztage":[31.0,29.0,30.0,22.0,8.0,5.0,2.0,0.0,9.0,28.0,30.0,31.0,31.0,28.0,31.0,26.0,22.0,4.0,0.0,2.0,10.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,16.0,5.0,0.0],"auslegung":-11.2},"03379":{"name":"München-Stadt","werte":[562.8,354.1,340.5,251.3,113.8,39.5,6.1,5.4,122.1,243.5,449.3,557.8,549.3,493.2,410.7,227.6,188.0,5.2,6.9,11.2,103.0,321.8,455.2,556.3,631.4,432.8,425.0,267.7,120.7,33.6,0.0],"mittel":[566.7,453.4,416.4,277.0,160.2,19.3,6.4,18.6,101.5,260.3,430.1,522.6],"heiztage":[31.0,29.0,30.0,21.0,17.0,6.0,1.0,1.0,14.0,29.0,30.0,31.0,31.0,28.0,31.0,25.0,24.0,1.0,1.0,2.0,14.0,31.0,30.0,31.0,31.0,28.0,31.0,29.0,14.0,5.0,0.0],"auslegung":-9.2},"03623":{"name":"Nörvenich-Niederbolheim","werte":[527.7,335.7,333.5,245.4,78.2,58.8,11.5,0.0,76.2,226.7,393.5,473.1,528.8,460.5,381.6,256.5,119.9,12.6,0.0,0.0,87.1,256.9,368.5,461.8,544.3,384.5,369.1,283.5,146.3,30.7,0.0],"mittel":[507.3,419.4,null,287.3,142.7,null,4.6,9.8,79.1,229.2,379.5,null],"heiztage":[31.0,29.0,31.0,23.0,12.0,9.0,2.0,0.0,9.0,28.0,30.0,31.0,31.0,28.0,30.0,29.0,15.0,2.0,0.0,0.0,12.0,31.0,29.0,31.0,31.0,28.0,31.0,30.0,16.0,5.0,0.0],"auslegung":null},"04160":{"name":"Renningen-Ihinger Hof","werte":[578.8,390.3,393.7,293.6,187.3,60.5,18.8,0.0,153.3,275.8,456.3,565.8,564.7,507.2,433.0,289.2,211.1,15.0,18.1,16.2,144.9,325.5,457.8,546.2,616.4,432.8,442.2,313.0,172.3,52.1,0.0],"mittel":[582.5,473.7,450.7,330.8,204.1,37.4,16.7,27.7,128.2,290.5,451.9,533.9],"heiztage":[31.0,29.0,31.0,23.0,26.0,9.0,3.0,0.0,19.0,31.0,30.0,31.0,31.0,28.0,31.0,28.0,25.0,2.0,3.0,3.0,17.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,18.0,8.0,0.0],"auslegung":null},"04928":{"name":"Stuttgart (Schnarrenberg)","werte":[534.3,341.2,341.5,247.3,91.9,30.3,6.4,0.0,87.5,223.5,413.0,529.2,526.7,473.1,381.0,232.6,116.0,5.3,5.7,0.0,87.8,282.6,422.5,507.3,578.9,399.5,384.3,241.8,117.3,13.1,0.0],"mittel":[536.2,429.4,395.0,264.3,136.9,14.2,3.4,11.0,78.2,233.0,407.2,490.6],"heiztage":[31.0,29.0,31.0,22.0,14.0,5.0,1.0,0.0,10.0,28.0,30.0,31.0,31.0,28.0,31.0,26.0,15.0,1.0,1.0,0.0,10.0,31.0,30.0,31.0,31.0,28.0,31.0,27.0,13.0,2.0,0.0],"auslegung":-7.9},"04931":{"name":"Stuttgart-Echterdingen","werte":[561.1,365.0,367.7,267.5,121.5,32.1,6.5,0.0,109.2,258.0,435.0,553.7,547.9,494.4,418.2,265.5,163.7,12.1,6.0,0.0,118.5,null,455.0,550.2,610.5,424.1,421.9,284.0,136.2,19.5,0.0],"mittel":[561.1,455.3,424.1,296.9,162.6,18.9,null,null,null,null,433.8,519.3],"heiztage":[31.0,29.0,31.0,23.0,18.0,5.0,1.0,0.0,13.0,31.0,30.0,31.0,31.0,28.0,31.0,28.0,22.0,2.0,1.0,0.0,15.0,null,30.0,31.0,31.0,28.0,31.0,30.0,15.0,3.0,0.0],"auslegung":-9.6},"06346":{"name":"Maisach-Galgen","werte":[596.5,388.3,382.2,282.5,144.5,54.8,12.4,5.6,158.4,279.8,474.6,580.6,585.6,520.9,446.3,284.0,218.9,12.1,29.7,28.3,143.4,350.2,484.6,578.9,666.1,459.4,460.2,308.1,157.0,42.2,0.0],"mittel":[598.1,485.7,456.0,322.1,192.2,32.0,17.2,26.3,133.5,300.6,462.6,556.2],"heiztage":[31.0,29.0,30.0,23.0,20.0,8.0,2.0,1.0,19.0,31.0,30.0,31.0,31.0,28.0,31.0,29.0,26.0,2.0,5.0,5.0,19.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,18.0,6.0,0.0],"auslegung":null},"07341":{"name":"Offenbach-Wetterpark","werte":[548.4,345.8,351.2,236.2,60.1,17.7,5.3,null,78.9,240.9,413.4,512.4,519.5,478.6,390.9,232.6,null,6.1,0.0,5.4,80.1,271.8,427.0,496.3,597.6,407.0,383.5,255.7,117.1,18.5,0.0],"mittel":[526.3,438.8,400.6,271.0,null,8.8,1.6,5.7,78.5,250.7,405.3,487.3],"heiztage":[31.0,29.0,31.0,22.0,10.0,3.0,1.0,null,10.0,29.0,30.0,31.0,31.0,28.0,31.0,27.0,null,1.0,0.0,1.0,11.0,31.0,30.0,31.0,31.0,28.0,31.0,29.0,14.0,3.0,0.0],"auslegung":null},"07431":{"name":"Oberhaching-Laufzorn","werte":[620.0,397.1,404.5,300.3,178.7,66.0,17.9,11.6,184.6,282.7,487.3,607.8,609.4,541.6,460.4,298.7,246.2,24.4,33.5,43.2,158.3,369.6,508.3,605.7,684.4,469.7,483.2,323.5,172.6,47.5,0.0],"mittel":[618.0,501.7,473.3,339.4,221.4,42.7,24.3,39.7,150.9,316.6,475.6,574.0],"heiztage":[31.0,29.0,31.0,24.0,24.0,9.0,3.0,2.0,21.0,31.0,30.0,31.0,31.0,28.0,31.0,29.0,26.0,4.0,5.0,7.0,21.0,31.0,30.0,31.0,31.0,28.0,31.0,30.0,19.0,6.0,0.0],"auslegung":null}}};
 // Ort und Station gehören zum Haus, nicht zum Zähler (Konzept 4.3).
 let WETTER_ORT = null;   // { plz, station }
 
@@ -4946,8 +4995,13 @@ function bulletList(zeilen, erledigt) {
     + zeilen.map(z => `<li>${z}</li>`).join("") + `</ul>`;
 }
 
-function product(id) { return PRODUCTS.find(p => p.id === id) || BUNDLE; }
-function owns(id) { return OWNED.has(id) || OWNED.has("everything"); }
+function product(id) { return PRODUCTS.find(p => p.id === id) || (id === "switchPackage" ? SWITCH : BUNDLE); }
+/* Das Wechsel-Paket ist nicht im Bündel, bringt aber „Heizung im Blick“ mit.
+   Wie `Entitlement.owns` in PulseCore. */
+function owns(id) {
+  if (id === "switchPackage") return OWNED.has(id);
+  return OWNED.has(id) || OWNED.has("everything") || (id === "heatingInsight" && OWNED.has("switchPackage"));
+}
 function price(id) { return money(product(id).price); }
 
 /* Archivierte zählen mit: Sie sind nicht gelöscht und lassen sich mit einem
@@ -4977,7 +5031,7 @@ function openPaywall(id, zurueck = null) {
     auf allen deinen Geräten.</div>
     <button type="button" class="save" id="pro-buy" style="--c:var(--tint);--c-ink:var(--tint-ink)">
       Freischalten · ${money(p.price)}</button>
-    ${rest.length && !owns("everything") ? `
+    ${rest.length && !owns("everything") && id !== "switchPackage" ? `
       <div class="section-label">Oder gleich alles</div>
       <button type="button" class="rowbtn" id="pro-bundle" style="padding-left:0;padding-right:0">
         <div class="rl">${BUNDLE.title}${bulletList(INCLUDES.everything, false)}</div>
@@ -5025,6 +5079,14 @@ function openStore() {
 
   document.getElementById("store-body").innerHTML = buendel
     + `<div class="section-label">Einzeln</div>${einzelne}`
+    + `<div class="section-label">Extra, nicht im Bündel</div>
+       <div class="card" data-karte="switchPackage" style="margin-bottom:10px">
+         <div class="cardtitle">${SWITCH.title}${owns("switchPackage") ? ` <span class="freebadge">freigeschaltet</span>` : ""}</div>
+         ${bulletList(INCLUDES.switchPackage, owns("switchPackage"))}
+         ${owns("switchPackage") ? "" : `<button type="button" class="rowbtn" data-kaufen="switchPackage"
+           style="padding-left:0;padding-right:0"><div class="rl">Freischalten</div>
+           <span class="freebadge pro">${money(SWITCH.price)}</span></button>`}
+       </div>`
     + `<div class="section-label">Dauerhaft kostenlos</div>${bulletList(ALWAYS_FREE, true)}`
     + `<div class="note">Im Entwurf schalten die Knöpfe frei, ohne zu bezahlen. In der App
        übernimmt das StoreKit.</div>`;
@@ -5075,8 +5137,10 @@ function setPro(on) {
   // Rest des Schirms.
   renderStoreRow();
   renderReportRow();
+  renderWechselRow();
   renderCostLock();
   renderReminderLock();
+  if (document.getElementById("sheet-wp").classList.contains("on")) wpZeichnen();
 }
 
 function renderLimitNote() {
@@ -6612,8 +6676,353 @@ function renderAll() {
   renderLimitNote();
   renderStoreRow();
   renderReportRow();
+  renderWechselRow();
   renderCostLock();
   renderReminderLock();
+  if (document.getElementById("sheet-wp").classList.contains("on")) wpZeichnen();
+}
+
+/* ── 0.186.0 Wechsel-Paket ─────────────────────────────────────────────
+   Spiegelt `HeatLoadEstimate` und `OfferCheck` aus PulseCore (Regel 2) und
+   `App/WechselPaket.swift`. Jede Zahl sagt „geschätzt“ (Gründer, 6. Dezember
+   2026); vorn kein Fachwort außer „kW“. Ein Extra außerhalb des Bündels,
+   4,99 €, „Heizung im Blick“ inklusive. */
+const SWITCH = { id: "switchPackage", price: 4.99, title: "Wechsel-Paket",
+  text: "Wie groß muss deine Wärmepumpe ungefähr sein? Zählora schätzt es aus deinem Verbrauch, als Hilfe für das Gespräch. Berechnen und festlegen muss es der Fachbetrieb." };
+INCLUDES.switchPackage = ["Geschätzte Größe der Wärmepumpe aus deinem Verbrauch",
+  "Angebot gegenprüfen, mit fertigen Fragen", "Mappe für den Fachbetrieb",
+  "„Heizung im Blick“ inklusive"];
+
+const WP_ALTER = { younger15: { eta: 0.90, d: 0.05, label: "Jünger als 15 Jahre" },
+                   older:     { eta: 0.78, d: 0.05, label: "Älter" },
+                   unknown:   { eta: 0.85, d: 0.08, label: "Weiß nicht" } };
+const WP_JAZ = 3.4, WP_STROM_ANNAHME = 0.30;
+const WP = { schritt: "start", alter: "unknown", ofen: false, kalt: false, kaelte: "", mehr: false,
+             angebot: { kw: "", strom: "", jaz: "", waerme: "" } };
+
+function wpPasst(m) { return !!m && (m.kind === "gas" || m.kind === "heatingOil") && !m.measuresHeatPump; }
+
+function wetterHeiztage(st, y, mo) {
+  const s = wetterStation(st);
+  if (!s || !s.heiztage) return null;
+  const [ey, em] = WETTER.erster.split("-").map(Number);
+  const i = (y * 12 + mo - 1) - (ey * 12 + em - 1);
+  if (i < 0 || i >= s.heiztage.length) return null;
+  return s.heiztage[i];
+}
+/* Heizgradtage über 15 °C: je Monat G20/15 − 5 K × Heiztage, nach Tagen
+   aufgeteilt. Wie `DegreeDayTable.heatingDegreeDays15(over:station:)`. */
+function hgt15(st, from, to) {
+  if (between(from, to) <= 0) return null;
+  let sum = 0, cur = { ...from };
+  while (serial(cur.y, cur.m, cur.d) < serial(to.y, to.m, to.d)) {
+    const n = cur.m === 12 ? { y: cur.y + 1, m: 1, d: 1 } : { y: cur.y, m: cur.m + 1, d: 1 };
+    const ende = serial(n.y, n.m, n.d) < serial(to.y, to.m, to.d) ? n : to;
+    const g = wetterMonat(st, cur.y, cur.m), h = wetterHeiztage(st, cur.y, cur.m);
+    if (g === null || h === null) return null;
+    sum += Math.max(0, g - 5 * h) * between(cur, ende) / new Date(cur.y, cur.m, 0).getDate();
+    cur = ende;
+  }
+  return sum;
+}
+/* Zeiträume von Ablesung zu Ablesung, 20 bis 100 Tage, die letzten drei Jahre.
+   Wie `HeatLoadEstimate.samples`. */
+function wpProben(m, faktor) {
+  const reg = m.registers[0];
+  const grenze = serial(TODAY.y, TODAY.m, TODAY.d) - 365 * 3;
+  const tage = reg.readings.filter(r => serial(r.y, r.m, r.d) >= grenze
+                                     && serial(r.y, r.m, r.d) <= serial(TODAY.y, TODAY.m, TODAY.d));
+  const aus = [];
+  let start = tage[0];
+  for (const t of tage.slice(1)) {
+    const lang = between(start, t);
+    if (lang < 20) continue;
+    const a = start; start = t;
+    if (lang > 100) continue;
+    const c = consumption(reg, a, t);
+    if (!c || !c.complete || c.value < 0) continue;
+    aus.push({ from: { y: a.y, m: a.m, d: a.d }, to: { y: t.y, m: t.m, d: t.d }, kwh: c.value * faktor });
+  }
+  return aus;
+}
+function wpFit(proben, st) {
+  const z = [];
+  for (const p of proben) {
+    const t = between(p.from, p.to), g20 = gradtage(st, p.from, p.to), g = hgt15(st, p.from, p.to);
+    if (g20 === null || g === null || t <= 0) continue;
+    z.push({ t, g, y: p.kwh, jeTag: g20 / t });
+  }
+  if (z.length < 6) return null;
+  const sommer = z.filter(r => r.jeTag < 1).length, winter = z.filter(r => r.jeTag > 8).length;
+  if (!sommer || !winter) return null;
+  let stt = 0, sgg = 0, stg = 0, sty = 0, sgy = 0;
+  for (const r of z) { stt += r.t * r.t; sgg += r.g * r.g; stg += r.t * r.g; sty += r.t * r.y; sgy += r.g * r.y; }
+  const det = stt * sgg - stg * stg;
+  if (det <= 0) return null;
+  let a = (sty * sgg - sgy * stg) / det, k = (sgy * stt - sty * stg) / det;
+  if (a < 0) { a = 0; k = sgy / sgg; }
+  if (k < 0) { k = 0; a = sty / stt; }
+  if (k <= 0) return null;
+  const ist = z.map(r => r.y / r.t), soll = z.map(r => a + k * r.g / r.t);
+  const mittel = ist.reduce((s, x) => s + x, 0) / ist.length;
+  const gesamt = ist.reduce((s, x) => s + (x - mittel) ** 2, 0);
+  const rest = ist.reduce((s, x, i) => s + (x - soll[i]) ** 2, 0);
+  return { a, k, n: z.length, r2: gesamt > 0 ? Math.max(0, 1 - rest / gesamt) : 0, sommer, winter };
+}
+function wpJahrHGT(st) {
+  const [ey, em] = WETTER.erster.split("-").map(Number);
+  const s = wetterStation(st);
+  const letzter = ey * 12 + em - 1 + s.werte.length - 1;
+  const erstes = em === 1 ? ey : ey + 1, letztes = (letzter % 12) === 11 ? Math.floor(letzter / 12) : Math.floor(letzter / 12) - 1;
+  let summe = 0, jahre = 0;
+  for (let j = erstes; j <= letztes; j++) {
+    const h = hgt15(st, { y: j, m: 1, d: 1 }, { y: j + 1, m: 1, d: 1 });
+    if (h !== null) { summe += h; jahre++; }
+  }
+  return jahre ? summe / jahre : null;
+}
+const wpHalb = x => Math.round(x * 2) / 2, wpHundert = x => Math.round(x / 100) * 100;
+const wpKw = x => x.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+const wpZahl = (x, d = 0) => x.toLocaleString("de-DE", { maximumFractionDigits: d }).replace("-", "−");
+
+/* Das ganze Ergebnis, oder warum es keins gibt. */
+function wpRechnen() {
+  const m = METERS.find(x => x.id === histMeter);
+  if (!WETTER_ORT) return { fehlt: "wetter" };
+  const kandidaten = wetterStationen(WETTER_ORT.plz);
+  if (!kandidaten.length) return { fehlt: "wetter" };
+  const [st, km] = kandidaten[0];
+  if (!wetterStation(st).heiztage) return { fehlt: "wetter" };
+  const eigene = parseFloat(String(WP.kaelte).replace(",", "."));
+  let theta, quelle;
+  if (!isNaN(eigene) && eigene >= -35 && eigene <= 5) { theta = eigene; quelle = "selbst eingetragen"; }
+  else {
+    const k = kandidaten.find(([id]) => typeof wetterStation(id).auslegung === "number");
+    if (!k) return { fehlt: "wetter" };
+    theta = wetterStation(k[0]).auslegung;
+    quelle = `aus Tagesmitteln von ${wetterStation(k[0]).name} (${k[1]} km)`;
+  }
+  const angenommen = !(m.zZahl && m.brennwert) || m.kind === "heatingOil";
+  const faktor = m.kind === "heatingOil" ? 10 : (m.zZahl && m.brennwert ? m.zZahl * m.brennwert : 0.95 * 10.5);
+  const proben = wpProben(m, faktor);
+  const s = wpFit(proben, st), jahr = wpJahrHGT(st);
+  if (!s || jahr === null) return { fehlt: "ablesungen", n: proben.length };
+  const A = WP_ALTER[WP.alter];
+  const H = e => s.k * e / 24;
+  const unten = H(A.eta - A.d) * (15 - theta), oben = H(Math.min(A.eta + A.d, 0.99)) * (20 - theta);
+  const brenn = s.a * 365 + s.k * jahr, waerme = brenn * A.eta;
+  let wort, satz, gut = false;
+  if (WP.ofen || WP.kalt) {
+    wort = "Eher zu niedrig";
+    satz = WP.ofen ? "Weil noch etwas anderes mitheizt, braucht dein Haus wahrscheinlich mehr, als die Ablesungen zeigen."
+                   : "Räume, die du heute nicht heizt, brauchen später zusätzlich Wärme.";
+  } else if (s.n >= 12 && s.sommer >= 2 && s.winter >= 2 && s.r2 >= 0.9) {
+    wort = "Ziemlich verlässlich"; gut = true;
+    satz = `Deine Ablesungen über ${s.n} Monate, mit Sommer und Winter, passen gut zusammen.`;
+  } else {
+    wort = "Noch unsicher";
+    satz = s.n < 12 ? "Mit jedem Monat, den du abliest, wird die Schätzung genauer."
+                    : "Deine Monate passen nicht gut zusammen. Vielleicht fehlt eine Ablesung oder das Haus stand zeitweise leer.";
+  }
+  const strom = METERS.find(x => x.kind === "electricity");
+  const preis = strom && strom.price ? strom.price : WP_STROM_ANNAHME;
+  const lo = wpHalb(unten), hi = wpHalb(oben);
+  return { s, st, km, theta, quelle, A, H: H(A.eta), lo, hi, brenn, waerme, wort, satz, gut, angenommen,
+           proben, preis, preisAngenommen: !(strom && strom.price),
+           kosten: [wpHundert(waerme * (1 - A.d) / WP_JAZ * preis), wpHundert(waerme * (1 + A.d) / WP_JAZ * preis)],
+           tabelle: [wpHalb(waerme / 1800), wpHalb(waerme / 1500)],
+           satzVorn: `Geschätzt braucht dein Haus an sehr kalten Tagen etwa ${wpKw(lo)} bis ${wpKw(hi)} kW Heizleistung.` };
+}
+
+/* Wie `OfferCheck.check`. */
+function wpBefunde(r) {
+  const z = t => { const v = parseFloat(String(t).replace(/\./g, "").replace(",", ".")); return v > 0 ? v : null; };
+  const kw = z(WP.angebot.kw), strom = z(WP.angebot.strom), jaz = z(WP.angebot.jaz), waerme = z(WP.angebot.waerme);
+  const bereich = `${wpKw(r.lo)} bis ${wpKw(r.hi)} kW`, w = wpZahl(wpHundert(r.waerme));
+  const aus = [];
+  if (kw) {
+    const k = wpKw(kw);
+    if (kw > r.hi * 1.15) aus.push({ passt: false,
+      text: `Das Angebot rechnet mit ${k} kW. Das ist deutlich mehr als unsere Schätzung aus deinem Verbrauch (${bereich}). Eine zu große Wärmepumpe schaltet oft an und aus und braucht dann mehr Strom.`,
+      frage: `Aus meinem Verbrauch geschätzt komme ich auf etwa ${bereich}. Wie kommen Sie auf ${k} kW?` });
+    else if (kw < r.lo * 0.85) aus.push({ passt: false,
+      text: `Das Angebot rechnet mit ${k} kW. Das ist weniger als unsere Schätzung aus deinem Verbrauch (${bereich}). An sehr kalten Tagen müsste dann öfter der elektrische Heizstab helfen.`,
+      frage: `Aus meinem Verbrauch geschätzt komme ich auf etwa ${bereich}. Reichen ${k} kW an sehr kalten Tagen, und wie oft läuft dann der Heizstab?` });
+    else aus.push({ passt: true, text: `${k} kW passen zu unserer Schätzung.` });
+  }
+  if (strom) {
+    const soll = (waerme || r.waerme) / (jaz || WP_JAZ), s = wpZahl(strom);
+    if (strom < soll * 0.8) aus.push({ passt: false,
+      text: `${s} kWh Strom im Jahr sind wenig für dein Haus. Mit einer durchschnittlichen Wärmepumpe wären es nach unserer Schätzung eher ${wpZahl(wpHundert(soll))} kWh.`,
+      frage: `Sie rechnen mit ${s} kWh Strom im Jahr. Mein Haus braucht geschätzt etwa ${w} kWh Wärme. Mit welchen Annahmen kommen Sie auf den Stromverbrauch?` });
+    else aus.push({ passt: true, text: `${s} kWh Strom im Jahr passen zu unserer Schätzung.` });
+  }
+  if (waerme && Math.abs(waerme / r.waerme - 1) > 0.15) aus.push({ passt: false,
+    text: `Das Angebot geht von ${wpZahl(waerme)} kWh Wärme im Jahr aus, aus deinem Verbrauch geschätzt sind es etwa ${w} kWh.`,
+    frage: `Aus meinem gemessenen Verbrauch geschätzt brauche ich etwa ${w} kWh Wärme im Jahr. Von welchem Wert gehen Sie aus?` });
+  if (jaz && jaz > WP_JAZ + 0.5) aus.push({ passt: false,
+    text: `Eine Jahresarbeitszahl von ${wpKw(jaz)} liegt über dem, was Wärmepumpen in bestehenden Häusern im Mittel erreichen (etwa 3,4).`,
+    frage: `Sie rechnen mit einer Jahresarbeitszahl von ${wpKw(jaz)}. Unter welchen Annahmen, insbesondere mit welcher Vorlauftemperatur?` });
+  return aus;
+}
+
+const WP_HINWEIS = `<div class="wp-hinweis" data-wp-hinweis>Alle Zahlen hier sind geschätzt. Sie sind eine Hilfe, keine Planung.
+  Wie groß deine Wärmepumpe sein muss, berechnet und legt der Fachbetrieb fest. Für unsere Schätzungen übernehmen wir keine Gewähr.</div>`;
+
+function openWechselPaket() { WP.schritt = "start"; wpZeichnen(); openSheet("sheet-wp"); }
+
+function wpZeichnen() {
+  const body = document.getElementById("wp-body"), titel = document.getElementById("wp-title");
+  const m = METERS.find(x => x.id === histMeter);
+  const brenn = m && m.kind === "heatingOil" ? "Heizöl" : "Gas";
+  const knopf = (text, ziel, zweit) => `<button type="button" class="save${zweit ? " wp-zweit" : ""}" data-wp="${ziel}"
+      style="--c:var(--tint);--c-ink:var(--tint-ink);margin-top:10px">${text}</button>`;
+  const frage = (text, feld, wahl, an) => `<div class="wp-frage"><div class="wp-frage-t">${text}</div><div class="wp-wahl">
+      ${wahl.map(([w, t]) => `<button type="button" data-wp-feld="${feld}" data-wp-wert="${w}"
+        aria-pressed="${w === an}" class="${w === an ? "an" : ""}">${t}</button>`).join("")}</div></div>`;
+  let html = "";
+  if (WP.schritt === "start") {
+    titel.textContent = "Wechsel-Paket";
+    html = `<h3 class="wp-gross">Wie groß muss deine Wärmepumpe sein?</h3>
+      <p class="wp-text">Zählora schätzt es aus deinem ${brenn}verbrauch und dem Wetter an deinem Ort. Damit verstehst du Angebote besser und weißt, was du fragen kannst.</p>
+      ${WP_HINWEIS}
+      <details class="wp-mehr"><summary>Mehr dazu</summary>
+        <p><b>Was du hier bekommst.</b> Eine Schätzung aus deinen eigenen Ablesungen und dem Wetter an deinem Ort. Sie zeigt einen Bereich von bis, weil der Verbrauch der alten Heizung nicht alles über dein Haus verrät.</p>
+        <p><b>Was du hier nicht bekommst.</b> Keine Heizlastberechnung, wie sie der Fachbetrieb macht, keine Planung, keine Beratung und keine Empfehlung für ein Gerät. Die Zahlen sind keine Zusage, wie groß deine Wärmepumpe sein muss oder was sie im Betrieb kostet. Für Auswahl, Einbau und Förderung zählt allein die Berechnung des Fachbetriebs.</p>
+        <p><b>Wie gut die Zahlen sind.</b> So gut wie deine Ablesungen und Angaben. Fehlen Monate, heizt ein Kaminofen mit oder war das Haus zeitweise leer, liegt die Schätzung daneben. Die App sagt dir, wo sie unsicher ist.</p>
+      </details>
+      ${knopf(owns("switchPackage") ? "Los geht’s" : `Los geht’s · ${money(SWITCH.price)}`, "fragen")}`;
+  } else if (WP.schritt === "fragen") {
+    titel.textContent = "Drei Fragen";
+    const ort = WETTER_ORT && wetterStationen(WETTER_ORT.plz)[0];
+    html = frage("Wie alt ist deine Heizung?", "alter",
+                 Object.entries(WP_ALTER).map(([k, v]) => [k, v.label]), WP.alter)
+      + frage("Heizt ein Kaminofen oder etwas anderes mit?", "ofen", [["ja", "Ja"], ["nein", "Nein"]], WP.ofen ? "ja" : "nein")
+      + frage("Gibt es Räume, die du heute nicht heizt, später aber warm haben willst?", "kalt",
+              [["ja", "Ja"], ["nein", "Nein"]], WP.kalt ? "ja" : "nein")
+      + (ort ? `<div class="note">Wetter von ${wetterStation(ort[0]).name}, ${ort[1]} km entfernt.</div>`
+             : `<button type="button" class="wetter-ort" data-wetter-ort>Postleitzahl eintragen, damit Zählora das Wetter an deinem Ort kennt</button>`)
+      + knopf("Schätzen", "ergebnis");
+  } else if (WP.schritt === "ergebnis") {
+    titel.textContent = "Ergebnis";
+    const r = wpRechnen();
+    if (r.fehlt === "wetter") {
+      html = `<div class="wp-leer" data-wp-leer><b>Das Wetter an deinem Ort fehlt noch</b><p>Trag die Postleitzahl ein. Dann lädt Zählora die Wetterwerte deiner Gegend.</p></div>
+        <button type="button" class="wetter-ort" data-wetter-ort>Postleitzahl eintragen</button>`;
+    } else if (r.fehlt) {
+      html = `<div class="wp-leer" data-wp-leer><b>Noch zu wenige Ablesungen</b><p>Zählora hat ${r.n} Zeiträume mit Ablesungen. Für die Schätzung braucht es mehr, mit Sommer und Winter, am besten einmal im Monat abgelesen.</p></div>`;
+    } else {
+      html = `<div class="card wp-karte"><p class="wp-satz" data-wp-satz>${r.satzVorn}</p>
+          <p class="wp-leise">Die genaue Größe berechnet und legt der Fachbetrieb fest. Steht in einem Angebot eine ganz andere Zahl, frag nach.</p></div>
+        <div class="card wp-karte wp-sicher" data-wp-sicher><span class="wp-punkt" style="background:${r.gut ? "var(--green, #2F8B57)" : "#C98410"}"></span>
+          <div><b>${r.wort}</b><p class="wp-leise">${r.satz}</p></div></div>
+        <div class="card wp-karte" data-wp-kosten><p class="wp-satz klein">Strom für die Wärmepumpe kostet dich geschätzt ${wpZahl(r.kosten[0])} bis ${wpZahl(r.kosten[1])} € im Jahr.</p>
+          <p class="wp-leise">${r.preisAngenommen ? "Gerechnet mit angenommenen 30 Cent je kWh" : "Gerechnet mit deinem Strompreis aus Zählora"} und einer durchschnittlichen Wärmepumpe. Was es wirklich kostet, hängt vom Gerät, vom Einbau und vom Winter ab.</p></div>
+        <details class="wp-mehr"><summary>Wie kommt die Zahl zustande?</summary>
+          <p>Zählora nimmt deine Ablesungen und schaut, wie kalt es in diesen Wochen an deinem Ort war. Im Sommer heizt du nicht, da bleibt nur warmes Wasser. Im Winter steigt der Verbrauch mit jedem Grad, das es draußen kälter ist. Daraus schätzt Zählora, wie viel dein Haus an einem sehr kalten Tag in deiner Gegend braucht. Weil die alte Heizung nicht alles über dein Haus verrät, kommt ein Bereich heraus und keine einzelne Zahl.</p>
+          <details class="wp-mehr" data-wp-fach><summary>Für Fachleute</summary>
+            <dl class="wp-fach">
+              <dt>Zeiträume</dt><dd>${r.s.n}, davon ${r.s.sommer} im Sommer und ${r.s.winter} im Winter</dd>
+              <dt>Sockel</dt><dd>${wpZahl(r.s.a, 1)} kWh je Tag (Warmwasser, geschätzt)</dd>
+              <dt>Steigung</dt><dd>${wpZahl(r.s.k, 1)} kWh je Kelvin und Tag, Heizgrenze 15 °C</dd>
+              <dt>Bestimmtheitsmaß</dt><dd>${wpZahl(r.s.r2, 2)}</dd>
+              <dt>Nutzungsgrad angenommen</dt><dd>${wpZahl(r.A.eta * 100)} % ± ${wpZahl(r.A.d * 100)}</dd>
+              <dt>Wärmeverlust geschätzt</dt><dd>${wpZahl(r.H * 1000)} W je Kelvin</dd>
+              <dt>Sehr kalte Tage</dt><dd>${wpZahl(r.theta, 1)} °C, ${r.quelle}</dd>
+              <dt>Spanne</dt><dd>Innen 15 bis 20 °C: ${wpKw(r.lo)} bis ${wpKw(r.hi)} kW</dd>
+              <dt>Gegenprobe Tabellenmethode</dt><dd>${wpKw(r.tabelle[0])} bis ${wpKw(r.tabelle[1])} kW (Wärme je Jahr ÷ 1.800 bis 1.500 h)</dd>
+              <dt>Brennstoff je Jahr</dt><dd>${wpZahl(r.brenn)} kWh${r.angenommen ? ", Heizwert angenommen" : ""}</dd>
+            </dl>
+            <label class="wp-feld">Eigener Wert für sehr kalte Tage <input class="field" inputmode="decimal" data-wp-kaelte value="${WP.kaelte}" placeholder="°C"></label>
+            <p class="wp-leise">Keine Heizlastberechnung nach DIN EN 12831. Wetter: Deutscher Wetterdienst, CC BY 4.0; Wert für sehr kalte Tage von Zählora aus Tagesmitteln 1995 bis 2012 abgeleitet, kein amtlicher Normwert.</p>
+          </details>
+        </details>
+        ${knopf("Angebot gegenprüfen", "angebot")}${knopf("Mappe für den Fachbetrieb", "mappe", true)}`;
+    }
+  } else if (WP.schritt === "angebot") {
+    titel.textContent = "Angebot prüfen";
+    const feld = (was, wo, k, einheit) => `<label class="wp-feld"><span><b>${was}</b><small>${wo}</small></span>
+      <span><input class="field" inputmode="decimal" data-wp-angebot="${k}" value="${WP.angebot[k]}" placeholder="leer"> ${einheit}</span></label>`;
+    html = `<div class="section-label">Aus dem Angebot</div>
+      ${feld("Heizleistung", "Steht meist bei „Heizlast“ oder „Leistung bei A−7/W35“.", "kw", "kW")}
+      ${feld("Strom im Jahr", "Bei „Jahresstrombedarf“. Was nicht drinsteht, lässt du leer.", "strom", "kWh")}
+      <details class="wp-mehr"><summary>Weitere Zahlen aus dem Angebot</summary>
+        ${feld("Jahresarbeitszahl", "Abgekürzt „JAZ“.", "jaz", "")}
+        ${feld("Wärme im Jahr", "Manchmal „Wärmebedarf“ genannt.", "waerme", "kWh")}
+      </details>
+      <div id="wp-befunde"></div>`;
+  } else if (WP.schritt === "mappe") {
+    titel.textContent = "Mappe";
+    const r = wpRechnen();
+    const fragen = wpBefunde(r).filter(b => b.frage).map(b => b.frage).concat([
+      `Aus meinem Verbrauch geschätzt komme ich auf etwa ${wpKw(r.lo)} bis ${wpKw(r.hi)} kW. Mit welcher Heizlast rechnen Sie, und haben Sie sie raumweise berechnet?`,
+      "Mit welcher Vorlauftemperatur rechnen Sie an sehr kalten Tagen, und reichen meine Heizkörper dafür?",
+      "Wie viele Stunden im Jahr läuft voraussichtlich der elektrische Heizstab?",
+      "Unter welchen Annahmen ist die Jahresarbeitszahl gerechnet?"]);
+    html = `<p class="wp-text">Drei Seiten für den Fachbetrieb: vorn das Wichtigste in einfachen Worten, dahinter deine Ablesungen, der Rechenweg und die Fragen aus dem Angebot. Name, Adresse und Telefon stehen nicht drin.</p>
+      ${WP_HINWEIS}
+      <div class="wp-papier" data-wp-papier>
+        <b>Mappe für den Fachbetrieb</b><small>Seite 1 von 3</small>
+        <p>${r.satzVorn}</p>
+        <p>Heizung bisher: ${brenn}, ${r.A.label.toLowerCase()} · Postleitzahl ${WETTER_ORT ? WETTER_ORT.plz : "–"}</p>
+        <p>Wärme im Jahr, geschätzt: etwa ${wpZahl(wpHundert(r.waerme))} kWh · ${r.wort}</p>
+        <p class="wp-klein">Diese Mappe fasst gemessene Verbräuche und eine daraus abgeleitete Schätzung der Heizlast zusammen. Grundlage sind die Ablesungen und Angaben der Bewohner und Monatswerte des Deutschen Wetterdienstes (CC BY 4.0). Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Sie dient nur als Hilfe für das Gespräch. Heizlast und Größe der Wärmepumpe berechnet und legt der Fachbetrieb fest. Alle Angaben sind Schätzwerte, ohne Gewähr.</p>
+        <b>Seite 3: Fragen an Sie</b>
+        <ol>${fragen.map(f => `<li>${f}</li>`).join("")}</ol>
+      </div>
+      <button type="button" class="save" style="--c:var(--tint);--c-ink:var(--tint-ink)" data-wp-teilen>Mappe teilen oder sichern</button>
+      <div class="note">In der App öffnet sich hier das Teilen-Blatt mit der PDF-Datei. Im Entwurf passiert nichts.</div>`;
+  }
+  body.innerHTML = html;
+  if (WP.schritt === "angebot") wpBefundeZeichnen();
+}
+
+function wpBefundeZeichnen() {
+  const host = document.getElementById("wp-befunde");
+  if (!host) return;
+  const r = wpRechnen();
+  if (r.fehlt) { host.innerHTML = ""; return; }
+  const b = wpBefunde(r);
+  host.innerHTML = b.length ? `<div class="section-label">Gegen unsere Schätzung</div>
+    ${b.map(x => `<div class="card wp-karte" data-wp-befund="${x.passt ? "passt" : "frag"}">
+      <b style="color:${x.passt ? "var(--green, #2F8B57)" : "#9A5B00"}">${x.passt ? "Passt" : "Frag nach"}</b>
+      <p>${x.text}</p>${x.frage ? `<p class="wp-leise"><i>„${x.frage}“</i></p>` : ""}</div>`).join("")}
+    <div class="note">Zählora vergleicht das Angebot nur mit seiner Schätzung. Ob ein Angebot gut ist, sagt es nicht. Berechnen und festlegen muss das der Fachbetrieb.</div>` : "";
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-wp], [data-wp-feld], #wp-row");
+  if (!t) return;
+  if (t.id === "wp-row") return openWechselPaket();
+  if (t.dataset.wpFeld) {
+    const w = t.dataset.wpWert;
+    if (t.dataset.wpFeld === "alter") WP.alter = w; else WP[t.dataset.wpFeld] = w === "ja";
+    return wpZeichnen();
+  }
+  const ziel = t.dataset.wp;
+  if (ziel === "fragen" && !owns("switchPackage")) return openPaywall("switchPackage", "sheet-wp");
+  WP.schritt = ziel;
+  wpZeichnen();
+  document.getElementById("wp-body").scrollTop = 0;
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.wpAngebot) { WP.angebot[t.dataset.wpAngebot] = t.value; wpBefundeZeichnen(); }
+  if (t.dataset && "wpKaelte" in t.dataset) { WP.kaelte = t.value; }
+});
+document.addEventListener("change", e => {
+  if (e.target.dataset && "wpKaelte" in e.target.dataset) wpZeichnen();
+});
+
+function renderWechselRow() {
+  const box = document.getElementById("wp-row-box");
+  if (!box) return;
+  const m = METERS.find(x => x.id === histMeter);
+  const zeigen = wpPasst(m);
+  box.style.display = zeigen ? "" : "none";
+  const badge = document.getElementById("wp-badge");
+  badge.textContent = owns("switchPackage") ? "" : price("switchPackage");
+  badge.style.display = owns("switchPackage") ? "none" : "";
 }
 
 /* Das Wasserzeichen steht am Weg zum Bericht, bevor jemand ihn verschickt —

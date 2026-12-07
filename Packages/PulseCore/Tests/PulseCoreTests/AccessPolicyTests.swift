@@ -233,7 +233,8 @@ final class AccessPolicyTests: XCTestCase {
         XCTAssertFalse(AccessPolicy(.none).canSeeWeatherAdjusted)
         XCTAssertTrue(AccessPolicy(Entitlement([.heatingInsight])).canSeeWeatherAdjusted)
         XCTAssertTrue(AccessPolicy(.everything).canSeeWeatherAdjusted, "Auch wer das Bündel schon hat")
-        for product in ProductID.allCases where product != .heatingInsight && product != .everything {
+        for product in ProductID.allCases
+        where product != .heatingInsight && product != .everything && product != .switchPackage {
             XCTAssertFalse(AccessPolicy(Entitlement([product])).canSeeWeatherAdjusted,
                            "\(product) darf „Heizung im Blick“ nicht mit freischalten")
         }
@@ -241,6 +242,29 @@ final class AccessPolicyTests: XCTestCase {
         XCTAssertEqual(ProductID.heatingInsight.storeIdentifier, "de.karjoth.pulsemeter.heatinginsight")
         XCTAssertEqual(approx(ProductID.heatingInsight.suggestedPrice), 1.99, accuracy: 0.001)
         XCTAssertTrue(ProductID.individually.contains(.heatingInsight))
+    }
+
+    /// Wechsel-Paket (0.186.0): 4,99 €, ein Extra außerhalb des Bündels, mit
+    /// „Heizung im Blick“ inklusive. Entschieden vom Gründer am 6. Dezember 2026.
+    func testSwitchPackageIsAnExtraOutsideTheBundle() {
+        XCTAssertFalse(AccessPolicy(.none).canEstimateHeatLoad)
+        XCTAssertTrue(AccessPolicy(Entitlement([.switchPackage])).canEstimateHeatLoad)
+        XCTAssertFalse(AccessPolicy(.everything).canEstimateHeatLoad, "Nicht im Bündel")
+        XCTAssertTrue(AccessPolicy(Entitlement([.switchPackage])).canSeeWeatherAdjusted,
+                      "„Heizung im Blick“ ist enthalten")
+        XCTAssertFalse(AccessPolicy(Entitlement([.switchPackage])).canCompareHeating)
+        for product in ProductID.allCases where product != .switchPackage {
+            XCTAssertFalse(AccessPolicy(Entitlement([product])).canEstimateHeatLoad,
+                           "\(product) darf das Wechsel-Paket nicht mit freischalten")
+        }
+        XCTAssertFalse(ProductID.individually.contains(.switchPackage))
+        XCTAssertFalse(ProductID.everything.includes.contains("Wechsel-Paket"))
+        XCTAssertEqual(ProductID.switchPackage.storeIdentifier, "de.karjoth.pulsemeter.switchpackage")
+        XCTAssertEqual(approx(ProductID.switchPackage.suggestedPrice), 4.99, accuracy: 0.001)
+        let zurueck = Entitlement(storageValue: Entitlement([.switchPackage]).storageValue)
+        XCTAssertTrue(zurueck.owns(.switchPackage))
+        XCTAssertTrue(ProductID.switchPackage.explanation.contains("schätzt"))
+        XCTAssertTrue(ProductID.switchPackage.explanation.contains("Fachbetrieb"))
     }
 
     /// Was als dauerhaft kostenlos beworben wird, darf kein Kauf sein.

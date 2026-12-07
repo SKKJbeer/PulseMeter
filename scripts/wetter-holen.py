@@ -125,7 +125,7 @@ def lies_monat(text: str, monat: str) -> dict:
         teile = [t.strip() for t in zeile.split(";")]
         if len(teile) < 9:
             raise Fehler(f"{monat}: Zeile mit {len(teile)} Feldern: {zeile!r}")
-        sid, breite, laenge, name, mon_feld, tage, gt, _heiztage, mittel = teile[:9]
+        sid, breite, laenge, name, mon_feld, tage, gt, heiztage, mittel = teile[:9]
         if mon_feld != monat.replace("-", ""):
             raise Fehler(f"{monat}: Zeile gehört zu {mon_feld}")
         if int(tage) != tage_soll:
@@ -140,10 +140,32 @@ def lies_monat(text: str, monat: str) -> dict:
         for v in (wert, mw):
             if v is not None and not 0 <= v <= MAX_GRADTAGE:
                 raise Fehler(f"{monat}: {sid} hat {v} Gradtage")
-        zeilen[sid] = (name, float(breite), float(laenge), wert, mw)
+        ht = zahl(heiztage)
+        if ht is not None and not 0 <= ht <= tage_soll:
+            raise Fehler(f"{monat}: {sid} hat {ht} Heiztage")
+        # Ohne Gradtage keine Heiztage: Sonst stünde ein halber Monat da.
+        zeilen[sid] = (name, float(breite), float(laenge), wert, mw, None if wert is None else ht)
     if zeitraum is None:
         raise Fehler(f"{monat}: Kopfzeile mit dem Mittelwert-Zeitraum fehlt")
     return {"zeitraum": zeitraum, "zeilen": zeilen}
+
+
+def auslegung_lesen() -> dict:
+    """Kennung → Grad aus `daten/wetter/auslegung.csv`; leer, wenn die Datei fehlt."""
+    datei = ARCHIV / "auslegung.csv"
+    if not datei.exists():
+        return {}
+    werte = {}
+    for zeile in datei.read_text(encoding="utf-8").splitlines():
+        if not zeile.strip() or zeile.startswith("#"):
+            continue
+        sid, grad, _tage = zeile.split(";")
+        if grad:
+            v = float(grad)
+            if not -35 <= v <= 5:
+                raise Fehler(f"auslegung.csv: {sid} hat {v} Grad")
+            werte[sid] = v
+    return werte
 
 
 def monate_von(erster: str, letzter: str) -> list[str]:
@@ -338,7 +360,11 @@ def bauen(offline: bool = False) -> tuple[dict, dict, dict]:
         stationen.append({"id": sid, "name": k[0] if k else schoener_name(name),
                           "lat": breite, "lon": laenge, "hoehe": k[1] if k else None})
 
-    werte = [[gelesen[m]["zeilen"].get(sid, (None,) * 4)[3] for sid in ids] for m in monate]
+    werte = [[gelesen[m]["zeilen"].get(sid, (None,) * 6)[3] for sid in ids] for m in monate]
+    # Heiztage je Monat (0.186.0, Wechsel-Paket): Damit rechnet die App die
+    # Heizgradtage über 15 °C, HGT15 = G20/15 − 5 K × Heiztage.
+    heiztage = [[gelesen[m]["zeilen"].get(sid, (None,) * 6)[5] for sid in ids] for m in monate]
+    auslegung = auslegung_lesen()
     # Mittel je Kalendermonat: aus der jüngsten Datei dieses Kalendermonats,
     # damit alle zwölf Werte denselben Zeitraum beschreiben, soweit der DWD es tut.
     mittel = [[None] * 12 for _ in ids]
@@ -362,6 +388,10 @@ def bauen(offline: bool = False) -> tuple[dict, dict, dict]:
         "stationen": stationen,
         "monate": werte,
         "mittel": mittel,
+        "heiztage": heiztage,
+        # Temperatur sehr kalter Tage je Station, aus `daten/wetter/auslegung.csv`
+        # (`scripts/auslegung-holen.py`). Kein amtlicher Normwert.
+        "auslegung": [auslegung.get(sid) for sid in ids],
     }
 
     juengste = range(max(0, len(monate) - AKTIV_MONATE), len(monate))
@@ -492,10 +522,12 @@ def selbsttest() -> int:
         (z["00433"][3] == 671.6, "Berlin-Tempelhof, Januar 2026: 671,6 Gradtage"),
         (z["01420"][3] == 589.9, "Frankfurt/Main, Januar 2026: 589,9 Gradtage"),
         (z["00096"][4] is None, "-999.9 im Mittel wird zu „kein Wert“"),
+        (z["00433"][5] == 31, "Berlin-Tempelhof, Januar 2026: 31 Heiztage"),
     ]
     for kaputt, erwartet in [("00433;52.47;13.40;X;202601;30;671.6;31;544.9", "Tage"),
                              ("00433;52.47;13.40;X;202601;31;1671.6;31;544.9", "Gradtage"),
-                             ("00433;52.47;13.40;X;202512;31;671.6;31;544.9", "gehört zu")]:
+                             ("00433;52.47;13.40;X;202512;31;671.6;31;544.9", "gehört zu"),
+                             ("00433;52.47;13.40;X;202601;31;671.6;32;544.9", "Heiztage")]:
         try:
             lies_monat("#Mittelwert 2016-2025\n" + kaputt, "2026-01")
             pruefungen.append((False, f"Kaputte Zeile ({erwartet}) wird abgewiesen"))

@@ -75,6 +75,8 @@ public struct DegreeDayTable: Hashable, Sendable {
         case rowLength(month: String, expected: Int, found: Int)
         case valueOutOfRange(station: String, value: Double)
         case badMeans(station: String)
+        case badHeatingDays
+        case badDesignTemperature
     }
 
     public let stations: [Station]
@@ -90,6 +92,60 @@ public struct DegreeDayTable: Hashable, Sendable {
     /// Je Station die zwölf Monatsmittel der zehn Jahre vor der Datei.
     private let means: [[Decimal?]]
     private let position: [String: Int]
+    /// Heiztage je Monat und Station (Tage unter 15 °C), gleiche Form wie
+    /// `values`. Seit 0.186.0 in der Datei; ältere Dateien haben sie nicht,
+    /// dann bleibt das Wechsel-Paket ohne Rechnung statt mit einer falschen.
+    private let heatingDayValues: [[Decimal?]]?
+    /// Je Station die Temperatur „sehr kalter Tage“, abgeleitet aus
+    /// DWD-Tagesmitteln (`scripts/auslegung-holen.py`). Kein amtlicher Normwert.
+    private let designValues: [Decimal?]?
+
+    init(stations: [Station], firstMonth: Month, lastMonth: Month, source: String,
+         values: [[Decimal?]], means: [[Decimal?]], position: [String: Int],
+         heatingDayValues: [[Decimal?]]? = nil, designValues: [Decimal?]? = nil) {
+        self.stations = stations
+        self.firstMonth = firstMonth
+        self.lastMonth = lastMonth
+        self.source = source
+        self.values = values
+        self.means = means
+        self.position = position
+        self.heatingDayValues = heatingDayValues
+        self.designValues = designValues
+    }
+
+    /// Ob die Datei Heiztage trägt. Ohne sie lassen sich keine Heizgradtage
+    /// über 15 °C bilden, und das Wechsel-Paket rechnet nicht.
+    public var hasHeatingDays: Bool { heatingDayValues != nil }
+
+    /// Tage unter 15 °C Tagesmittel in einem Monat an einer Station.
+    public func heatingDays(station id: String, month: Month) -> Decimal? {
+        guard let heatingDayValues, let s = position[id], month >= firstMonth, month <= lastMonth else { return nil }
+        return heatingDayValues[month.index - firstMonth.index][s]
+    }
+
+    /// Die Temperatur sehr kalter Tage an einer Station, `nil` ohne Wert.
+    ///
+    /// Gebildet wie die Norm-Außentemperatur (tiefstes Zweitagesmittel, das
+    /// in 20 Jahren zehnmal erreicht wird), aber aus eigenen Daten: kein
+    /// amtlicher Normwert. Die App sagt das dazu.
+    public func designTemperature(station id: String) -> Decimal? {
+        guard let designValues, let s = position[id] else { return nil }
+        return designValues[s]
+    }
+
+    /// Heizgradtage über 15 °C (HGT15) in einem Zeitraum.
+    ///
+    /// Aus den VDI-3807-Gradtagen G20/15 minus 5 K je Heiztag: dieselben Tage,
+    /// aber bis zur Heizgrenze statt bis 20 °C. Dagegen wird im Wechsel-Paket
+    /// gerechnet, weil die Steigung dann die Wärme je Kelvin unter der
+    /// Heizgrenze ist und nicht ein Mittel aus Heizen und freien Gewinnen.
+    public func heatingDegreeDays15(over range: DayRange, station id: String) -> Decimal? {
+        sumMonthly(over: range) { m in
+            guard let g = value(station: id, month: m), let h = heatingDays(station: id, month: m) else { return nil }
+            return Swift.max(0, g - 5 * h)
+        }
+    }
 
     /// Höchster plausibler Monatswert. Die Zugspitze kommt im Januar auf
     /// rund 1.070; mit Luft nach oben, aber weit unter dem, was ein Tippfehler
@@ -144,6 +200,11 @@ public struct DegreeDayTable: Hashable, Sendable {
         return lastMonth >= current.lastMonth
             && firstMonth <= current.firstMonth
             && stations.count * 10 >= current.stations.count * 9
+            // Nie rückwärts, auch nicht bei den Feldern: Eine Datei ohne
+            // Heiztage oder ohne Wert für sehr kalte Tage nähme dem
+            // Wechsel-Paket seine Grundlage (0.186.0).
+            && (hasHeatingDays || !current.hasHeatingDays)
+            && (designValues != nil || current.designValues == nil)
     }
 
     /// Gradtage eines Monats an einer Station, `nil` wenn nicht gemessen.
@@ -237,8 +298,31 @@ extension DegreeDayTable {
             return try zeile.map { try checked($0, station: stations[j].id) }
         }
 
+        var heiztage: [[Decimal?]]?
+        if let roheTage = roh.heiztage {
+            guard roheTage.count == werte.count else { throw Problem.badHeatingDays }
+            heiztage = try roheTage.map { zeile in
+                guard zeile.count == stations.count else { throw Problem.badHeatingDays }
+                return try zeile.map { w in
+                    guard let w else { return nil }
+                    guard w.isFinite, (0...31).contains(w) else { throw Problem.badHeatingDays }
+                    return Decimal(Int(w.rounded()))
+                }
+            }
+        }
+        var auslegung: [Decimal?]?
+        if let roheWerte = roh.auslegung {
+            guard roheWerte.count == stations.count else { throw Problem.badDesignTemperature }
+            auslegung = try roheWerte.map { w in
+                guard let w else { return nil }
+                guard w.isFinite, (-35...5).contains(w) else { throw Problem.badDesignTemperature }
+                return Decimal((w * 10).rounded()) / 10
+            }
+        }
+
         return DegreeDayTable(stations: stations, firstMonth: erster, lastMonth: stand,
-                              source: roh.quelle, values: werte, means: mittel, position: position)
+                              source: roh.quelle, values: werte, means: mittel, position: position,
+                              heatingDayValues: heiztage, designValues: auslegung)
     }
 
     /// Auf eine Nachkommastelle, wie der DWD sie liefert. `Double` → `Decimal`
@@ -260,6 +344,9 @@ extension DegreeDayTable {
         let stationen: [RohStation]
         let monate: [[Double?]]
         let mittel: [[Double?]]
+        /// Seit 0.186.0, für ältere Dateien optional.
+        let heiztage: [[Double?]]?
+        let auslegung: [Double?]?
     }
 
     private struct RohStation: Decodable {
@@ -462,33 +549,63 @@ public enum WeatherAdjustment {
 /// Verbrauch = Sockel × Tage + k × Gradtage, aus den eigenen Ablesungen.
 ///
 /// `k` sagt, was ein Gradtag in diesem Haus kostet, unabhängig vom Winter.
-/// Daraus folgt die Heizlast, die das Wechsel-Paket für die Größe einer
-/// Wärmepumpe braucht. Gerechnet wird erst mit Sommer und Winter in den
-/// Daten: Aus Wintermonaten allein lassen sich Sockel und Heizen nicht
-/// trennen, die Gerade kippt beliebig.
+/// Gerechnet wird erst mit Sommer und Winter in den Daten: Aus Wintermonaten
+/// allein lassen sich Sockel und Heizen nicht trennen, die Gerade kippt
+/// beliebig.
+///
+/// **Gegen welche Gradtage.** Für „Heizung im Blick“ reichen die
+/// VDI-3807-Gradtage G20/15. Für die Heizlast im Wechsel-Paket nicht: Gegen
+/// G20/15 enthält die Steigung die freien Gewinne zwischen 15 und 20 °C, und
+/// mal (20 − θe) genommen unterschätzt sie die Heizlast um rund ein Drittel
+/// (Befund im Konzept `docs/konzepte/wechsel-paket.md`, behoben in 0.186.0).
+/// Dort wird gegen ``Basis/heatingDegreeDays15`` gerechnet.
 public struct HeatingSignature: Hashable, Sendable {
+
+    public enum Basis: Hashable, Sendable {
+        /// G20/15 nach VDI 3807, wie in der Tabelle.
+        case degreeDays
+        /// Heizgradtage über 15 °C: G20/15 − 5 K × Heiztage.
+        case heatingDegreeDays15
+    }
 
     /// Verbrauch je Tag ohne Heizen, in der Einheit der Proben.
     public let basePerDay: Decimal
     /// Verbrauch je Gradtag, in der Einheit der Proben.
     public let perDegreeDay: Decimal
     public let sampleCount: Int
+    /// Wie gut die Gerade die Proben trifft, 0 bis 1 (Bestimmtheitsmaß über
+    /// den Verbrauch je Tag).
+    public let rSquared: Decimal
+    /// Proben im Sommer (unter 1 Gradtag je Tag) und im Winter (über 8).
+    public let summerSamples: Int
+    public let winterSamples: Int
 
     public static let minimumSamples = 6
 
     /// Kleinste Quadrate über alle Zeiträume, beide Größen nicht negativ.
     public static func fit(_ samples: [(range: DayRange, amount: Decimal)],
-                           station: String, table: DegreeDayTable) -> HeatingSignature? {
-        var zeilen: [(t: Double, g: Double, y: Double)] = []
+                           station: String, table: DegreeDayTable,
+                           basis: Basis = .degreeDays) -> HeatingSignature? {
+        var zeilen: [(t: Double, g: Double, y: Double, jeTagG20: Double)] = []
         for s in samples where s.range.spanInDays > 0 {
-            guard let g = table.sum(over: s.range, station: station) else { continue }
-            zeilen.append((Double(s.range.spanInDays), dbl(g), dbl(s.amount)))
+            guard let g20 = table.sum(over: s.range, station: station) else { continue }
+            let g: Decimal
+            switch basis {
+            case .degreeDays: g = g20
+            case .heatingDegreeDays15:
+                guard let h = table.heatingDegreeDays15(over: s.range, station: station) else { continue }
+                g = h
+            }
+            let t = Double(s.range.spanInDays)
+            zeilen.append((t, dbl(g), dbl(s.amount), dbl(g20) / t))
         }
         guard zeilen.count >= minimumSamples else { return nil }
-        let jeTag = zeilen.map { $0.g / $0.t }
         // Sommer: kaum Gradtage. Winter: kräftig. Ohne beides ist der Sockel
-        // nicht vom Heizen zu trennen.
-        guard jeTag.contains(where: { $0 < 1 }), jeTag.contains(where: { $0 > 8 }) else { return nil }
+        // nicht vom Heizen zu trennen. Gemessen an G20/15, damit beide Basen
+        // dieselben Monate als Sommer und Winter sehen.
+        let sommer = zeilen.filter { $0.jeTagG20 < 1 }.count
+        let winter = zeilen.filter { $0.jeTagG20 > 8 }.count
+        guard sommer > 0, winter > 0 else { return nil }
 
         var stt = 0.0, sgg = 0.0, stg = 0.0, sty = 0.0, sgy = 0.0
         for z in zeilen {
@@ -504,18 +621,20 @@ public struct HeatingSignature: Hashable, Sendable {
         if a < 0 { a = 0; k = sgy / sgg }
         if k < 0 { k = 0; a = sty / stt }
         guard k > 0 else { return nil }
-        return HeatingSignature(basePerDay: rund(a), perDegreeDay: rund(k), sampleCount: zeilen.count)
+
+        // Bestimmtheitsmaß je Tag: Ein langer Zeitraum soll nicht mehr zählen,
+        // nur weil seine Summe größer ist.
+        let ist = zeilen.map { $0.y / $0.t }
+        let soll = zeilen.map { a + k * $0.g / $0.t }
+        let mittel = ist.reduce(0, +) / Double(ist.count)
+        let gesamt = ist.reduce(0) { $0 + ($1 - mittel) * ($1 - mittel) }
+        let rest = zip(ist, soll).reduce(0) { $0 + ($1.0 - $1.1) * ($1.0 - $1.1) }
+        let r2 = gesamt > 0 ? Swift.max(0, 1 - rest / gesamt) : 0
+
+        return HeatingSignature(basePerDay: rund(a), perDegreeDay: rund(k), sampleCount: zeilen.count,
+                                rSquared: rund(r2), summerSamples: sommer, winterSamples: winter)
     }
 
-    /// Heizlast in kW aus `k` in kWh je Gradtag.
-    ///
-    /// k × Wirkungsgrad ist die Wärme je Kelvin und Tag; durch 24 Stunden
-    /// wird es eine Leistung je Kelvin, mal der Abstand von 20 °C zur
-    /// Normaußentemperatur des Orts (DIN/TS 12831-1).
-    public func heatLoadKilowatts(efficiency: Decimal, designOutdoorCelsius: Decimal) -> Decimal {
-        perDegreeDay * efficiency / 24 * (20 - designOutdoorCelsius)
-    }
-
-    private static func dbl(_ d: Decimal) -> Double { NSDecimalNumber(decimal: d).doubleValue }
+    static func dbl(_ d: Decimal) -> Double { NSDecimalNumber(decimal: d).doubleValue }
     private static func rund(_ x: Double) -> Decimal { Decimal((x * 1000).rounded()) / 1000 }
 }

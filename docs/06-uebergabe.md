@@ -120,7 +120,7 @@ anfängt, nimmt die nächste freie Nummer über allen offenen PRs, nicht über
 | 1.7 | 02.12. | Neuer Preis ab einem Tag, Gas und Heizöl auch in kWh (aus der Mail eines Käufers) |
 | 1.8 | 16.12. | Puffer für 1.7 |
 | 1.9 | 13.01. | Heizungswechsel: alter und neuer Zähler verbunden, Vorher-Nachher-Karte. Neuer Kauf „Wärmepumpe“ 4,99 € |
-| Wechsel-Paket | Feb. bis Apr. 2027 | Heizlast, Gegenprobe für Angebote, Mappe für den Fachbetrieb, 4,99 € (seit 6.12., vorher 14,99 €) |
+| Wechsel-Paket | gebaut in 0.186.0 (7.12.), mit der nächsten Fassung | Heizlast geschätzt, Gegenprobe für Angebote, Mappe für den Fachbetrieb, 4,99 €, Extra außerhalb des Bündels. Vor dem Einreichen: Kauf `switchpackage` bei Apple anlegen (`asc-kaeufe.py`), Texte anwaltlich prüfen lassen (Konzept, „Hinweistexte und Haftung“) |
 | 2.0 | Sommer 2027 | Jahresarbeitszahl aus eigenen Zählern |
 | Kamera Stufe 2 | nach 1.9 | zwei Zählwerke auf einem Bild |
 

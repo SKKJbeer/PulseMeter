@@ -1,6 +1,8 @@
 # Wechsel-Paket: Konzept
 
-> Stand 6. Dezember 2026, überarbeitet für Laien (0.185.3). **Konzept, wartet auf Freigabe.**
+> Stand 7. Dezember 2026. **Freigegeben am 6. Dezember, gebaut in 0.186.0**
+> (Gründer am 7. Dezember: „machen wir jetzt schon alles“). Was gebaut ist,
+> steht unter „Umsetzung 0.186.0“ am Ende.
 > Lesefassung (Claude Doc): https://claude.ai/artifact/3maXtkUpWwVesunZQgVRfW
 > Bildschirm-Entwurf, anklickbar: https://claude.ai/artifact/5LFsSTqdkNrybaKYSTKaLG
 > (Quelle im Repository: `docs/konzepte/wechsel-paket-entwurf.html`)
@@ -470,3 +472,20 @@ richtig.
 - Normen, nur dem Namen nach zitiert und nicht angewendet: DIN EN
   12831-1:2017-09, DIN/TS 12831-1:2020-04, VDI 4645:2023-04, VDI 4650
   Blatt 1, SIA 384/1
+
+## Umsetzung 0.186.0
+
+| Baustein | Datei | Abweichung vom Konzept |
+| --- | --- | --- |
+| Wert für sehr kalte Tage | `scripts/auslegung-holen.py` → `daten/wetter/auslegung.csv` → `gradtage-v1.json` (`auslegung`) | Kältestes Zweitagesmittel, 9. Ereignis 1995–2012 aus DWD-Tagesmitteln. 290 von 523 Stationen haben eine Reihe ab 1995; die übrigen nehmen die nächste Station mit Wert, die Entfernung steht dabei. Liegt rund 3 K über den alten Werten der DIN 4701, darum „kein amtlicher Normwert“ und unter „Für Fachleute“ änderbar |
+| Heiztage je Monat | `scripts/wetter-holen.py` → `gradtage-v1.json` (`heiztage`) | wie geplant |
+| Rechnung | `PulseCore/Engine/HeatLoadEstimate.swift`, `DegreeDays.swift` | Zeiträume **von Ablesung zu Ablesung** (20 bis 100 Tage, letzte drei Jahre) statt Kalendermonate: Wer vierteljährlich abliest, bekommt so auch eine Schätzung. `heatLoadKilowatts` (unterschätzte um ein Drittel) ist entfernt |
+| Angebot prüfen | `OfferCheck` | vier Prüfungen statt fünf: Prüfung 2 (Geräteleistung am Auslegungspunkt) fehlt, weil kaum ein Laie den Wert findet. Folgt, wenn danach gefragt wird |
+| Kauf | `ProductID.switchPackage`, `asc-kaeufe.py` | wie entschieden: 4,99 €, nicht im Bündel, „Heizung im Blick“ inklusive |
+| Ansichten | `App/WechselPaket.swift`, Einstieg im Verlauf bei Gas und Heizöl | Antworten bleiben auf dem Gerät (`@AppStorage` je Zähler), kein neues CloudKit-Feld. Angebote werden nicht gespeichert |
+| Mappe | `WechselMappeSeite`, drei A4-Seiten als PDF | Seite 2 trägt Ablesungen und Rechenweg zusammen; das Bild der Heizsignatur fehlt noch |
+| Klick-Dummy | `docs/prototype/index.html`, Prüfungen in `check-prototype.mjs` | rechnet mit echten DWD-Werten (Berlin-Tempelhof: −10,8 °C) |
+
+Offen vor dem Verkauf: Hinweistexte anwaltlich prüfen lassen, Kauf bei Apple
+anlegen, Beispiel-PDF für zaehlora.de.
+

@@ -94,6 +94,12 @@ KAEUFE = [
     {"kennung": "heatinginsight",    "referenz": "Heizung im Blick",
      "name": "Heizung im Blick",            "text": "Verbrauch bei gleichem Wetter wie im Vorjahr.",
      "preis": "1.99"},
+    # **Das Wechsel-Paket, 0.186.0.** 4,99 €, am 6. Dezember 2026 vom Gründer
+    # entschieden: ein Extra außerhalb des Bündels, „Heizung im Blick“ inklusive.
+    # Der Bündeltext („acht“) zählt es deshalb nicht mit.
+    {"kennung": "switchpackage",     "referenz": "Wechsel-Paket",
+     "name": "Wechsel-Paket",               "text": "Wärmepumpe: Größe schätzen, Angebot prüfen.",
+     "preis": "4.99"},
     # **7,99 € seit 1.8 mit dem Heizungswechsel im Laden ist** (17. November).
     # Entschieden vom Gründer am 12. November. Bis dahin stand hier 4,99: Ein
     # Preis bei Apple gilt sofort, und vorher hätte jeder Käufer drei Euro mehr

@@ -9,6 +9,53 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.186.0 — 2026-12-07
+
+**Wechsel-Paket gebaut: geschätzte Größe der Wärmepumpe aus dem eigenen
+Verbrauch, Angebot gegenprüfen, Mappe für den Fachbetrieb.** Vom Gründer am
+7. Dezember: „machen wir jetzt schon alles“, statt Januar (Rechnung) und
+Februar (Ansichten). Kauf 4,99 €, Extra außerhalb des Bündels, „Heizung im
+Blick“ inklusive. Jede Zahl sagt „geschätzt“; berechnen und festlegen muss
+der Fachbetrieb. Neuer Bau.
+
+- **Wetterdaten.** `gradtage-v1.json` trägt jetzt `heiztage` je Monat und
+  Station und `auslegung`, einen Wert für sehr kalte Tage je Station: das
+  kälteste Zweitagesmittel, 9. Ereignis 1995–2012, aus DWD-Tagesmitteln
+  (`scripts/auslegung-holen.py` → `daten/wetter/auslegung.csv`). 290 von 523
+  Stationen haben eine Reihe ab 1995; Berlin-Tempelhof −10,8 °C. Eigene
+  Ableitung, kein amtlicher Normwert, und so beschriftet. Ältere App-Stände
+  ignorieren die neuen Felder.
+- **Rechenkern** (`HeatLoadEstimate.swift`, `DegreeDays.swift`): Ausgleichsgerade
+  gegen Heizgradtage über 15 °C (G20/15 − 5 K × Heiztage) statt gegen G20/15.
+  Die alte Formel `heatLoadKilowatts` unterschätzte um rund ein Drittel und ist
+  entfernt. Spanne von Innen 15 bis 20 °C, Nutzungsgrad aus der Frage nach dem
+  Alter der Heizung, Verlässlichkeit als Wort (Ziemlich verlässlich, Noch
+  unsicher, Eher zu niedrig), Stromkosten in Euro mit Jahresarbeitszahl 3,4.
+  Zeiträume von Ablesung zu Ablesung (20 bis 100 Tage), damit auch
+  vierteljährliches Ablesen reicht. Fehlt einer Station der Wert für sehr kalte
+  Tage, gilt die nächste, mit Entfernung. `OfferCheck`: „Passt“ oder „Frag
+  nach“ mit fertiger Frage. Eine Wettertabelle ohne Heiztage ersetzt nie eine
+  mit (`mayReplace`). 15 neue Tests, PulseCore 435 grün.
+- **Kauf** `ProductID.switchPackage` (`de.karjoth.pulsemeter.switchpackage`,
+  4,99 €): nicht in `individually`, nicht im Bündel, schaltet „Heizung im
+  Blick“ mit frei. Kaufübersicht: eigene Karte „Extra, nicht im Bündel“;
+  das Kaufblatt bietet beim Paket kein Bündel an. `asc-kaeufe.py` legt ihn an.
+- **App** (`App/WechselPaket.swift`): im Verlauf bei Gas und Heizöl die Zeile
+  „Wie groß muss die Wärmepumpe sein?“. Fünf Ansichten: Start mit farbigem
+  Hinweis und „Mehr dazu“, drei Fragen mit großen Knöpfen, Ergebnis als Satz
+  („Geschätzt braucht dein Haus an sehr kalten Tagen etwa 9 bis 12 kW
+  Heizleistung.“) mit „Wie kommt die Zahl zustande?“ und „Für Fachleute“
+  (eigener Wert für sehr kalte Tage änderbar), Angebot prüfen, Mappe als PDF
+  mit drei Seiten über das Teilen-Blatt, ohne Name, Adresse oder Telefon.
+- **Klick-Dummy**: dieselben fünf Ansichten, rechnend mit echten Heiztagen und
+  Werten für sehr kalte Tage; 21 neue Prüfungen in `check-prototype.mjs`.
+- **Website nebenbei**: Startseite und Hilfe sagten seit 1.10 noch „alle
+  sieben“ und „15,93 €“; jetzt „alle acht“ und „17,92 €“.
+  `check-versprechen.py` zählt „Heizung im Blick“ seit 1.10 im Laden mit und
+  erkennt den schon geänderten Satz zur Netzverbindung.
+- Doku: Konzept (Abschnitt „Umsetzung 0.186.0“), `04-monetarisierung.md`,
+  `05-roadmap.md`, `06-uebergabe.md`, `daten/wetter/README.md`.
+
 ## 0.185.5 — 2026-12-06
 
 **Wechsel-Paket: jede Zahl als Schätzung erkennbar.** Wunsch des Gründers:
