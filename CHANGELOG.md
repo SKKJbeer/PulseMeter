@@ -41,6 +41,11 @@ gültig; der nächste Bau soll die Warnung nicht mehr tragen. In der App
   Seitenleiste wird jetzt an der Lage ihres Ziels `ziel-Verlauf` erkannt
   und übergangen (ein Vergleich von Rahmen, keine Suche durch die ganze
   Liste).
+- **Schalter „Zwei Preise“ im Test** (`testCreatingADualTariffMeterAsksForBothNumbers`):
+  Unter iOS 27 auf dem iPad landete der Ausweich-Tipp an den Rand des
+  Schalters außerhalb des Blatts und schloss es. Jetzt zuerst der Knopf im
+  Schalter, der Rand nur innerhalb des Formulars; der Wert wird als Text
+  oder Zahl gelesen.
 - **iPad-Prüfungen in zwei Teilen** (`ipad-pruefungen`, `PULSE_TEIL` in
   `scripts/test.sh`): Unter iOS 27 brauchte der iPad-Simulator für alle 72
   Oberflächenprüfungen über 80 Minuten, zusammen mit den Bildern über zwei

@@ -2205,10 +2205,34 @@ final class LaunchTests: XCTestCase {
         // Beide Wege nacheinander statt eines geratenen: Sitzt der erste, kostet
         // die Abfrage nichts. Sitzt keiner, sagt die Meldung unten, woran es
         // liegt — statt wieder nur „ging nicht".
-        if toggle.value as? String != "1" {
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        //
+        // **Unter iOS 27 auf dem iPad, seit 0.186.3:** Der Tipp an den Rand
+        // landete außerhalb des Blatts und schloss es — danach war der
+        // Schalter fort, und der Test meldete „No matches found". Deshalb
+        // zuerst der Knopf im Schalter selbst (seit iOS 17 ein eigenes
+        // Element), und der Rand nur, wenn er im Fenster liegt.
+        func istAn() -> Bool {
+            if let text = toggle.value as? String { return text == "1" }
+            return (toggle.value as? NSNumber)?.boolValue ?? false
         }
-        XCTAssertEqual(toggle.value as? String, "1",
+        if !istAn() {
+            let knopf = toggle.switches.firstMatch
+            if knopf.exists && knopf.frame != toggle.frame {
+                knopf.tap()
+            }
+        }
+        if !istAn() {
+            // Im Formular, nicht nur im Fenster: Auf dem iPad ist das Blatt
+            // schmaler als das Fenster, und daneben schließt ein Tipp es.
+            let rand = CGPoint(x: toggle.frame.minX + toggle.frame.width * 0.9, y: toggle.frame.midY)
+            let mitte = CGPoint(x: toggle.frame.midX, y: toggle.frame.midY)
+            let formulare = app.collectionViews.allElementsBoundByIndex
+                .filter { $0.frame.contains(mitte) }
+            if formulare.contains(where: { $0.frame.contains(rand) }) {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            }
+        }
+        XCTAssertTrue(istAn(),
                        """
                        Der Schalter für Tag- und Nachtstrom ließ sich nicht umlegen.
                        bedienbar=\(toggle.isEnabled) sichtbar=\(toggle.isHittable) \
