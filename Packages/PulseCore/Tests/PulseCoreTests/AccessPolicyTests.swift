@@ -413,4 +413,12 @@ final class AccessPolicyTests: XCTestCase {
         XCTAssertFalse(Entitlement.none.ownsAnything)
         XCTAssertEqual(Entitlement(storageValue: "").owned, [])
     }
+
+    /// Gründer, 8. Dezember 2026: noch klarer, dass es eine unverbindliche
+    /// Schätzung ist und der Fachbetrieb festlegt.
+    func testSwitchPackageSaysItIsAnUnbindingEstimate() {
+        let text = ProductID.switchPackage.explanation
+        XCTAssertTrue(text.contains("unverbindlich"))
+        XCTAssertTrue(text.contains("Fachbetrieb"))
+    }
 }

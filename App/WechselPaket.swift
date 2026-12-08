@@ -70,7 +70,7 @@ struct WechselPaketZeile: View {
 /// Der Hinweis, der vorn steht, farbig hinterlegt (Konzept, Text 2).
 private struct SchaetzHinweis: View {
     var body: some View {
-        Text("Alle Zahlen hier sind geschätzt. Sie sind eine Hilfe, keine Planung. Wie groß deine Wärmepumpe sein muss, berechnet und legt der Fachbetrieb fest. Für unsere Schätzungen übernehmen wir keine Gewähr.")
+        Text("Alle Zahlen hier sind unverbindliche Schätzungen aus deinen Ablesungen. Sie sind keine Planung, keine Beratung und keine rechtsverbindliche Auskunft, und sie sichern nichts zu. Wie groß deine Wärmepumpe sein muss, berechnet und legt allein der Fachbetrieb fest. Für unsere Schätzungen übernehmen wir keine Gewähr.")
             .font(PulseText.detail)
             .foregroundStyle(PulseColor.noticeInk)
             .fixedSize(horizontal: false, vertical: true)
@@ -210,6 +210,8 @@ struct WechselPaketSheet: View {
                                "Eine Schätzung aus deinen eigenen Ablesungen und dem Wetter an deinem Ort. Sie zeigt einen Bereich von bis, weil der Verbrauch der alten Heizung nicht alles über dein Haus verrät.")
                         absatz("Was du hier nicht bekommst",
                                "Keine Heizlastberechnung, wie sie der Fachbetrieb macht, keine Planung, keine Beratung und keine Empfehlung für ein Gerät. Die Zahlen sind keine Zusage, wie groß deine Wärmepumpe sein muss oder was sie im Betrieb kostet. Für Auswahl, Einbau und Förderung zählt allein die Berechnung des Fachbetriebs.")
+                        absatz("Wofür die Zahlen nicht taugen",
+                               "Nicht als Grundlage für eine Bestellung, einen Vertrag oder einen Förderantrag. Dafür zählt allein die Berechnung des Fachbetriebs.")
                         absatz("Wie gut die Zahlen sind",
                                "So gut wie deine Ablesungen und Angaben. Fehlen Monate, heizt ein Kaminofen mit oder war das Haus zeitweise leer, liegt die Schätzung daneben. Die App sagt dir, wo sie unsicher ist.")
                     }
@@ -218,7 +220,7 @@ struct WechselPaketSheet: View {
                 .tint(PulseColor.tintInk)
                 .accessibilityIdentifier("wechsel-mehr-dazu")
 
-                hauptKnopf("Los geht’s") {
+                hauptKnopf("Verstanden, los geht’s") {
                     if purchase.allows(.switchPackage) { pfad.append(.fragen) } else { kaufblatt = .switchPackage }
                 }
                 .accessibilityIdentifier("wechsel-los")
@@ -312,7 +314,7 @@ struct WechselPaketSheet: View {
                     .foregroundStyle(PulseColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("wechsel-ergebnis-satz")
-                Text("Die genaue Größe berechnet und legt der Fachbetrieb fest. Steht in einem Angebot eine ganz andere Zahl, frag nach.")
+                Text("Eine unverbindliche Schätzung, keine Zusage. Die genaue Größe berechnet und legt allein der Fachbetrieb fest. Steht in einem Angebot eine ganz andere Zahl, frag nach.")
                     .font(PulseText.detail)
                     .foregroundStyle(PulseColor.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -705,7 +707,7 @@ struct WechselMappe: Sendable {
         return aus + standard
     }
 
-    static let fuss = "Schätzung aus gemessenem Verbrauch, erstellt mit Zählora. Keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Nur eine Hilfe; die Heizlast berechnet und legt der Fachbetrieb fest. Ohne Gewähr."
+    static let fuss = "Unverbindliche Schätzung aus gemessenem Verbrauch, erstellt mit Zählora. Keine Heizlastberechnung nach DIN EN 12831, keine Planung, keine rechtsverbindliche Auskunft. Nur eine Hilfe; die Heizlast berechnet und legt allein der Fachbetrieb fest. Ohne Gewähr."
 }
 
 /// Eine A4-Seite der Mappe. Drei Seiten: auf einen Blick, Ablesungen und
@@ -753,7 +755,7 @@ struct WechselMappeSeite: View {
             zeile("Verlässlichkeit", "\(e.reliability.word). \(e.reliabilityReason)")
             if e.answers.extraHeater { zeile("Hinweis", "Ein Kaminofen oder etwas anderes heizt mit.") }
             if e.answers.coldRooms { zeile("Hinweis", "Einige Räume werden heute nicht geheizt.") }
-            Text("Diese Mappe fasst gemessene Verbräuche und eine daraus abgeleitete Schätzung der Heizlast zusammen. Grundlage sind die Ablesungen und Angaben der Bewohner und Monatswerte des Deutschen Wetterdienstes (CC BY 4.0). Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831 und keine Planung. Sie dient nur als Hilfe für das Gespräch. Heizlast und Größe der Wärmepumpe berechnet und legt der Fachbetrieb fest. Alle Angaben sind Schätzwerte, ohne Gewähr.")
+            Text("Diese Mappe fasst gemessene Verbräuche und eine daraus abgeleitete Schätzung der Heizlast zusammen. Grundlage sind die Ablesungen und Angaben der Bewohner und Monatswerte des Deutschen Wetterdienstes (CC BY 4.0). Die Schätzung ist keine Heizlastberechnung nach DIN EN 12831, keine Planung und keine rechtsverbindliche Auskunft; sie sichert keine Eigenschaft zu. Sie dient nur als Hilfe für das Gespräch. Heizlast und Größe der Wärmepumpe berechnet und legt allein der Fachbetrieb fest. Alle Angaben sind unverbindliche Schätzwerte, ohne Gewähr.")
                 .font(.system(size: 10))
                 .padding(10)
                 .background(Color(white: 0.94))
