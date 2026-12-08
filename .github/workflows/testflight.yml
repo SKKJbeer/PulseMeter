@@ -2,7 +2,7 @@ name: TestFlight
 
 # **Der Weg ohne eigenen Mac.**
 #
-# Die CI hat einen: `ci.yml` baut die App bei jedem Push auf `macos-15`. Was
+# Die CI hat einen: `ci.yml` baut die App bei jedem Push auf `xcode-27`. Was
 # dort fehlte, war das Signieren und das Hochladen — und beides geht headless,
 # wenn man Xcode einen App-Store-Connect-Schlüssel gibt statt eines
 # Anmeldefensters. Damit fällt der Mac des Gründers als Voraussetzung weg: Der
@@ -66,7 +66,7 @@ permissions:
 
 jobs:
   hochladen:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     # Zwei Uploads gleichzeitig wären zwei Bauten mit derselben Buildnummer,
     # und den zweiten lehnt App Store Connect ab.
@@ -77,40 +77,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # **Das neueste Xcode wählen, nicht das voreingestellte.**
+      # **Das neueste Xcode wählen und sein iOS-SDK prüfen.**
       #
-      # Lauf 4 wurde von Apple angenommen und dann abgelehnt: „This app was
-      # built with the iOS 18.5 SDK. All iOS and iPadOS apps must be built with
-      # the iOS 26 SDK or later." Der Läufer stand auf Xcode 16.4. Apple lässt
-      # ältere SDKs für neue Uploads nicht mehr durch — das ist eine Frist, die
-      # verstrichen ist, kein Fehler im Projekt.
-      #
-      # Gewählt wird deshalb die höchste vorhandene Fassung. Reicht keine, hält
-      # der Lauf hier an und **listet auf, was es gibt** — sonst rät man beim
-      # nächsten Versuch am Läuferbild vorbei.
+      # Lauf 4 wurde abgelehnt, weil der Läufer auf Xcode 16.4 stand (iOS-18.5-SDK).
+      # Bau 59 (0.186.0) kam mit ITMS-90725 zurück: Xcode 26.3 auf `macos-15`
+      # brachte das iOS-26.2-SDK, ab April 2027 verlangt Apple das iOS-27-SDK.
+      # Die alte Prüfung „Xcode ≥ 26" war dabei grün — sie maß die falsche Zahl.
+      # Jetzt Bild `xcode-27` und eine Prüfung am SDK, dieselbe wie in der CI.
       - name: Xcode wählen
-        run: |
-          echo "Vorhanden:"
-          ls -d /Applications/Xcode*.app 2>/dev/null || echo "  (keins)"
-          neuste=""; hoechste=0; version=""
-          for app in /Applications/Xcode*.app; do
-            [ -d "$app" ] || continue
-            v=$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2>/dev/null || echo 0)
-            haupt=${v%%.*}
-            case "$haupt" in ''|*[!0-9]*) continue ;; esac
-            if [ "$haupt" -ge "$hoechste" ]; then
-              hoechste=$haupt; neuste="$app"; version=$v
-            fi
-          done
-          [ -n "$neuste" ] || { echo "::error::Kein Xcode auf dem Laeufer."; exit 1; }
-          echo "Gewaehlt: $neuste ($version)"
-          sudo xcode-select -s "$neuste/Contents/Developer"
-          xcodebuild -version
-          xcodebuild -showsdks | grep -i iphoneos || true
-          if [ "$hoechste" -lt 26 ]; then
-            echo "::error::Nur Xcode $version vorhanden, Apple verlangt 26 oder neuer fuer neue Uploads. Der Laeufer braucht ein anderes Bild - in runs-on auf macos-26 wechseln."
-            exit 1
-          fi
+        run: scripts/xcode-waehlen.sh
 
       # **Zuerst prüfen, ob überhaupt eingerichtet ist.** Ohne das läuft der
       # Auftrag zwanzig Minuten und scheitert am Ende mit einer Meldung von

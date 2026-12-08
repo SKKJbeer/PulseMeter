@@ -109,6 +109,10 @@ jobs:
       # (testflight.yml, cloudkit-wache.yml). Siehe docs/15-testkonzept.md.
       - name: iCloud-Schema
         run: python3 scripts/check-cloudkit-schema.py --selbsttest && python3 scripts/check-cloudkit-schema.py
+      # Jeder Auftrag, der die App baut, läuft auf `xcode-27` und prüft vorher
+      # das iOS-SDK (ITMS-90725 zu Bau 59, seit 0.186.1).
+      - name: Xcode und iOS-SDK
+        run: python3 scripts/check-xcode.py --selbsttest && python3 scripts/check-xcode.py
       # CHANGELOG, project.yml, README und Klick-Dummy nennen dieselbe Version.
       - name: Versionen
         run: python3 scripts/check-versionen.py
@@ -191,7 +195,10 @@ jobs:
   # vorher schon einen eigenen Bau angelegt.
   #
   iphone:
-    runs-on: macos-15
+    # `xcode-27` seit 0.186.1: Apple verlangt ab April 2027 das iOS-27-SDK
+    # (ITMS-90725 zu Bau 59), und die CI soll das SDK prüfen, das hochgeladen
+    # wird. Begründung in `scripts/xcode-waehlen.sh`.
+    runs-on: xcode-27
     # **90 statt 60, seit 0.139.1.** Ein Lauf braucht 45 Minuten, ein langsamer Läufer 65: Am
     # 24. Oktober hat das Zeitlimit den Neustart eines Laufs nach 60 Minuten mitten in den
     # Bildern für das iPhone SE abgebrochen, und mit dem Abbruch ging auch das Protokoll des
@@ -208,11 +215,11 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Xcode wählen
+        run: scripts/xcode-waehlen.sh
+
       - name: Umgebung
-        run: |
-          xcodebuild -version
-          swift --version
-          xcrun simctl list runtimes | grep iOS || true
+        run: swift --version
 
       # Kostet eine Sekunde und fängt einen Fehler ab, der sonst erst nach
       # zwei Minuten Übersetzung auffällt: ein deutsches Anführungszeichen,
@@ -381,7 +388,7 @@ jobs:
   # Bilder sollen auch dann entstehen, wenn die Prüfungen fallen. Gebaut wird
   # dadurch nichts doppelt: `run.sh` legt den Bau an, `test.sh` benutzt ihn.
   ipad:
-    runs-on: macos-15
+    runs-on: xcode-27
     # 90 aus demselben Grund wie beim iPhone; der iPad-Lauf braucht 55 Minuten.
     timeout-minutes: 90
     env:
@@ -390,6 +397,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        run: scripts/xcode-waehlen.sh
 
       - name: XcodeGen
         run: brew install xcodegen

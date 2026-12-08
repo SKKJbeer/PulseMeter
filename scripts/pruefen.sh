@@ -147,6 +147,7 @@ if [ "$SCOPE" != "bilder" ]; then
   run "iCloud-Schema, Selbsttest" python3 scripts/check-cloudkit-schema.py --selbsttest || true
   # Vier Stellen, eine Version. Die Kopfzeile des Klick-Dummys stand sechs
   # Versionen lang auf 0.138.0, gesehen hat es ein Review (0.149.0).
+  run "Xcode und iOS-SDK" sh -c 'python3 scripts/check-xcode.py --selbsttest && python3 scripts/check-xcode.py' || true
   run "Versionen" python3 scripts/check-versionen.py || true
   # Das Testkonzept zeigt nur auf Tests, die es gibt, und nennt jedes
   # Prüfskript (docs/15-testkonzept.md).
