@@ -68,6 +68,7 @@ dieselben Schritte an beiden Orten.
 | `scripts/check-versprechen.py` | Website verspricht nur, was die App kann, zu den Preisen der App |
 | `scripts/check-store-texte.py` | Klang der Store-Texte |
 | `scripts/check-versionen.py` | CHANGELOG, `project.yml`, README und Klick-Dummy nennen dieselbe Version |
+| `scripts/check-xcode.py` | Jeder Auftrag, der die App baut, läuft auf `xcode-27`+ und prüft vorher das iOS-SDK (`scripts/xcode-waehlen.sh`, `MIN_SDK` ≥ 27) |
 | `scripts/check-neuigkeiten.py` | App, Versionshinweise im Laden und Website erzählen zu jeder Fassung dasselbe (`docs/fassungen/`, `docs/09-appstore.md`, Klick-Dummy) |
 | `scripts/check-cloudkit-schema.py` | nichts aus der CloudKit-Produktion umbenannt; vor TestFlight alles dort |
 | `scripts/check-kamerafotos.py` | jedes fremde Foto mit Lizenz und Namensnennung |
@@ -152,6 +153,7 @@ Jede Zeile ist einmal passiert. Die Wache steht daneben.
 | Ein Feld des Modells verstößt gegen die Regeln von CloudKit; in der CI ohne iCloud fiele das nie auf. | 0.174.0 `testTheModelFollowsTheRulesOfCloudKit`, gegengeprüft mit `testEachRuleIsSeenWhenBroken` |
 | Im Ziffernblock stand „rund 0× dein üblicher Verbrauch" und „rund 3.039,2×". Richtig gerechnet, unverständlich gesagt. | 0.174.0 `scripts/check-bedienung.mjs`, `testAnUnchangedReadingIsQuestionedInPlainWords`, `testATenfoldTypoNamesTheUsualAmountForTheSameDays` |
 | Die Kopfzeile des Klick-Dummys stand sechs Versionen lang auf 0.138.0. | 0.174.0 `scripts/check-versionen.py` |
+| Bau 59 kam mit ITMS-90725 zurück (iOS-26.2-SDK), die Prüfung „Xcode ≥ 26“ war grün. | 0.186.3 `scripts/check-xcode.py`, `scripts/xcode-waehlen.sh` |
 | `entwicklung.html` kündigte 1.7 und 1.8 noch als „Als Nächstes“ und „Danach“ an, als beide längst im Laden standen. | 0.180.0 `scripts/check-neuigkeiten.py` (Kennungen `plan`/`data-plan`), `scripts/website-fassung.py` streicht sie bei der Freigabe |
 | „Neu in Zählora“ erschiene nach einer Neuinstallation, käme nach dem Wegtippen wieder oder läge über jedem Prüflauf. | 0.180.0 `ReleaseNotesTests`, `testShownOnceAfterAnUpdateAndGoneForGoodAfterOneTap`, `testNeverAfterAFreshInstall`, `testSwipingItAwayCountsAsSeen`, `testOtherTestRunsNeverSeeIt` |
 | Ein Zeitraum mit Daten wurde gegen einen ohne verglichen (die wiederkehrende Fehlerklasse aus `CLAUDE.md`). | `ScenarioMatrixTests`, `PeriodEngineTests` |

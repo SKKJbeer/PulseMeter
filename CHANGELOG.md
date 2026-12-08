@@ -9,6 +9,56 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
+## 0.186.3 — 2026-12-08
+
+**Gebaut mit Xcode 27 und dem iOS-27-SDK.** Apple meldete zu Bau 59
+(0.186.0) ITMS-90725: gebaut mit dem iOS-26.2-SDK, ab April 2027 nimmt
+App Store Connect nur noch Bauten mit dem iOS-27-SDK an. Bau 59 bleibt
+gültig; der nächste Bau soll die Warnung nicht mehr tragen. In der App
+ändert sich nichts, Mindestsystem bleibt iOS 18.
+
+- **Läuferbild `xcode-27`** für den App-Bau in `ci.yml` (iPhone und iPad)
+  und für `testflight.yml`, statt `macos-15` mit Xcode 26.3.
+- **`scripts/xcode-waehlen.sh`** (neu): wählt das neueste Xcode und prüft
+  das **iOS-SDK** gegen `MIN_SDK` = 27, nicht die Xcode-Nummer. Die alte
+  Prüfung in `testflight.yml` („Xcode ≥ 26") war bei Bau 59 grün, weil
+  Xcode 26.3 das SDK 26.2 mitbringt. CI und TestFlight rufen dasselbe
+  Skript, die CI prüft also das SDK, das später hochgeladen wird.
+- **`scripts/check-xcode.py`** (neu, in `ci.yml` und `pruefen.sh`): jeder
+  Auftrag, der die App baut, läuft auf `xcode-27`+ und ruft vorher das
+  Auswahlskript; `MIN_SDK` darf nicht unter 27 sinken. Mit Selbsttest
+  (sechs Fälle); gegen den alten Stand rot gesehen (drei Aufträge).
+- **Simulator ohne Sonderform** (`scripts/sim.sh`): Xcode 27 bringt eine
+  eigene Laufzeit für das „iPhone Duo“ mit zwei Bildschirmen
+  (`iOS-27-2-iPhone19-4`). Die Auswahl las alle Zahlen des Schlüssels als
+  Version, (27, 2, 19, 4) schlug jede andere Laufzeit, und die CI testete
+  auf dem Duo: keine Tableiste, fast jeder Oberflächentest rot. Jetzt zählen
+  die ersten zwei Zahlen, und beim iPhone nur Geräte mit Nummer. Gegenprobe
+  mit nachgestellter Liste: alt „iPhone Duo“, neu „iPhone 18 Pro Max“.
+- **Oberflächentests, Zeilen der vordersten Liste**: Unter iOS 27 steht die
+  Seitenleiste des iPads in der Reihenfolge hinten, `zeilen(in:)` nahm sie
+  für die Liste, und ein Tipp auf eine Ablesung traf „Verlauf“. Die
+  Seitenleiste wird jetzt an der Lage ihres Ziels `ziel-Verlauf` erkannt
+  und übergangen (ein Vergleich von Rahmen, keine Suche durch die ganze
+  Liste).
+- **Schalter „Zwei Preise“ im Test** (`testCreatingADualTariffMeterAsksForBothNumbers`):
+  Unter iOS 27 auf dem iPad landete der Ausweich-Tipp an den Rand des
+  Schalters außerhalb des Blatts und schloss es. Jetzt zuerst der Knopf im
+  Schalter, der Rand nur innerhalb des Formulars; der Wert wird als Text
+  oder Zahl gelesen.
+- **iPad-Prüfungen in zwei Teilen** (`ipad-pruefungen`, `PULSE_TEIL` in
+  `scripts/test.sh`): Unter iOS 27 brauchte der iPad-Simulator für alle 72
+  Oberflächenprüfungen über 80 Minuten, zusammen mit den Bildern über zwei
+  Stunden, und ein an der Zeitgrenze abgebrochener Auftrag hinterließ kein
+  abrufbares Protokoll. Jetzt laufen je 36 Prüfungen auf zwei Läufern
+  nebeneinander, das Protokoll geht immer als Artefakt hinaus; der
+  `ipad`-Auftrag macht nur noch die Bilder.
+- Zeitlimit der Aufträge iPhone und iPad 120 statt 90 Minuten: Der
+  Simulator mit iOS 27 ist langsamer.
+- Nicht umgestellt: `kamera.yml` (Messung, lädt nichts hoch),
+  `cloudkit-*.yml` (nur `cktool`) und der Bilder-Auftrag (nur `sips`).
+- Doku: `docs/12-auslieferung.md` 3.5, Baukasten.
+
 ## 0.186.2 — 2026-12-08
 
 **Wechsel-Paket: Hinweise noch klarer, Fassung 1.11 vorbereitet.** Vom

@@ -222,6 +222,24 @@ voreingestellte Xcode nehmen.** Die höchste vorhandene Fassung suchen, per
 `xcode-select` setzen — und wenn keine reicht, **auflisten, was da ist**, statt
 mit einer Vermutung über das Läuferbild neu zu starten.
 
+**Und das SDK prüfen, nicht die Xcode-Nummer (seit 0.186.3).** Bau 59 ging
+durch, kam aber mit einer Mail zurück:
+
+```
+ITMS-90725: SDK version issue - This app was built with the iOS 26.2 SDK.
+Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK
+or later, included in Xcode 27 or later
+```
+
+Der Lauf hatte „Xcode ≥ 26" geprüft und war grün: Xcode 26.3 bringt das
+iOS-26.2-SDK. Und `macos-26` hilft nicht, das Bild bleibt bei Xcode 26.x —
+Xcode 27 hat bei GitHub ein **eigenes Bild `xcode-27`**. Seitdem laufen
+`ci.yml` (iPhone, iPad) und `testflight.yml` dort, und
+`scripts/xcode-waehlen.sh` bricht in der ersten Minute ab, wenn
+`xcrun --sdk iphoneos --show-sdk-version` unter `MIN_SDK` liegt.
+`scripts/check-xcode.py` hält Bild, Grenze und Aufruf fest. Beim nächsten
+Pflicht-SDK beides gemeinsam heben.
+
 ### 3.6 Hochgeladen ist nicht testbar
 
 Vier getrennte Dinge, und jedes einzelne hält den Bau unsichtbar:

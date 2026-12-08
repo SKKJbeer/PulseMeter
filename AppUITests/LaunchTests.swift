@@ -478,10 +478,30 @@ final class LaunchTests: XCTestCase {
     /// träfe dort „Verlauf" statt einer Ablesung, und der Fehlschlag spräche
     /// von einer Liste, die gar nicht gemeint war. Dieselbe Überlegung wie in
     /// ``scroll(to:in:swipes:)``: Gemeint ist immer die oberste Sammlung.
+    ///
+    /// **Seit 0.186.3 wird die Seitenleiste ausdrücklich übergangen.** Bis
+    /// iOS 26 stand sie in der Reihenfolge vorn, und „die letzte Sammlung"
+    /// war die Liste. Unter iOS 27 (Xcode 27) steht sie hinten: Der Tipp auf
+    /// die zweite „Ablesung" traf „Verlauf" in der Seitenleiste, und der Test
+    /// meldete, eine Zeile öffne die Ablesung nicht. Erkannt wird die
+    /// Seitenleiste an ihren Zielen (`ziel-…`, `RootView`), nicht an ihrer Lage.
+    ///
+    /// Verglichen wird über die Lage, nicht über den Inhalt: Alle Nachfahren
+    /// einer langen Liste nach einer Kennung zu durchsuchen, verlangt einen
+    /// vollständigen Schnappschuss je Sammlung und kann unter iOS 27 bis an
+    /// die Zeitgrenze von XCUITest dauern. Eine Kennung und ein paar Rahmen
+    /// sind billig.
     private func zeilen(in app: XCUIApplication) -> XCUIElementQuery {
+        let ziel = app.descendants(matching: .any)
+            .matching(identifier: "ziel-Verlauf").firstMatch
+        let mitte: CGPoint? = ziel.exists ? CGPoint(x: ziel.frame.midX, y: ziel.frame.midY) : nil
         for query in [app.collectionViews, app.tables] {
             let anzahl = query.count
-            if anzahl > 0 { return query.element(boundBy: anzahl - 1).cells }
+            for index in stride(from: anzahl - 1, through: 0, by: -1) {
+                let sammlung = query.element(boundBy: index)
+                if let mitte, sammlung.frame.contains(mitte) { continue }
+                return sammlung.cells
+            }
         }
         return app.cells
     }
@@ -2185,10 +2205,34 @@ final class LaunchTests: XCTestCase {
         // Beide Wege nacheinander statt eines geratenen: Sitzt der erste, kostet
         // die Abfrage nichts. Sitzt keiner, sagt die Meldung unten, woran es
         // liegt — statt wieder nur „ging nicht".
-        if toggle.value as? String != "1" {
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        //
+        // **Unter iOS 27 auf dem iPad, seit 0.186.3:** Der Tipp an den Rand
+        // landete außerhalb des Blatts und schloss es — danach war der
+        // Schalter fort, und der Test meldete „No matches found". Deshalb
+        // zuerst der Knopf im Schalter selbst (seit iOS 17 ein eigenes
+        // Element), und der Rand nur, wenn er im Fenster liegt.
+        func istAn() -> Bool {
+            if let text = toggle.value as? String { return text == "1" }
+            return (toggle.value as? NSNumber)?.boolValue ?? false
         }
-        XCTAssertEqual(toggle.value as? String, "1",
+        if !istAn() {
+            let knopf = toggle.switches.firstMatch
+            if knopf.exists && knopf.frame != toggle.frame {
+                knopf.tap()
+            }
+        }
+        if !istAn() {
+            // Im Formular, nicht nur im Fenster: Auf dem iPad ist das Blatt
+            // schmaler als das Fenster, und daneben schließt ein Tipp es.
+            let rand = CGPoint(x: toggle.frame.minX + toggle.frame.width * 0.9, y: toggle.frame.midY)
+            let mitte = CGPoint(x: toggle.frame.midX, y: toggle.frame.midY)
+            let formulare = app.collectionViews.allElementsBoundByIndex
+                .filter { $0.frame.contains(mitte) }
+            if formulare.contains(where: { $0.frame.contains(rand) }) {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            }
+        }
+        XCTAssertTrue(istAn(),
                        """
                        Der Schalter für Tag- und Nachtstrom ließ sich nicht umlegen.
                        bedienbar=\(toggle.isEnabled) sichtbar=\(toggle.isHittable) \

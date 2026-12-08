@@ -375,6 +375,13 @@ in Release — fest eingetragen ist einer der beiden Wege immer falsch.
 Läufer auf 16.4 stand und 26.3 danebenlag. **Nie das voreingestellte Xcode
 nehmen.** Höchste vorhandene Fassung suchen, `xcode-select` setzen — und wenn
 keine reicht, **auflisten, was da ist**, statt über das Läuferbild zu raten.
+**Und das SDK prüfen, nicht die Xcode-Nummer:** ITMS-90725 („built with the
+iOS 26.2 SDK … must be built with the iOS 27 SDK") kam zu einem Bau, dessen
+Prüfung „Xcode ≥ 26" grün war — Xcode 26.3 trägt das 26.2-SDK. Maßgeblich ist
+`xcrun --sdk iphoneos --show-sdk-version`. Neue Xcode-Hauptfassungen haben bei
+GitHub ein eigenes Bild (`runs-on: xcode-27`); `macos-26` bleibt bei 26.x.
+Die Mail kommt nur als Warnung und erst nach dem Hochladen — eine Prüfung
+in der CI fängt sie Monate vor der Frist ab.
 
 **Hochgeladen ist nicht testbar.** Vier getrennte Dinge, jedes hält den Bau
 unsichtbar: Exportbestimmungen beantworten (sonst „Missing Compliance"),

@@ -83,14 +83,28 @@ def rank(name):
         else 1 if 'Pro' in name else 0
     return (generation, variant)
 
+# Seit 0.186.3: nur gewöhnliche Geräte, Version aus den ersten zwei
+# Zahlen. Xcode 27 bringt eine eigene Laufzeit für das iPhone Duo mit zwei
+# Bildschirmen (…SimRuntime.iOS-27-2-iPhone19-4). Alle Zahlen des Schlüssels
+# als Version gelesen, ergab das (27, 2, 19, 4) und schlug jede andere
+# Laufzeit — die CI hat auf dem Duo getestet, fand keine Tableiste, und fast
+# jeder Oberflächentest fiel. Beim iPhone zählt deshalb nur ein Name mit
+# Nummer (iPhone 18 Pro); ein Gerät mit Sonderform hat kein Käufer vor sich.
+def gewoehnlich(name):
+    if familie == 'ipad':
+        return True
+    return re.match(r'iPhone \d+( Pro Max| Pro| Plus| Air|e)?$', name) is not None
+
 data = json.load(sys.stdin)['devices']
 best = None
 for runtime, devices in data.items():
     if 'iOS' not in runtime:
         continue
-    version = tuple(int(x) for x in re.findall(r'\d+', runtime.split('iOS')[-1]) or [0])
+    version = tuple(int(x) for x in re.findall(r'\d+', runtime.split('iOS')[-1])[:2] or [0])
     for device in devices:
         if not device.get('isAvailable') or not device['name'].startswith(praefix):
+            continue
+        if not gewoehnlich(device['name']):
             continue
         key = (version, rank(device['name']))
         if best is None or key > best[0]:

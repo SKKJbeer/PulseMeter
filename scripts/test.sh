@@ -64,6 +64,36 @@ if [ "$SCOPE" = "all" ] || [ "$SCOPE" = "app" ]; then
     WIEDERHOLEN=(-retry-tests-on-failure -test-iterations 2)
   fi
 
+  # **Ein Teil der Oberflächenprüfungen, seit 0.186.3.** `PULSE_TEIL=1/2`
+  # nimmt jede zweite Prüfung ab der ersten, `2/2` die übrigen. Unter iOS 27
+  # brauchte der iPad-Zweig für alle 72 Prüfungen mehr als 80 Minuten, und
+  # ein Auftrag, der an seiner Zeitgrenze abbricht, hinterlässt bei GitHub
+  # kein Protokoll. Zwei Teile laufen nebeneinander auf zwei Läufern.
+  # Verteilt wird nach Namen, nicht nach Dateien: LaunchTests allein hat 65.
+  TEILE=()
+  if [ -n "${PULSE_TEIL:-}" ]; then
+    while IFS= read -r t; do TEILE+=("-only-testing:$t"); done < <(PULSE_TEIL="$PULSE_TEIL" python3 - <<'PY_TEIL'
+import os, pathlib, re
+k, n = (int(x) for x in os.environ["PULSE_TEIL"].split("/"))
+namen = []
+for datei in sorted(pathlib.Path("AppUITests").glob("*.swift")):
+    klasse = None
+    for zeile in datei.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\s*(?:final\s+)?class\s+(\w+)\s*:\s*XCTestCase", zeile)
+        if m:
+            klasse = m.group(1)
+        m = re.match(r"\s*func\s+(test\w+)\s*\(\s*\)", zeile)
+        if m and klasse:
+            namen.append(f"PulseMeterUITests/{klasse}/{m.group(1)}")
+for i, name in enumerate(namen):
+    if i % n == k - 1:
+        print(name)
+PY_TEIL
+)
+    echo "Teil $PULSE_TEIL: ${#TEILE[@]} Prüfungen"
+    [ "${#TEILE[@]}" -gt 0 ] || { echo "Teil $PULSE_TEIL ist leer." >&2; exit 1; }
+  fi
+
   set +e
   xcodebuild test \
       -project PulseMeter.xcodeproj \
@@ -71,6 +101,7 @@ if [ "$SCOPE" = "all" ] || [ "$SCOPE" = "app" ]; then
       -destination "id=$DEVICE" \
       -derivedDataPath "${PULSE_DERIVED_DATA:-build/DerivedData}" \
       ${WIEDERHOLEN[@]+"${WIEDERHOLEN[@]}"} \
+      ${TEILE[@]+"${TEILE[@]}"} \
       CODE_SIGNING_ALLOWED=NO 2>&1 \
     | tee "$LOG" \
     | grep --line-buffered -E "Test Case .*(started|passed|failed)|Test Suite .*(passed|failed)|Executed [0-9]+ test|error:|Assertion Failure|\*\* TEST|^MESSUNG "

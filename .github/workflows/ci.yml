@@ -109,6 +109,10 @@ jobs:
       # (testflight.yml, cloudkit-wache.yml). Siehe docs/15-testkonzept.md.
       - name: iCloud-Schema
         run: python3 scripts/check-cloudkit-schema.py --selbsttest && python3 scripts/check-cloudkit-schema.py
+      # Jeder Auftrag, der die App baut, läuft auf `xcode-27` und prüft vorher
+      # das iOS-SDK (ITMS-90725 zu Bau 59, seit 0.186.3).
+      - name: Xcode und iOS-SDK
+        run: python3 scripts/check-xcode.py --selbsttest && python3 scripts/check-xcode.py
       # CHANGELOG, project.yml, README und Klick-Dummy nennen dieselbe Version.
       - name: Versionen
         run: python3 scripts/check-versionen.py
@@ -191,13 +195,20 @@ jobs:
   # vorher schon einen eigenen Bau angelegt.
   #
   iphone:
-    runs-on: macos-15
+    # `xcode-27` seit 0.186.3: Apple verlangt ab April 2027 das iOS-27-SDK
+    # (ITMS-90725 zu Bau 59), und die CI soll das SDK prüfen, das hochgeladen
+    # wird. Begründung in `scripts/xcode-waehlen.sh`.
+    runs-on: xcode-27
     # **90 statt 60, seit 0.139.1.** Ein Lauf braucht 45 Minuten, ein langsamer Läufer 65: Am
     # 24. Oktober hat das Zeitlimit den Neustart eines Laufs nach 60 Minuten mitten in den
     # Bildern für das iPhone SE abgebrochen, und mit dem Abbruch ging auch das Protokoll des
     # Schritts verloren, der rot war. Das Limit soll einen hängenden Lauf stoppen, nicht einen
     # langsamen.
-    timeout-minutes: 90
+    #
+    # **120 seit 0.186.3.** Auf `xcode-27` mit der Laufzeit iOS 27 braucht der
+    # Simulator länger: Der iPad-Zweig stand nach 90 Minuten noch in den
+    # Oberflächentests (Bilder 34 statt rund 25 Minuten, Tests über 55).
+    timeout-minutes: 120
 
     steps:
       # `fetch-depth: 2`, weil die Prüfung auf verwaiste Namen den Vorgänger
@@ -208,11 +219,11 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Xcode wählen
+        run: scripts/xcode-waehlen.sh
+
       - name: Umgebung
-        run: |
-          xcodebuild -version
-          swift --version
-          xcrun simctl list runtimes | grep iOS || true
+        run: swift --version
 
       # Kostet eine Sekunde und fängt einen Fehler ab, der sonst erst nach
       # zwei Minuten Übersetzung auffällt: ein deutsches Anführungszeichen,
@@ -381,15 +392,19 @@ jobs:
   # Bilder sollen auch dann entstehen, wenn die Prüfungen fallen. Gebaut wird
   # dadurch nichts doppelt: `run.sh` legt den Bau an, `test.sh` benutzt ihn.
   ipad:
-    runs-on: macos-15
-    # 90 aus demselben Grund wie beim iPhone; der iPad-Lauf braucht 55 Minuten.
-    timeout-minutes: 90
+    runs-on: xcode-27
+    # Nur noch die Bilder (rund 35 Minuten unter iOS 27); die Prüfungen laufen
+    # in `ipad-pruefungen`.
+    timeout-minutes: 75
     env:
       PULSE_FAMILIE: ipad
       PULSE_DERIVED_DATA: build/DerivedData-iPad
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        run: scripts/xcode-waehlen.sh
 
       - name: XcodeGen
         run: brew install xcodegen
@@ -410,8 +425,8 @@ jobs:
           PULSE_NUR: "screenshot-light screenshot-dark screenshot-capture-light screenshot-pv-light screenshot-verlauf-light screenshot-vorschau-light screenshot-zaehler-light screenshot-pro-light screenshot-bericht-light screenshot-grossschrift-light screenshot-grossschrift-verlauf-light screenshot-grossschrift-capture-light"
         run: scripts/run.sh build/ipad-mini
 
-      - name: Oberflächentests auf dem iPad
-        run: scripts/test.sh app
+      # Die Oberflächenprüfungen auf dem iPad stehen seit 0.186.3 in einem
+      # eigenen Auftrag (`ipad-pruefungen`, zwei Teile nebeneinander).
 
       # Das Protokoll heißt in beiden Zweigen gleich (`xcodebuild-test.log`).
       # Unter demselben Namen zusammengelegt bliebe eines von beiden übrig, und
@@ -442,6 +457,50 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # **Die Oberflächenprüfungen auf dem iPad, in zwei Teilen, seit 0.186.3.**
+  # Unter iOS 27 (Bild `xcode-27`) brauchte der iPad-Simulator für alle 72
+  # Prüfungen mehr als 80 Minuten, zusammen mit den Bildern über zwei
+  # Stunden. Ein Auftrag, der an seiner Zeitgrenze abbricht, hinterlässt bei
+  # GitHub kein abrufbares Protokoll — zweimal war danach nicht zu sagen,
+  # welche Prüfung wie lange lief. Zwei Teile (`PULSE_TEIL`, jede zweite
+  # Prüfung) laufen auf zwei Läufern nebeneinander, das Protokoll geht in
+  # jedem Fall als Artefakt hinaus.
+  ipad-pruefungen:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2]
+    env:
+      PULSE_FAMILIE: ipad
+      PULSE_TEIL: ${{ matrix.teil }}/2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        run: scripts/xcode-waehlen.sh
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Xcode-Projekt erzeugen
+        run: xcodegen generate
+
+      - name: Oberflächentests auf dem iPad
+        timeout-minutes: 75
+        run: scripts/test.sh app
+
+      - name: Protokoll weiterreichen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: protokoll-ipad-${{ matrix.teil }}
+          path: build/xcodebuild-test.log
+          if-no-files-found: ignore
+          retention-days: 14
+
   # Die Bilder zusätzlich in einen Zweig, nicht nur ins Artefakt: An ein
   # Artefakt komme ich aus der Entwicklungsumgebung heraus nicht heran — der Weg
   # zur GitHub-API ist dort gesperrt, git aber nicht. Und ohne die Bilder fehlt
@@ -457,7 +516,7 @@ jobs:
   # in **einem** Zweig landen.
   bilder:
     runs-on: macos-15
-    needs: [iphone, ipad]
+    needs: [iphone, ipad, ipad-pruefungen]
     if: always()
     timeout-minutes: 20
 
@@ -504,5 +563,5 @@ jobs:
           # `job.status` wäre hier immer „success" — dieser Auftrag läuft ja
           # durch. Gemeint ist der Zustand der **Prüfungen**, und der steht in
           # den Ergebnissen der beiden Zweige.
-          PULSE_LAUF: ${{ (needs.iphone.result == 'success' && needs.ipad.result == 'success') && 'grün' || 'rot' }}
+          PULSE_LAUF: ${{ (needs.iphone.result == 'success' && needs.ipad.result == 'success' && needs['ipad-pruefungen'].result == 'success') && 'grün' || 'rot' }}
         run: scripts/publish-shots.sh build build/ipad build/klein build/ipad-mini
