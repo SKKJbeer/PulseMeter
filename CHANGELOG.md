@@ -41,9 +41,13 @@ gültig; der nächste Bau soll die Warnung nicht mehr tragen. In der App
   Seitenleiste wird jetzt an der Lage ihres Ziels `ziel-Verlauf` erkannt
   und übergangen (ein Vergleich von Rahmen, keine Suche durch die ganze
   Liste).
-- Der Schritt „Oberflächentests auf dem iPad“ hat eine eigene Zeitgrenze
-  (80 Minuten): Lief er bis an das Limit des Auftrags, ging mit dem Abbruch
-  auch das Protokoll verloren.
+- **iPad-Prüfungen in zwei Teilen** (`ipad-pruefungen`, `PULSE_TEIL` in
+  `scripts/test.sh`): Unter iOS 27 brauchte der iPad-Simulator für alle 72
+  Oberflächenprüfungen über 80 Minuten, zusammen mit den Bildern über zwei
+  Stunden, und ein an der Zeitgrenze abgebrochener Auftrag hinterließ kein
+  abrufbares Protokoll. Jetzt laufen je 36 Prüfungen auf zwei Läufern
+  nebeneinander, das Protokoll geht immer als Artefakt hinaus; der
+  `ipad`-Auftrag macht nur noch die Bilder.
 - Zeitlimit der Aufträge iPhone und iPad 120 statt 90 Minuten: Der
   Simulator mit iOS 27 ist langsamer.
 - Nicht umgestellt: `kamera.yml` (Messung, lädt nichts hoch),

@@ -393,9 +393,9 @@ jobs:
   # dadurch nichts doppelt: `run.sh` legt den Bau an, `test.sh` benutzt ihn.
   ipad:
     runs-on: xcode-27
-    # 120 aus demselben Grund wie beim iPhone; der iPad-Lauf brauchte auf
-    # `macos-15` 55 Minuten, auf `xcode-27` über 90.
-    timeout-minutes: 120
+    # Nur noch die Bilder (rund 35 Minuten unter iOS 27); die Prüfungen laufen
+    # in `ipad-pruefungen`.
+    timeout-minutes: 75
     env:
       PULSE_FAMILIE: ipad
       PULSE_DERIVED_DATA: build/DerivedData-iPad
@@ -425,14 +425,8 @@ jobs:
           PULSE_NUR: "screenshot-light screenshot-dark screenshot-capture-light screenshot-pv-light screenshot-verlauf-light screenshot-vorschau-light screenshot-zaehler-light screenshot-pro-light screenshot-bericht-light screenshot-grossschrift-light screenshot-grossschrift-verlauf-light screenshot-grossschrift-capture-light"
         run: scripts/run.sh build/ipad-mini
 
-      # **Eigene Zeitgrenze für den Schritt, seit 0.186.3.** Lief er bis an das
-      # Limit des Auftrags, brach GitHub den ganzen Auftrag ab, und das
-      # Protokoll war danach nicht mehr abrufbar (HTTP 404): 88 Minuten
-      # Tests ohne eine Zeile darüber, welcher hing. So endet der Schritt rot,
-      # und die Schritte danach legen Protokoll und Bilder noch ab.
-      - name: Oberflächentests auf dem iPad
-        timeout-minutes: 80
-        run: scripts/test.sh app
+      # Die Oberflächenprüfungen auf dem iPad stehen seit 0.186.3 in einem
+      # eigenen Auftrag (`ipad-pruefungen`, zwei Teile nebeneinander).
 
       # Das Protokoll heißt in beiden Zweigen gleich (`xcodebuild-test.log`).
       # Unter demselben Namen zusammengelegt bliebe eines von beiden übrig, und
@@ -463,6 +457,50 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # **Die Oberflächenprüfungen auf dem iPad, in zwei Teilen, seit 0.186.3.**
+  # Unter iOS 27 (Bild `xcode-27`) brauchte der iPad-Simulator für alle 72
+  # Prüfungen mehr als 80 Minuten, zusammen mit den Bildern über zwei
+  # Stunden. Ein Auftrag, der an seiner Zeitgrenze abbricht, hinterlässt bei
+  # GitHub kein abrufbares Protokoll — zweimal war danach nicht zu sagen,
+  # welche Prüfung wie lange lief. Zwei Teile (`PULSE_TEIL`, jede zweite
+  # Prüfung) laufen auf zwei Läufern nebeneinander, das Protokoll geht in
+  # jedem Fall als Artefakt hinaus.
+  ipad-pruefungen:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2]
+    env:
+      PULSE_FAMILIE: ipad
+      PULSE_TEIL: ${{ matrix.teil }}/2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        run: scripts/xcode-waehlen.sh
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Xcode-Projekt erzeugen
+        run: xcodegen generate
+
+      - name: Oberflächentests auf dem iPad
+        timeout-minutes: 75
+        run: scripts/test.sh app
+
+      - name: Protokoll weiterreichen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: protokoll-ipad-${{ matrix.teil }}
+          path: build/xcodebuild-test.log
+          if-no-files-found: ignore
+          retention-days: 14
+
   # Die Bilder zusätzlich in einen Zweig, nicht nur ins Artefakt: An ein
   # Artefakt komme ich aus der Entwicklungsumgebung heraus nicht heran — der Weg
   # zur GitHub-API ist dort gesperrt, git aber nicht. Und ohne die Bilder fehlt
@@ -478,7 +516,7 @@ jobs:
   # in **einem** Zweig landen.
   bilder:
     runs-on: macos-15
-    needs: [iphone, ipad]
+    needs: [iphone, ipad, ipad-pruefungen]
     if: always()
     timeout-minutes: 20
 
@@ -525,5 +563,5 @@ jobs:
           # `job.status` wäre hier immer „success" — dieser Auftrag läuft ja
           # durch. Gemeint ist der Zustand der **Prüfungen**, und der steht in
           # den Ergebnissen der beiden Zweige.
-          PULSE_LAUF: ${{ (needs.iphone.result == 'success' && needs.ipad.result == 'success') && 'grün' || 'rot' }}
+          PULSE_LAUF: ${{ (needs.iphone.result == 'success' && needs.ipad.result == 'success' && needs['ipad-pruefungen'].result == 'success') && 'grün' || 'rot' }}
         run: scripts/publish-shots.sh build build/ipad build/klein build/ipad-mini
