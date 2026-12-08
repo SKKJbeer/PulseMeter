@@ -38,7 +38,12 @@ gültig; der nächste Bau soll die Warnung nicht mehr tragen. In der App
 - **Oberflächentests, Zeilen der vordersten Liste**: Unter iOS 27 steht die
   Seitenleiste des iPads in der Reihenfolge hinten, `zeilen(in:)` nahm sie
   für die Liste, und ein Tipp auf eine Ablesung traf „Verlauf“. Die
-  Seitenleiste wird jetzt an ihren Zielen (`ziel-…`) erkannt und übergangen.
+  Seitenleiste wird jetzt an der Lage ihres Ziels `ziel-Verlauf` erkannt
+  und übergangen (ein Vergleich von Rahmen, keine Suche durch die ganze
+  Liste).
+- Der Schritt „Oberflächentests auf dem iPad“ hat eine eigene Zeitgrenze
+  (80 Minuten): Lief er bis an das Limit des Auftrags, ging mit dem Abbruch
+  auch das Protokoll verloren.
 - Zeitlimit der Aufträge iPhone und iPad 120 statt 90 Minuten: Der
   Simulator mit iOS 27 ist langsamer.
 - Nicht umgestellt: `kamera.yml` (Messung, lädt nichts hoch),

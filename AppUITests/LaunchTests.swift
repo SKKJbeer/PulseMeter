@@ -485,15 +485,22 @@ final class LaunchTests: XCTestCase {
     /// die zweite „Ablesung" traf „Verlauf" in der Seitenleiste, und der Test
     /// meldete, eine Zeile öffne die Ablesung nicht. Erkannt wird die
     /// Seitenleiste an ihren Zielen (`ziel-…`, `RootView`), nicht an ihrer Lage.
+    ///
+    /// Verglichen wird über die Lage, nicht über den Inhalt: Alle Nachfahren
+    /// einer langen Liste nach einer Kennung zu durchsuchen, verlangt einen
+    /// vollständigen Schnappschuss je Sammlung und kann unter iOS 27 bis an
+    /// die Zeitgrenze von XCUITest dauern. Eine Kennung und ein paar Rahmen
+    /// sind billig.
     private func zeilen(in app: XCUIApplication) -> XCUIElementQuery {
-        let seitenleiste = NSPredicate(format: "identifier BEGINSWITH 'ziel-'")
+        let ziel = app.descendants(matching: .any)
+            .matching(identifier: "ziel-Verlauf").firstMatch
+        let mitte: CGPoint? = ziel.exists ? CGPoint(x: ziel.frame.midX, y: ziel.frame.midY) : nil
         for query in [app.collectionViews, app.tables] {
             let anzahl = query.count
             for index in stride(from: anzahl - 1, through: 0, by: -1) {
                 let sammlung = query.element(boundBy: index)
-                if sammlung.descendants(matching: .any).matching(seitenleiste).count == 0 {
-                    return sammlung.cells
-                }
+                if let mitte, sammlung.frame.contains(mitte) { continue }
+                return sammlung.cells
             }
         }
         return app.cells

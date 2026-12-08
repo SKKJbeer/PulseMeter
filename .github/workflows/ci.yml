@@ -425,7 +425,13 @@ jobs:
           PULSE_NUR: "screenshot-light screenshot-dark screenshot-capture-light screenshot-pv-light screenshot-verlauf-light screenshot-vorschau-light screenshot-zaehler-light screenshot-pro-light screenshot-bericht-light screenshot-grossschrift-light screenshot-grossschrift-verlauf-light screenshot-grossschrift-capture-light"
         run: scripts/run.sh build/ipad-mini
 
+      # **Eigene Zeitgrenze für den Schritt, seit 0.186.3.** Lief er bis an das
+      # Limit des Auftrags, brach GitHub den ganzen Auftrag ab, und das
+      # Protokoll war danach nicht mehr abrufbar (HTTP 404): 88 Minuten
+      # Tests ohne eine Zeile darüber, welcher hing. So endet der Schritt rot,
+      # und die Schritte danach legen Protokoll und Bilder noch ab.
       - name: Oberflächentests auf dem iPad
+        timeout-minutes: 80
         run: scripts/test.sh app
 
       # Das Protokoll heißt in beiden Zweigen gleich (`xcodebuild-test.log`).
