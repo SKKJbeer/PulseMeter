@@ -9,7 +9,7 @@ Der Ablauf, nach dem diese Datei gepflegt wird, steht in
 
 ---
 
-## 0.186.1 — 2026-12-08
+## 0.186.3 — 2026-12-08
 
 **Gebaut mit Xcode 27 und dem iOS-27-SDK.** Apple meldete zu Bau 59
 (0.186.0) ITMS-90725: gebaut mit dem iOS-26.2-SDK, ab April 2027 nimmt
@@ -44,6 +44,23 @@ gültig; der nächste Bau soll die Warnung nicht mehr tragen. In der App
 - Nicht umgestellt: `kamera.yml` (Messung, lädt nichts hoch),
   `cloudkit-*.yml` (nur `cktool`) und der Bilder-Auftrag (nur `sips`).
 - Doku: `docs/12-auslieferung.md` 3.5, Baukasten.
+
+## 0.186.2 — 2026-12-08
+
+**Wechsel-Paket: Hinweise noch klarer, Fassung 1.11 vorbereitet.** Vom
+Gründer: deutlicher sagen, dass die Zahlen nicht rechtsverbindlich sind, dann
+einreichen. Neuer Bau.
+
+- Start: „unverbindliche Schätzungen … keine Planung, keine Beratung und keine
+  rechtsverbindliche Auskunft, und sie sichern nichts zu … allein der
+  Fachbetrieb“; Knopf „Verstanden, los geht’s“. „Mehr dazu“ mit „Wofür die
+  Zahlen nicht taugen“ (Bestellung, Vertrag, Förderantrag). Ergebnis: „Eine
+  unverbindliche Schätzung, keine Zusage.“ Mappe und Fußzeile: „keine
+  rechtsverbindliche Auskunft“, „sichert keine Eigenschaft zu“. Kaufblatt:
+  „schätzt es unverbindlich“. In App, Klick-Dummy und Konzept gleich.
+- `docs/fassungen/1.11.json`: Versionshinweise für das Wechsel-Paket; nimmt
+  „vor-dem-wechsel“ beim Freigeben aus dem Plan auf `entwicklung.html`.
+- Test: Das Kaufblatt sagt „unverbindlich“ und „Fachbetrieb“.
 
 ## 0.186.0 — 2026-12-07
 

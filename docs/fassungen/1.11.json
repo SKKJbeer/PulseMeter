@@ -1,0 +1,19 @@
+{
+  "fassung": "1.11",
+  "plan": [
+    "vor-dem-wechsel"
+  ],
+  "app": {
+    "titel": "Wie groß muss deine Wärmepumpe sein?",
+    "punkte": [
+      "Bei Gas und Heizöl schätzt das Wechsel-Paket aus deinem Verbrauch, welche Heizleistung dein Haus ungefähr braucht. Unverbindlich, festlegen muss es der Fachbetrieb.",
+      "Ein Angebot gegenprüfen: Passt es zu unserer Schätzung, oder solltest du nachfragen? Die Frage steht gleich dabei.",
+      "Eine Mappe für den Fachbetrieb als PDF, ohne Name und Adresse."
+    ]
+  },
+  "weg": {
+    "titel": "Wie groß muss deine Wärmepumpe sein?",
+    "text": "Das Wechsel-Paket schätzt aus deinem Gas- oder Ölverbrauch und dem Wetter an deinem Ort, welche Heizleistung dein Haus an sehr kalten Tagen ungefähr braucht. Damit prüfst du Angebote und weißt, was du fragen kannst. Alle Zahlen sind unverbindliche Schätzungen; die Größe der Wärmepumpe berechnet und legt der Fachbetrieb fest."
+  },
+  "start": null
+}

@@ -222,7 +222,7 @@ voreingestellte Xcode nehmen.** Die höchste vorhandene Fassung suchen, per
 `xcode-select` setzen — und wenn keine reicht, **auflisten, was da ist**, statt
 mit einer Vermutung über das Läuferbild neu zu starten.
 
-**Und das SDK prüfen, nicht die Xcode-Nummer (seit 0.186.1).** Bau 59 ging
+**Und das SDK prüfen, nicht die Xcode-Nummer (seit 0.186.3).** Bau 59 ging
 durch, kam aber mit einer Mail zurück:
 
 ```

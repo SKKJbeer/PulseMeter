@@ -489,3 +489,26 @@ richtig.
 Offen vor dem Verkauf: Hinweistexte anwaltlich prüfen lassen, Kauf bei Apple
 anlegen, Beispiel-PDF für zaehlora.de.
 
+### Hinweise verschärft (0.186.2, 8. Dezember 2026)
+
+Gründer: „formuliere es noch weiter und klarer, dass es nicht rechtsgültig ist
+… dann reichen wir es ein“, ohne anwaltliche Prüfung. Geändert in App,
+Klick-Dummy und Mappe:
+
+- Start: „Alle Zahlen hier sind unverbindliche Schätzungen aus deinen
+  Ablesungen. Sie sind keine Planung, keine Beratung und keine
+  rechtsverbindliche Auskunft, und sie sichern nichts zu. Wie groß deine
+  Wärmepumpe sein muss, berechnet und legt allein der Fachbetrieb fest. Für
+  unsere Schätzungen übernehmen wir keine Gewähr.“ Der Knopf heißt
+  „Verstanden, los geht’s“.
+- „Mehr dazu“ hat einen Absatz mehr: „Wofür die Zahlen nicht taugen: Nicht als
+  Grundlage für eine Bestellung, einen Vertrag oder einen Förderantrag.“
+- Unter dem Ergebnis: „Eine unverbindliche Schätzung, keine Zusage.“
+- Mappe Seite 1 und Fußzeile: „keine rechtsverbindliche Auskunft“, „sichert
+  keine Eigenschaft zu“, „unverbindliche Schätzwerte, ohne Gewähr“.
+- Kaufblatt: „schätzt es unverbindlich aus deinem Verbrauch“.
+
+Was kein Text leisten kann, bleibt so: Für Vorsatz und grobe Fahrlässigkeit
+lässt sich die Haftung gegenüber Verbrauchern nicht ausschließen (§ 309 Nr. 7
+BGB). Die Texte machen aber unmissverständlich, dass nichts zugesichert wird.
+

@@ -83,7 +83,7 @@ def rank(name):
         else 1 if 'Pro' in name else 0
     return (generation, variant)
 
-# Seit 0.186.1: nur gewöhnliche Geräte, Version aus den ersten zwei
+# Seit 0.186.3: nur gewöhnliche Geräte, Version aus den ersten zwei
 # Zahlen. Xcode 27 bringt eine eigene Laufzeit für das iPhone Duo mit zwei
 # Bildschirmen (…SimRuntime.iOS-27-2-iPhone19-4). Alle Zahlen des Schlüssels
 # als Version gelesen, ergab das (27, 2, 19, 4) und schlug jede andere

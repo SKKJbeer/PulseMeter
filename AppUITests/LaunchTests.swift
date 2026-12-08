@@ -479,7 +479,7 @@ final class LaunchTests: XCTestCase {
     /// von einer Liste, die gar nicht gemeint war. Dieselbe Überlegung wie in
     /// ``scroll(to:in:swipes:)``: Gemeint ist immer die oberste Sammlung.
     ///
-    /// **Seit 0.186.1 wird die Seitenleiste ausdrücklich übergangen.** Bis
+    /// **Seit 0.186.3 wird die Seitenleiste ausdrücklich übergangen.** Bis
     /// iOS 26 stand sie in der Reihenfolge vorn, und „die letzte Sammlung"
     /// war die Liste. Unter iOS 27 (Xcode 27) steht sie hinten: Der Tipp auf
     /// die zweite „Ablesung" traf „Verlauf" in der Seitenleiste, und der Test

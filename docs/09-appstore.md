@@ -512,6 +512,17 @@ hat, bekommt sie mit (Gründer, 12. November). Den Preis setzt
 sofort gilt.
 
 
+Für 1.11:
+
+```
+Wie groß muss deine Wärmepumpe sein? Das Wechsel-Paket schätzt es aus
+deinem Gas- oder Ölverbrauch und dem Wetter an deinem Ort. Dazu prüfst du
+Angebote gegen und bekommst eine Mappe für den Fachbetrieb. Alle Zahlen sind
+unverbindliche Schätzungen; die Größe der Wärmepumpe berechnet und legt der
+Fachbetrieb fest.
+```
+
+
 Für 1.10.1:
 
 ```

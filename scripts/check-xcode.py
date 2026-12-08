@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Jeder Auftrag, der die App baut, läuft auf einem Bild mit dem Pflicht-SDK.
 
-Seit 0.186.1 (ITMS-90725 zu Bau 59). Ein Auftrag „baut die App", wenn er
+Seit 0.186.3 (ITMS-90725 zu Bau 59). Ein Auftrag „baut die App", wenn er
 `xcodegen generate`, `xcodebuild`, `scripts/test.sh` oder `scripts/run.sh`
 aufruft. Für jeden solchen Auftrag gilt:
 

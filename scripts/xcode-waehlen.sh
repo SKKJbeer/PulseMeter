@@ -2,7 +2,7 @@
 # Wählt das neueste Xcode auf dem Läufer und bricht ab, wenn dessen iOS-SDK
 # älter ist, als Apple beim Hochladen verlangt.
 #
-# **Geprüft wird das SDK, nicht die Xcode-Nummer (seit 0.186.1).** Bau 59
+# **Geprüft wird das SDK, nicht die Xcode-Nummer (seit 0.186.3).** Bau 59
 # (0.186.0) kam mit ITMS-90725 zurück: „built with the iOS 26.2 SDK. Starting
 # April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later."
 # Die alte Prüfung in `testflight.yml` verlangte „Xcode 26 oder neuer" und war
