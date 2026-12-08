@@ -28,6 +28,19 @@ gültig; der nächste Bau soll die Warnung nicht mehr tragen. In der App
   Auftrag, der die App baut, läuft auf `xcode-27`+ und ruft vorher das
   Auswahlskript; `MIN_SDK` darf nicht unter 27 sinken. Mit Selbsttest
   (sechs Fälle); gegen den alten Stand rot gesehen (drei Aufträge).
+- **Simulator ohne Sonderform** (`scripts/sim.sh`): Xcode 27 bringt eine
+  eigene Laufzeit für das „iPhone Duo“ mit zwei Bildschirmen
+  (`iOS-27-2-iPhone19-4`). Die Auswahl las alle Zahlen des Schlüssels als
+  Version, (27, 2, 19, 4) schlug jede andere Laufzeit, und die CI testete
+  auf dem Duo: keine Tableiste, fast jeder Oberflächentest rot. Jetzt zählen
+  die ersten zwei Zahlen, und beim iPhone nur Geräte mit Nummer. Gegenprobe
+  mit nachgestellter Liste: alt „iPhone Duo“, neu „iPhone 18 Pro Max“.
+- **Oberflächentests, Zeilen der vordersten Liste**: Unter iOS 27 steht die
+  Seitenleiste des iPads in der Reihenfolge hinten, `zeilen(in:)` nahm sie
+  für die Liste, und ein Tipp auf eine Ablesung traf „Verlauf“. Die
+  Seitenleiste wird jetzt an ihren Zielen (`ziel-…`) erkannt und übergangen.
+- Zeitlimit der Aufträge iPhone und iPad 120 statt 90 Minuten: Der
+  Simulator mit iOS 27 ist langsamer.
 - Nicht umgestellt: `kamera.yml` (Messung, lädt nichts hoch),
   `cloudkit-*.yml` (nur `cktool`) und der Bilder-Auftrag (nur `sips`).
 - Doku: `docs/12-auslieferung.md` 3.5, Baukasten.

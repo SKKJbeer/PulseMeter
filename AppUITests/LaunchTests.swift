@@ -478,10 +478,23 @@ final class LaunchTests: XCTestCase {
     /// träfe dort „Verlauf" statt einer Ablesung, und der Fehlschlag spräche
     /// von einer Liste, die gar nicht gemeint war. Dieselbe Überlegung wie in
     /// ``scroll(to:in:swipes:)``: Gemeint ist immer die oberste Sammlung.
+    ///
+    /// **Seit 0.186.1 wird die Seitenleiste ausdrücklich übergangen.** Bis
+    /// iOS 26 stand sie in der Reihenfolge vorn, und „die letzte Sammlung"
+    /// war die Liste. Unter iOS 27 (Xcode 27) steht sie hinten: Der Tipp auf
+    /// die zweite „Ablesung" traf „Verlauf" in der Seitenleiste, und der Test
+    /// meldete, eine Zeile öffne die Ablesung nicht. Erkannt wird die
+    /// Seitenleiste an ihren Zielen (`ziel-…`, `RootView`), nicht an ihrer Lage.
     private func zeilen(in app: XCUIApplication) -> XCUIElementQuery {
+        let seitenleiste = NSPredicate(format: "identifier BEGINSWITH 'ziel-'")
         for query in [app.collectionViews, app.tables] {
             let anzahl = query.count
-            if anzahl > 0 { return query.element(boundBy: anzahl - 1).cells }
+            for index in stride(from: anzahl - 1, through: 0, by: -1) {
+                let sammlung = query.element(boundBy: index)
+                if sammlung.descendants(matching: .any).matching(seitenleiste).count == 0 {
+                    return sammlung.cells
+                }
+            }
         }
         return app.cells
     }

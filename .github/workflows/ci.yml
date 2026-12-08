@@ -204,7 +204,11 @@ jobs:
     # Bildern für das iPhone SE abgebrochen, und mit dem Abbruch ging auch das Protokoll des
     # Schritts verloren, der rot war. Das Limit soll einen hängenden Lauf stoppen, nicht einen
     # langsamen.
-    timeout-minutes: 90
+    #
+    # **120 seit 0.186.1.** Auf `xcode-27` mit der Laufzeit iOS 27 braucht der
+    # Simulator länger: Der iPad-Zweig stand nach 90 Minuten noch in den
+    # Oberflächentests (Bilder 34 statt rund 25 Minuten, Tests über 55).
+    timeout-minutes: 120
 
     steps:
       # `fetch-depth: 2`, weil die Prüfung auf verwaiste Namen den Vorgänger
@@ -389,8 +393,9 @@ jobs:
   # dadurch nichts doppelt: `run.sh` legt den Bau an, `test.sh` benutzt ihn.
   ipad:
     runs-on: xcode-27
-    # 90 aus demselben Grund wie beim iPhone; der iPad-Lauf braucht 55 Minuten.
-    timeout-minutes: 90
+    # 120 aus demselben Grund wie beim iPhone; der iPad-Lauf brauchte auf
+    # `macos-15` 55 Minuten, auf `xcode-27` über 90.
+    timeout-minutes: 120
     env:
       PULSE_FAMILIE: ipad
       PULSE_DERIVED_DATA: build/DerivedData-iPad
