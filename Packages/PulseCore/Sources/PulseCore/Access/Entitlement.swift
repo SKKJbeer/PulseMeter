@@ -150,7 +150,7 @@ public enum ProductID: String, Hashable, Codable, Sendable, CaseIterable, Identi
         case .heatingInsight:
             return "War der Winter kälter, oder hast du mehr geheizt? Zählora rechnet das Wetter heraus und zeigt, was bei gleichem Wetter übrig bleibt."
         case .switchPackage:
-            return "Wie groß muss deine Wärmepumpe ungefähr sein? Zählora schätzt es aus deinem Verbrauch, als Hilfe für das Gespräch. Berechnen und festlegen muss es der Fachbetrieb."
+            return "Wie groß muss deine Wärmepumpe ungefähr sein? Zählora schätzt es unverbindlich aus deinem Verbrauch, als Hilfe für das Gespräch. Berechnen und festlegen muss es der Fachbetrieb."
         case .everything:
             return "Alle \(ProductID.individuallyCountWord) Freischaltungen zusammen, dauerhaft. Günstiger als einzeln."
         }

@@ -2728,8 +2728,10 @@ for (const scheme of ["light", "dark"]) {
     return { hinweis, blatt, buendel, zurueck: document.getElementById("sheet-wp").classList.contains("on"),
              blick: owns("heatingInsight"), alles: (() => { const v = OWNED; OWNED = new Set(["everything"]); const r = owns("switchPackage"); OWNED = v; return r; })() };
   });
-  note(/geschätzt/.test(kauf.hinweis) && /Fachbetrieb fest/.test(kauf.hinweis), "Vorn steht farbig: geschätzt, der Fachbetrieb legt fest");
-  note(kauf.blatt && !kauf.buendel, "„Los geht’s“ führt aufs Kaufblatt, ohne das Bündel anzubieten");
+  note(/unverbindliche Schätzungen/.test(kauf.hinweis) && /keine rechtsverbindliche Auskunft/.test(kauf.hinweis)
+       && /allein der Fachbetrieb fest/.test(kauf.hinweis) && /keine Gewähr/.test(kauf.hinweis),
+       "Vorn steht farbig: unverbindlich, keine rechtsverbindliche Auskunft, der Fachbetrieb legt fest, keine Gewähr");
+  note(kauf.blatt && !kauf.buendel, "„Verstanden, los geht’s“ führt aufs Kaufblatt, ohne das Bündel anzubieten");
   note(kauf.zurueck, "Nach dem Kauf geht es im Paket weiter");
   note(kauf.blick && !kauf.alles, "Das Paket bringt „Heizung im Blick“ mit und ist nicht im Bündel");
 
